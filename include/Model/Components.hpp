@@ -21,14 +21,12 @@ public:
 class PushComponent : public Component {
 public:
     config::PropertyType property() const { return config::PropertyType::PUSH; }
-    // When pushed, attempt to move; if successful, allow chain push.
-    bool onPushed(Entity& blocker, int dx, int dy) override;
 };
 
 class MeltComponent : public Component {
 public:
     config::PropertyType property() const { return config::PropertyType::MELT; }
-    bool onCollide(Entity& owner, Entity& other) override; // if other is HOT -> owner removed
+    bool onSuperPose(Entity& owner, Entity& other) override; // if other is HOT -> owner removed
 };
 
 class HotComponent : public Component {
@@ -39,7 +37,7 @@ public:
 class SinkComponent : public Component {
 public:
     config::PropertyType property() const { return config::PropertyType::SINK; }
-    bool onCollide(Entity& owner, Entity& other) override; // both should be removed
+    bool onSuperPose(Entity& owner, Entity& other) override; // both should be removed
 };
 
 } // namespace model
