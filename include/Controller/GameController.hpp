@@ -16,8 +16,8 @@ namespace controller
     void onKey(int keyCode);
 
   private:
-    model::Entity &entity_;
-    model::Board &board_;
+    model::Entity &entity_; // reference to the controlled entity
+    model::Board &board_;   // reference to the game board
   };
 
 } // namespace controller

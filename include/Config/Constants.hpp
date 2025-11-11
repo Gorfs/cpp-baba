@@ -77,10 +77,10 @@ namespace config
 
   // basic numeric constants for the window and board
   static const int TILE_SIZE = 32;
-  static const int BOARD_WIDTH = 25;
-  static const int BOARD_HEIGHT = 18;
-  static const int WINDOW_WIDTH = BOARD_WIDTH * TILE_SIZE;   // = 800
-  static const int WINDOW_HEIGHT = BOARD_HEIGHT * TILE_SIZE; // = 576 (au lieu de 600)
+  static const int BOARD_WIDTH = 40;
+  static const int BOARD_HEIGHT = 25;
+  static const int WINDOW_WIDTH = BOARD_WIDTH * TILE_SIZE;
+  static const int WINDOW_HEIGHT = BOARD_HEIGHT * TILE_SIZE;
 
 } // namespace config
 

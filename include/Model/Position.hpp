@@ -20,6 +20,7 @@ namespace model
       y_ = y;
     }
 
+    // Operator overloads for easy comparison
     bool operator==(const Position &other) const
     {
       return x_ == other.x_ && y_ == other.y_;
