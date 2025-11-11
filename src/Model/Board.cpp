@@ -33,17 +33,12 @@ namespace model
 
   std::vector<Entity *> Board::getEntitiesAt(const Position &pos) const
   {
-    return getEntitiesAt(pos.x(), pos.y());
-  }
-
-  std::vector<Entity *> Board::getEntitiesAt(int x, int y) const
-  {
     std::vector<Entity *> result;
 
     for (size_t i = 0; i < entities_.size(); i++)
     {
       Entity *e = entities_[i];
-      if (e && e->getBoardPosition() == Position(x, y))
+      if (e && e->getBoardPosition() == pos)
       {
         result.push_back(e);
       }

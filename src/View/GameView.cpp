@@ -19,17 +19,17 @@ namespace view
     window_.display();
   }
 
-  void GameView::render(const model::Board &board, const model::Entity *player)
+  void GameView::render(const model::Board &board)
   {
     const std::vector<model::Entity *> &entities = board.getAllEntities();
 
     for (size_t i = 0; i < entities.size(); i++)
     {
-      drawEntity(entities[i], entities[i] == player);
+      drawEntity(entities[i]);
     }
   }
 
-  void GameView::drawEntity(const model::Entity *entity, bool isPlayer)
+  void GameView::drawEntity(const model::Entity *entity)
   {
     if (!entity)
       return;
@@ -40,13 +40,17 @@ namespace view
 
     sf::CircleShape shape(15.f);
 
-    if (isPlayer)
+    if (entity->getComponent(config::PropertyType::YOU))
     {
-      shape.setFillColor(sf::Color::Green);
+      shape.setFillColor(sf::Color::Green); // Entité contrôlable
+    }
+    else if (entity->getComponent(config::PropertyType::STOP))
+    {
+      shape.setFillColor(sf::Color::Red); // Obstacle
     }
     else
     {
-      shape.setFillColor(sf::Color::Red);
+      shape.setFillColor(sf::Color::White); // Autre
     }
 
     shape.setPosition(pixel_x, pixel_y);

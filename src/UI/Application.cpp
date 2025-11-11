@@ -14,9 +14,10 @@ namespace ui
   {
     window_.setVerticalSyncEnabled(false);
 
+    // Le joueur a le component YOU
+    playerEntity_->addComponent(new model::YouComponent());
     board_.addEntity(playerEntity_);
 
-    // Just epour afficher autre chose
     model::Entity *wall1 = new model::Entity(3, 3, config::EntityType::WALL);
     wall1->addComponent(new model::StopComponent());
     board_.addEntity(wall1);
@@ -46,7 +47,7 @@ namespace ui
       board_.update();
 
       view_.clear();
-      view_.render(board_, playerEntity_);
+      view_.render(board_);
       view_.display();
     }
     return 0;

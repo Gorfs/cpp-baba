@@ -20,7 +20,6 @@ namespace model
 
     // Get all entities at a specific position
     std::vector<Entity *> getEntitiesAt(const Position &pos) const;
-    std::vector<Entity *> getEntitiesAt(int x, int y) const;
 
     const std::vector<Entity *> &getAllEntities() const { return entities_; }
 
@@ -34,6 +33,7 @@ namespace model
 
     void update();
 
+    // Clear all entities from the board
     void clear();
 
   private:

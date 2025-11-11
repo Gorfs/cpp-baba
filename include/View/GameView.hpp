@@ -13,7 +13,7 @@ namespace view
   public:
     GameView(sf::RenderWindow &window);
 
-    void render(const model::Board &board, const model::Entity *player);
+    void render(const model::Board &board);
 
     void clear();
 
@@ -22,7 +22,7 @@ namespace view
   private:
     sf::RenderWindow &window_;
 
-    void drawEntity(const model::Entity *entity, bool isPlayer);
+    void drawEntity(const model::Entity *entity);
   };
 
 }
