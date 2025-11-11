@@ -94,6 +94,9 @@ namespace model
      */
     const std::vector<Component *> &components() const { return components_; }
 
+  // Expose entity type for rendering/logic
+  config::EntityType getType() const { return type; }
+
   private:
     /**
      * @brief The position of the entity on the game board.

@@ -1,3 +1,7 @@
 .vscode/
 bin/
 app
+.DS_Store
+compile_flags.txt
+include/.DS_Store
+src/.DS_Store

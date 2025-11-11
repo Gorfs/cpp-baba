@@ -10,11 +10,15 @@ namespace ui
         board_(),
         playerEntity_(new model::Entity(5, 5, config::EntityType::BABA)),
         controller_(*playerEntity_, board_),
-        view_(window_)
+  view_(window_, &assets_),
+        assets_("assets")
   {
     window_.setVerticalSyncEnabled(false);
 
-    // Le joueur a le component YOU
+    // load assets (sprites) once
+    assets_.load();
+
+    // Setup initial board
     playerEntity_->addComponent(new model::YouComponent());
     board_.addEntity(playerEntity_);
 

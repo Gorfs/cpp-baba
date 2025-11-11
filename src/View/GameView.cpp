@@ -4,8 +4,8 @@
 namespace view
 {
 
-  GameView::GameView(sf::RenderWindow &window)
-      : window_(window)
+  GameView::GameView(sf::RenderWindow &window, const ui::AssetParser* assets)
+    : window_(window), assets_(assets)
   {
   }
 
@@ -38,20 +38,42 @@ namespace view
     float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
     float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
 
-    sf::CircleShape shape(15.f);
+    if (assets_)
+    {
+      sf::Sprite sprite;
+      switch (entity->getType())
+      {
+      case config::EntityType::BABA:
+        sprite = assets_->getBabaSprite();
+        break;
+      case config::EntityType::WALL:
+        sprite = assets_->getWallSprite();
+        break;
+      case config::EntityType::LAVA:
+        sprite = assets_->getLavaSprite();
+        break;
+      case config::EntityType::WATER:
+        sprite = assets_->getWaterSprite();
+        break;
+      case config::EntityType::FLAG:
+        sprite = assets_->getFlagSprite();
+        break;
+      default:
+        break;
+      }
+      sprite.setPosition(pixel_x + config::TILE_SIZE / 2.f, pixel_y + config::TILE_SIZE / 2.f);
+      window_.draw(sprite);
+      return;
+    }
 
+    // Fallback: simple shapes if no assets provided
+    sf::CircleShape shape(15.f);
     if (entity->getComponent(config::PropertyType::YOU))
-    {
-      shape.setFillColor(sf::Color::Green); // Entité contrôlable
-    }
+      shape.setFillColor(sf::Color::Green);
     else if (entity->getComponent(config::PropertyType::STOP))
-    {
-      shape.setFillColor(sf::Color::Red); // Obstacle
-    }
+      shape.setFillColor(sf::Color::Red);
     else
-    {
-      shape.setFillColor(sf::Color::White); // Autre
-    }
+      shape.setFillColor(sf::Color::White);
 
     shape.setPosition(pixel_x, pixel_y);
     window_.draw(shape);
