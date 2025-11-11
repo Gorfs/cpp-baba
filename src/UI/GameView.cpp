@@ -7,6 +7,9 @@ namespace view
   GameView::GameView(sf::RenderWindow &window, const ui::AssetParser* assets)
     : window_(window), assets_(assets)
   {
+    if (assets == nullptr) {
+      throw std::runtime_error("AssetParser pointer cannot be null"); // can't launch game without loading sprites
+    }
   }
 
   void GameView::clear()
