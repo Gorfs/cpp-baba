@@ -27,7 +27,7 @@ namespace model
      * @param y Y coordinate on the board (default: 0)
      * @param type Entity type (default: config::EntityType::WALL)
      */
-    Entity(int x = 0, int y = 0, config::EntityType type = config::EntityType::WALL)
+    Entity(int x = 0, int y = 0, config::EntityType type = config::EntityType::BABA)
         : _board_position(x, y), type(type) {}
 
     /**
