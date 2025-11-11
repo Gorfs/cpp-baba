@@ -6,17 +6,22 @@ namespace ui
 
   Application::Application()
       : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32), config::APP_NAME),
-        entity_(0, 0),
-        controller_(entity_)
+        board_(),
+        playerEntity_(new model::Entity(5, 5, config::EntityType::BABA)),
+        controller_(*playerEntity_)
   {
     window_.setVerticalSyncEnabled(false);
+
+    board_.addEntity(playerEntity_);
+
+    // just pour test le entitty et le board
+    board_.addEntity(new model::Entity(3, 3, config::EntityType::WALL));
+    board_.addEntity(new model::Entity(7, 7, config::EntityType::WALL));
+    board_.addEntity(new model::Entity(10, 5, config::EntityType::ROCK));
   }
 
   int Application::run()
   {
-    sf::CircleShape shape(20.f);
-    shape.setFillColor(sf::Color::Green);
-
     while (window_.isOpen())
     {
       sf::Event event;
@@ -28,13 +33,28 @@ namespace ui
           controller_.onKey(event.key.code);
       }
 
-      const model::Position &pos = entity_.getBoardPosition();
-      float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
-      float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
+      board_.update();
 
-      shape.setPosition(pixel_x, pixel_y);
       window_.clear();
-      window_.draw(shape);
+
+      const std::vector<model::Entity *> &entities = board_.getAllEntities();
+      for (size_t i = 0; i < entities.size(); i++)
+      {
+        const model::Position &pos = entities[i]->getBoardPosition();
+        float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
+        float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
+
+        sf::CircleShape shape(15.f);
+
+        if (entities[i] == playerEntity_)
+          shape.setFillColor(sf::Color::Green);
+        else
+          shape.setFillColor(sf::Color::Red);
+
+        shape.setPosition(pixel_x, pixel_y);
+        window_.draw(shape);
+      }
+
       window_.display();
     }
     return 0;

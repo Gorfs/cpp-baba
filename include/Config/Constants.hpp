@@ -72,15 +72,15 @@ namespace config
     Down
   };
 
-  // basic numeric constants
-  static const int WINDOW_WIDTH = 800;
-  static const int WINDOW_HEIGHT = 600;
+  // application name
   static const std::string APP_NAME = "Baba Is You";
 
-  // size of each tile in pixels
+  // basic numeric constants for the window and board
   static const int TILE_SIZE = 32;
-  static const int BOARD_WIDTH = 20;
-  static const int BOARD_HEIGHT = 15;
+  static const int BOARD_WIDTH = 25;
+  static const int BOARD_HEIGHT = 18;
+  static const int WINDOW_WIDTH = BOARD_WIDTH * TILE_SIZE;   // = 800
+  static const int WINDOW_HEIGHT = BOARD_HEIGHT * TILE_SIZE; // = 576 (au lieu de 600)
 
 } // namespace config
 
