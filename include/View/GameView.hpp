@@ -1,15 +1,30 @@
-#ifndef GAMEVIEW_HPP
-#define GAMEVIEW_HPP
+#ifndef VIEW_GAMEVIEW_HPP
+#define VIEW_GAMEVIEW_HPP
 
 #include <SFML/Graphics.hpp>
+#include "Model/Board.hpp"
+#include "Model/Entity.hpp"
 
-class GameView {
-public:
-    GameView();
-    void run();
+namespace view
+{
 
-private:
-    sf::RenderWindow mWindow; 
-};
+  class GameView
+  {
+  public:
+    GameView(sf::RenderWindow &window);
 
-#endif 
+    void render(const model::Board &board);
+
+    void clear();
+
+    void display();
+
+  private:
+    sf::RenderWindow &window_;
+
+    void drawEntity(const model::Entity *entity);
+  };
+
+}
+
+#endif

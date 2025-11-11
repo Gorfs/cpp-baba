@@ -1,23 +1,28 @@
-// main UI application
 #ifndef UI_APPLICATION_HPP
 #define UI_APPLICATION_HPP
 
 #include <SFML/Graphics.hpp>
+#include "Model/Board.hpp"
 #include "Model/Entity.hpp"
 #include "Controller/GameController.hpp"
+#include "View/GameView.hpp"
 
-namespace ui {
+namespace ui
+{
 
-class Application {
-public:
+  class Application
+  {
+  public:
     Application();
     int run();
 
-private:
+  private:
     sf::RenderWindow window_;
-    model::Entity entity_;
+    model::Board board_;
+    model::Entity *playerEntity_;
     controller::GameController controller_;
-};
+    view::GameView view_;
+  };
 
 } // namespace ui
 

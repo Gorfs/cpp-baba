@@ -1,27 +1,60 @@
-#include <SFML/Graphics.hpp>
-#include <SFML/Config.hpp>
-static_assert(SFML_VERSION_MAJOR == 2, "This project expects SFML 2.x headers");
 #include "View/GameView.hpp"
+#include "Config/Constants.hpp"
 
-GameView::GameView()
-    : mWindow(sf::VideoMode(800, 600), "SFML Quickstart")
-{}
+namespace view
+{
 
-void GameView::run(){
-    sf::CircleShape shape(100.f);
-    shape.setFillColor(sf::Color::Green);
+  GameView::GameView(sf::RenderWindow &window)
+      : window_(window)
+  {
+  }
 
-    while (mWindow.isOpen())
+  void GameView::clear()
+  {
+    window_.clear();
+  }
+
+  void GameView::display()
+  {
+    window_.display();
+  }
+
+  void GameView::render(const model::Board &board)
+  {
+    const std::vector<model::Entity *> &entities = board.getAllEntities();
+
+    for (size_t i = 0; i < entities.size(); i++)
     {
-        sf::Event event;
-        while (mWindow.pollEvent(event))
-        {
-            if (event.type == sf::Event::Closed)
-                mWindow.close();
-        }
-
-        mWindow.clear();
-        mWindow.draw(shape);
-        mWindow.display();
+      drawEntity(entities[i]);
     }
+  }
+
+  void GameView::drawEntity(const model::Entity *entity)
+  {
+    if (!entity)
+      return;
+
+    const model::Position &pos = entity->getBoardPosition();
+    float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
+    float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
+
+    sf::CircleShape shape(15.f);
+
+    if (entity->getComponent(config::PropertyType::YOU))
+    {
+      shape.setFillColor(sf::Color::Green); // Entité contrôlable
+    }
+    else if (entity->getComponent(config::PropertyType::STOP))
+    {
+      shape.setFillColor(sf::Color::Red); // Obstacle
+    }
+    else
+    {
+      shape.setFillColor(sf::Color::White); // Autre
+    }
+
+    shape.setPosition(pixel_x, pixel_y);
+    window_.draw(shape);
+  }
+
 }
