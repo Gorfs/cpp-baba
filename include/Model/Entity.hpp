@@ -30,8 +30,6 @@ namespace model
     Entity(int x = 0, int y = 0, config::EntityType type = config::EntityType::BABA)
         : _board_position(x, y), type(type) {}
 
-    // TODO : Gérer les copie peut etre
-
     /**
      * @brief Virtual destructor.
      *
