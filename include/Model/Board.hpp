@@ -26,6 +26,10 @@ namespace model
     bool isValidPosition(const Position &pos) const;
     bool isValidPosition(int x, int y) const;
 
+    bool canMoveTo(const Position &target) const;
+
+    bool moveEntity(Entity *entity, config::Direction dir);
+
     void update();
 
     void clear();

@@ -1,19 +1,24 @@
-// handles input to move the entity
 #ifndef CONTROLLER_GAMECONTROLLER_HPP
 #define CONTROLLER_GAMECONTROLLER_HPP
 
 #include "Model/Entity.hpp"
+#include "Model/Board.hpp"
 
-namespace controller {
+namespace controller
+{
 
-class GameController {
-public:
-    explicit GameController(model::Entity& entity) : entity_(entity) {}
+  class GameController
+  {
+  public:
+    GameController(model::Entity &entity, model::Board &board)
+        : entity_(entity), board_(board) {}
+
     void onKey(int keyCode);
 
-private:
-    model::Entity& entity_;
-};
+  private:
+    model::Entity &entity_;
+    model::Board &board_;
+  };
 
 } // namespace controller
 

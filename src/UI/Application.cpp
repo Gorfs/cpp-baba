@@ -1,5 +1,6 @@
 #include "UI/Application.hpp"
 #include "Config/Constants.hpp"
+#include "Model/Components.hpp"
 
 namespace ui
 {
@@ -8,16 +9,24 @@ namespace ui
       : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32), config::APP_NAME),
         board_(),
         playerEntity_(new model::Entity(5, 5, config::EntityType::BABA)),
-        controller_(*playerEntity_)
+        controller_(*playerEntity_, board_) // On passe maintenant le board aussi !
   {
     window_.setVerticalSyncEnabled(false);
 
     board_.addEntity(playerEntity_);
 
-    // just pour test le entitty et le board
-    board_.addEntity(new model::Entity(3, 3, config::EntityType::WALL));
-    board_.addEntity(new model::Entity(7, 7, config::EntityType::WALL));
-    board_.addEntity(new model::Entity(10, 5, config::EntityType::ROCK));
+    // Créer des murs avec le component STOP
+    model::Entity *wall1 = new model::Entity(3, 3, config::EntityType::WALL);
+    wall1->addComponent(new model::StopComponent());
+    board_.addEntity(wall1);
+
+    model::Entity *wall2 = new model::Entity(7, 7, config::EntityType::WALL);
+    wall2->addComponent(new model::StopComponent());
+    board_.addEntity(wall2);
+
+    model::Entity *rock = new model::Entity(10, 5, config::EntityType::ROCK);
+    rock->addComponent(new model::StopComponent());
+    board_.addEntity(rock);
   }
 
   int Application::run()

@@ -1,15 +1,25 @@
-#ifndef GAMEVIEW_HPP
-#define GAMEVIEW_HPP
+#ifndef CONTROLLER_GAMECONTROLLER_HPP
+#define CONTROLLER_GAMECONTROLLER_HPP
 
-#include <SFML/Graphics.hpp>
+#include "Model/Entity.hpp"
+#include "Model/Board.hpp"
 
-class GameView {
-public:
-    GameView();
-    void run();
+namespace controller
+{
 
-private:
-    sf::RenderWindow mWindow; 
-};
+  class GameController
+  {
+  public:
+    GameController(model::Entity &entity, model::Board &board)
+        : entity_(entity), board_(board) {}
 
-#endif 
+    void onKey(int keyCode);
+
+  private:
+    model::Entity &entity_;
+    model::Board &board_;
+  };
+
+} // namespace controller
+
+#endif // CONTROLLER_GAMECONTROLLER_HPP

@@ -63,6 +63,53 @@ namespace model
            y >= 0 && y < config::BOARD_HEIGHT;
   }
 
+  bool Board::canMoveTo(const Position &target) const
+  {
+    if (!isValidPosition(target))
+    {
+      return false;
+    }
+
+    // TODO : gérer collision avec les diff components
+
+    return true;
+  }
+
+  bool Board::moveEntity(Entity *entity, config::Direction dir)
+  {
+    if (!entity)
+    {
+      return false;
+    }
+
+    Position current = entity->getBoardPosition();
+    Position target = current;
+
+    switch (dir)
+    {
+    case config::Direction::Left:
+      target.setX(current.x() - 1);
+      break;
+    case config::Direction::Right:
+      target.setX(current.x() + 1);
+      break;
+    case config::Direction::Up:
+      target.setY(current.y() - 1);
+      break;
+    case config::Direction::Down:
+      target.setY(current.y() + 1);
+      break;
+    }
+
+    if (!canMoveTo(target))
+    {
+      return false;
+    }
+
+    entity->move(dir);
+    return true;
+  }
+
   void Board::update()
   {
     for (size_t i = 0; i < entities_.size(); i++)
@@ -83,4 +130,4 @@ namespace model
     entities_.clear();
   }
 
-} // namespace model
+}
