@@ -5,8 +5,12 @@ namespace ui
 {
 
   Application::Application()
-      : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32), config::APP_NAME), entity_(400.f, 300.f), controller_(entity_) {}
-
+      : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32), config::APP_NAME),
+        entity_(0, 0),
+        controller_(entity_)
+  {
+    window_.setVerticalSyncEnabled(false); // désactive V-Sync
+  }
   int Application::run()
   {
     sf::CircleShape shape(20.f);
