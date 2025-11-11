@@ -9,8 +9,9 @@ namespace ui
         entity_(0, 0),
         controller_(entity_)
   {
-    window_.setVerticalSyncEnabled(false); // désactive V-Sync
+    window_.setVerticalSyncEnabled(false);
   }
+
   int Application::run()
   {
     sf::CircleShape shape(20.f);
@@ -26,10 +27,11 @@ namespace ui
         if (event.type == sf::Event::KeyPressed)
           controller_.onKey(event.key.code);
       }
-      // update visual position from entity board position
-      std::pair<int, int> pos = entity_.getBoardPosition();
-      float pixel_x = static_cast<float>(pos.first * config::TILE_SIZE);
-      float pixel_y = static_cast<float>(pos.second * config::TILE_SIZE);
+
+      const model::Position &pos = entity_.getBoardPosition();
+      float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
+      float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
+
       shape.setPosition(pixel_x, pixel_y);
       window_.clear();
       window_.draw(shape);

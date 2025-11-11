@@ -8,16 +8,11 @@ namespace model
     // no per-frame model logic by default
   }
 
-  std::pair<int, int> Entity::getBoardPosition() const
-  {
-    // it's fine to return by value since ints are primitive so they are copied
-    return _board_position;
-  }
-
   void Entity::move(config::Direction dir)
   {
-    int new_x = _board_position.first;
-    int new_y = _board_position.second;
+    int new_x = _board_position.x();
+    ;
+    int new_y = _board_position.y();
 
     switch (dir)
     {
@@ -41,15 +36,8 @@ namespace model
     if (new_x >= 0 && new_x < config::BOARD_WIDTH &&
         new_y >= 0 && new_y < config::BOARD_HEIGHT)
     {
-      _board_position.first = new_x;
-      _board_position.second = new_y;
+      _board_position.set(new_x, new_y);
     }
-  }
-
-  void Entity::setBoardPosition(int x, int y)
-  {
-    _board_position.first = x;
-    _board_position.second = y;
   }
 
   bool Entity::addComponent(Component *c)
