@@ -9,13 +9,14 @@ namespace ui
       : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32), config::APP_NAME),
         board_(),
         playerEntity_(new model::Entity(5, 5, config::EntityType::BABA)),
-        controller_(*playerEntity_, board_) // On passe maintenant le board aussi !
+        controller_(*playerEntity_, board_),
+        view_(window_)
   {
     window_.setVerticalSyncEnabled(false);
 
     board_.addEntity(playerEntity_);
 
-    // Créer des murs avec le component STOP
+    // Just epour afficher autre chose
     model::Entity *wall1 = new model::Entity(3, 3, config::EntityType::WALL);
     wall1->addComponent(new model::StopComponent());
     board_.addEntity(wall1);
@@ -44,27 +45,9 @@ namespace ui
 
       board_.update();
 
-      window_.clear();
-
-      const std::vector<model::Entity *> &entities = board_.getAllEntities();
-      for (size_t i = 0; i < entities.size(); i++)
-      {
-        const model::Position &pos = entities[i]->getBoardPosition();
-        float pixel_x = static_cast<float>(pos.x() * config::TILE_SIZE);
-        float pixel_y = static_cast<float>(pos.y() * config::TILE_SIZE);
-
-        sf::CircleShape shape(15.f);
-
-        if (entities[i] == playerEntity_)
-          shape.setFillColor(sf::Color::Green);
-        else
-          shape.setFillColor(sf::Color::Red);
-
-        shape.setPosition(pixel_x, pixel_y);
-        window_.draw(shape);
-      }
-
-      window_.display();
+      view_.clear();
+      view_.render(board_, playerEntity_);
+      view_.display();
     }
     return 0;
   }

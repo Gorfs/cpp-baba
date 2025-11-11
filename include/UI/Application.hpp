@@ -5,6 +5,7 @@
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
 #include "Controller/GameController.hpp"
+#include "View/GameView.hpp"
 
 namespace ui
 {
@@ -20,6 +21,7 @@ namespace ui
     model::Board board_;
     model::Entity *playerEntity_;
     controller::GameController controller_;
+    view::GameView view_;
   };
 
 } // namespace ui
