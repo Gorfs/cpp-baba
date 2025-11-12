@@ -7,10 +7,9 @@ namespace ui {
 Application::Application()
     : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32),
               config::APP_NAME),
-  board_(),
-  controller_(board_),
+      board_(),
+      controller_(board_),
       assets_("assets") {
-
   // disable v-sync
   window_.setVerticalSyncEnabled(false);
 

@@ -79,41 +79,78 @@ namespace model
     return true;
   }
 
+  bool Board::tryPush(Entity *pusher, const Position &pushPos, config::Direction dir)
+  {
+
+    std::vector<Entity *> toPush = getEntitiesAt(pushPos);
+    std::vector<Entity *> pushableEntities;
+
+    for (size_t i = 0; i < toPush.size(); i++)
+    {
+      if (toPush[i]->getComponent(config::PropertyType::PUSH))
+      {
+        pushableEntities.push_back(toPush[i]);
+      }
+    }
+
+    Position nextPos = pushPos;
+
+    if (!isValidPosition(nextPos))
+      return false;
+
+    std::vector<Entity *> entitiesAtNext = getEntitiesAt(nextPos);
+
+    for (size_t i = 0; i < entitiesAtNext.size(); i++)
+    {
+
+      if (entitiesAtNext[i]->getComponent(config::PropertyType::STOP))
+        return false;
+
+      if (entitiesAtNext[i]->getComponent(config::PropertyType::PUSH))
+      {
+        if (!tryPush(entitiesAtNext[i], nextPos, dir))
+          return false;
+      }
+    }
+
+    for (size_t i = 0; i < pushableEntities.size(); i++)
+    {
+      pushableEntities[i]->move(dir);
+    }
+
+    return true;
+  }
+
   bool Board::moveEntity(Entity *entity, config::Direction dir)
   {
     if (!entity)
-    {
       return false;
-    }
 
     Position current = entity->getBoardPosition();
     Position target = current;
 
-    switch (dir)
-    {
-    case config::Direction::Left:
-      target.setX(current.x() - 1);
-      break;
-    case config::Direction::Right:
-      target.setX(current.x() + 1);
-      break;
-    case config::Direction::Up:
-      target.setY(current.y() - 1);
-      break;
-    case config::Direction::Down:
-      target.setY(current.y() + 1);
-      break;
-    }
-
-    if (!canMoveTo(target))
-    {
+    if (!isValidPosition(target))
       return false;
+
+    std::vector<Entity *> entitiesAtTarget = getEntitiesAt(target);
+
+    for (size_t i = 0; i < entitiesAtTarget.size(); i++)
+    {
+      Entity *obstacle = entitiesAtTarget[i];
+
+      if (!obstacle || obstacle->getComponent(config::PropertyType::STOP))
+        return false;
+
+      if (obstacle->getComponent(config::PropertyType::PUSH))
+      {
+        if (!tryPush(entity, target, dir))
+          return false;
+      }
     }
 
     entity->move(dir);
     return true;
   }
-
   void Board::update()
   {
     for (size_t i = 0; i < entities_.size(); i++)
