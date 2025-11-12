@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
+#include "UI/AssetParser.hpp"
 
 namespace view
 {
@@ -11,7 +12,7 @@ namespace view
   class GameView
   {
   public:
-    GameView(sf::RenderWindow &window);
+  GameView(sf::RenderWindow &window, const ui::AssetParser* assets = nullptr);
 
     void render(const model::Board &board);
 
@@ -20,7 +21,8 @@ namespace view
     void display();
 
   private:
-    sf::RenderWindow &window_;
+  sf::RenderWindow &window_;
+  const ui::AssetParser* assets_ {nullptr};
 
     void drawEntity(const model::Entity *entity);
   };

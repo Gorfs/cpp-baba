@@ -14,8 +14,9 @@ OUT = app
 SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \
-          $(wildcard $(SRC)/Controller/*.cpp) \
-          $(wildcard $(SRC)/View/*.cpp)
+		  $(wildcard $(SRC)/Controller/*.cpp) \
+		  $(wildcard $(SRC)/Config/*.cpp) \
+		  $(wildcard $(SRC)/View/*.cpp)
 OBJECTS = $(patsubst $(SRC)/%.cpp,$(BIN)/%.o,$(SOURCES))
 
 all: $(OUT)

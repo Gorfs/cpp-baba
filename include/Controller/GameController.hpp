@@ -3,6 +3,7 @@
 
 #include "Model/Entity.hpp"
 #include "Model/Board.hpp"
+#include <vector>
 
 namespace controller
 {
@@ -10,14 +11,22 @@ namespace controller
   class GameController
   {
   public:
-    GameController(model::Entity &entity, model::Board &board)
-        : entity_(entity), board_(board) {}
+    explicit GameController(model::Board &board)
+        : board_(board) {}
+
+    // Set exactly one controlled entity (convenience for single-entity control)
+    void setControlledEntity(model::Entity &entity) { clearControlledEntities(); addControlledEntity(entity); }
+
+    // Multi-entity control API
+    void setControlledEntities(const std::vector<model::Entity *> &entities);
+    void addControlledEntity(model::Entity &entity);
+    void clearControlledEntities();
 
     void onKey(int keyCode);
 
   private:
-    model::Entity &entity_; // reference to the controlled entity
-    model::Board &board_;   // reference to the game board
+    std::vector<model::Entity *> controlled_; // controlled entities (may be empty)
+    model::Board &board_;                     // reference to the game board
   };
 
 } // namespace controller

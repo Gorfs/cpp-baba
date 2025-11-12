@@ -4,6 +4,27 @@
 namespace controller
 {
 
+  void GameController::setControlledEntities(const std::vector<model::Entity *> &entities)
+  {
+    controlled_.clear();
+    for (size_t i = 0; i < entities.size(); ++i) {
+      model::Entity *e = entities[i];
+      if (e != nullptr) {
+        controlled_.push_back(e);
+      }
+    }
+  }
+
+  void GameController::addControlledEntity(model::Entity &entity)
+  {
+    controlled_.push_back(&entity);
+  }
+
+  void GameController::clearControlledEntities()
+  {
+    controlled_.clear();
+  }
+
   void GameController::onKey(int keyCode)
   {
     using sf::Keyboard;
@@ -27,7 +48,13 @@ namespace controller
       return;
     }
 
-    board_.moveEntity(&entity_, dir);
+    // Move all controlled entities
+    for (size_t i = 0; i < controlled_.size(); ++i) {
+      model::Entity *e = controlled_[i];
+      if (e != nullptr) {
+        board_.moveEntity(e, dir);
+      }
+    }
   }
 
 } // namespace controller
