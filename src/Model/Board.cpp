@@ -82,6 +82,7 @@ namespace model
   bool Board::tryPush(Entity *pusher, const Position &pushPos, config::Direction dir)
   {
 
+    // Find all pushable entities at the target position
     std::vector<Entity *> toPush = getEntitiesAt(pushPos);
     std::vector<Entity *> pushableEntities;
 
@@ -93,9 +94,11 @@ namespace model
       }
     }
 
+    // If no pushable entities, movement is allowed
     if (pushableEntities.empty())
       return true;
 
+    // Calculate the next position in the push direction
     Position nextPos = pushPos;
     switch (dir)
     {
@@ -116,6 +119,7 @@ namespace model
     if (!isValidPosition(nextPos))
       return false;
 
+    // Check if the next position is free for pushing
     std::vector<Entity *> entitiesAtNext = getEntitiesAt(nextPos);
 
     for (size_t i = 0; i < entitiesAtNext.size(); i++)
@@ -127,11 +131,13 @@ namespace model
 
       if (obstacle->getComponent(config::PropertyType::PUSH))
       {
+        // Recursion pour pouvoir push plusieurs entités en chaîne
         if (!tryPush(pushableEntities[0], nextPos, dir))
           return false;
       }
     }
 
+    // Move all pushable entities
     for (size_t i = 0; i < pushableEntities.size(); i++)
     {
       pushableEntities[i]->move(dir);
