@@ -65,7 +65,16 @@ namespace model
       return false;
     }
 
-    // TODO : gérer collision avec les diff components
+    std::vector<Entity *> entitiesAtTarget = getEntitiesAt(target);
+
+    for (size_t i = 0; i < entitiesAtTarget.size(); i++)
+    {
+      Entity *entity = entitiesAtTarget[i];
+      if (entity && entity->getComponent(config::PropertyType::STOP))
+      {
+        return false;
+      }
+    }
 
     return true;
   }
