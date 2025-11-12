@@ -93,7 +93,25 @@ namespace model
       }
     }
 
+    if (pushableEntities.empty())
+      return true;
+
     Position nextPos = pushPos;
+    switch (dir)
+    {
+    case config::Direction::Left:
+      nextPos.setX(nextPos.x() - 1);
+      break;
+    case config::Direction::Right:
+      nextPos.setX(nextPos.x() + 1);
+      break;
+    case config::Direction::Up:
+      nextPos.setY(nextPos.y() - 1);
+      break;
+    case config::Direction::Down:
+      nextPos.setY(nextPos.y() + 1);
+      break;
+    }
 
     if (!isValidPosition(nextPos))
       return false;
@@ -102,13 +120,14 @@ namespace model
 
     for (size_t i = 0; i < entitiesAtNext.size(); i++)
     {
+      Entity *obstacle = entitiesAtNext[i];
 
-      if (entitiesAtNext[i]->getComponent(config::PropertyType::STOP))
+      if (obstacle->getComponent(config::PropertyType::STOP))
         return false;
 
-      if (entitiesAtNext[i]->getComponent(config::PropertyType::PUSH))
+      if (obstacle->getComponent(config::PropertyType::PUSH))
       {
-        if (!tryPush(entitiesAtNext[i], nextPos, dir))
+        if (!tryPush(pushableEntities[0], nextPos, dir))
           return false;
       }
     }
@@ -129,6 +148,22 @@ namespace model
     Position current = entity->getBoardPosition();
     Position target = current;
 
+    switch (dir)
+    {
+    case config::Direction::Left:
+      target.setX(target.x() - 1);
+      break;
+    case config::Direction::Right:
+      target.setX(target.x() + 1);
+      break;
+    case config::Direction::Up:
+      target.setY(target.y() - 1);
+      break;
+    case config::Direction::Down:
+      target.setY(target.y() + 1);
+      break;
+    }
+
     if (!isValidPosition(target))
       return false;
 
@@ -138,7 +173,7 @@ namespace model
     {
       Entity *obstacle = entitiesAtTarget[i];
 
-      if (!obstacle || obstacle->getComponent(config::PropertyType::STOP))
+      if (obstacle->getComponent(config::PropertyType::STOP))
         return false;
 
       if (obstacle->getComponent(config::PropertyType::PUSH))
@@ -151,6 +186,7 @@ namespace model
     entity->move(dir);
     return true;
   }
+
   void Board::update()
   {
     for (size_t i = 0; i < entities_.size(); i++)
