@@ -38,6 +38,9 @@ namespace model
 
   private:
     std::vector<Entity *> entities_;
+
+    // Recursively attempt to push entities at the target position
+    bool tryPush(Entity *pusher, const Position &target, config::Direction dir);
   };
 
 } // namespace model

@@ -65,7 +65,83 @@ namespace model
       return false;
     }
 
-    // TODO : gérer collision avec les diff components
+    std::vector<Entity *> entitiesAtTarget = getEntitiesAt(target);
+
+    for (size_t i = 0; i < entitiesAtTarget.size(); i++)
+    {
+      Entity *entity = entitiesAtTarget[i];
+      if (entity && entity->getComponent(config::PropertyType::STOP))
+      {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  bool Board::tryPush(Entity *pusher, const Position &pushPos, config::Direction dir)
+  {
+
+    // Find all pushable entities at the target position
+    std::vector<Entity *> toPush = getEntitiesAt(pushPos);
+    std::vector<Entity *> pushableEntities;
+
+    for (size_t i = 0; i < toPush.size(); i++)
+    {
+      if (toPush[i]->getComponent(config::PropertyType::PUSH))
+      {
+        pushableEntities.push_back(toPush[i]);
+      }
+    }
+
+    // If no pushable entities, movement is allowed
+    if (pushableEntities.empty())
+      return true;
+
+    // Calculate the next position in the push direction
+    Position nextPos = pushPos;
+    switch (dir)
+    {
+    case config::Direction::Left:
+      nextPos.setX(nextPos.x() - 1);
+      break;
+    case config::Direction::Right:
+      nextPos.setX(nextPos.x() + 1);
+      break;
+    case config::Direction::Up:
+      nextPos.setY(nextPos.y() - 1);
+      break;
+    case config::Direction::Down:
+      nextPos.setY(nextPos.y() + 1);
+      break;
+    }
+
+    if (!isValidPosition(nextPos))
+      return false;
+
+    // Check if the next position is free for pushing
+    std::vector<Entity *> entitiesAtNext = getEntitiesAt(nextPos);
+
+    for (size_t i = 0; i < entitiesAtNext.size(); i++)
+    {
+      Entity *obstacle = entitiesAtNext[i];
+
+      if (obstacle->getComponent(config::PropertyType::STOP))
+        return false;
+
+      if (obstacle->getComponent(config::PropertyType::PUSH))
+      {
+        // Recursion pour pouvoir push plusieurs entités en chaîne
+        if (!tryPush(pushableEntities[0], nextPos, dir))
+          return false;
+      }
+    }
+
+    // Move all pushable entities
+    for (size_t i = 0; i < pushableEntities.size(); i++)
+    {
+      pushableEntities[i]->move(dir);
+    }
 
     return true;
   }
@@ -73,9 +149,7 @@ namespace model
   bool Board::moveEntity(Entity *entity, config::Direction dir)
   {
     if (!entity)
-    {
       return false;
-    }
 
     Position current = entity->getBoardPosition();
     Position target = current;
@@ -83,22 +157,36 @@ namespace model
     switch (dir)
     {
     case config::Direction::Left:
-      target.setX(current.x() - 1);
+      target.setX(target.x() - 1);
       break;
     case config::Direction::Right:
-      target.setX(current.x() + 1);
+      target.setX(target.x() + 1);
       break;
     case config::Direction::Up:
-      target.setY(current.y() - 1);
+      target.setY(target.y() - 1);
       break;
     case config::Direction::Down:
-      target.setY(current.y() + 1);
+      target.setY(target.y() + 1);
       break;
     }
 
-    if (!canMoveTo(target))
-    {
+    if (!isValidPosition(target))
       return false;
+
+    std::vector<Entity *> entitiesAtTarget = getEntitiesAt(target);
+
+    for (size_t i = 0; i < entitiesAtTarget.size(); i++)
+    {
+      Entity *obstacle = entitiesAtTarget[i];
+
+      if (obstacle->getComponent(config::PropertyType::STOP))
+        return false;
+
+      if (obstacle->getComponent(config::PropertyType::PUSH))
+      {
+        if (!tryPush(entity, target, dir))
+          return false;
+      }
     }
 
     entity->move(dir);
