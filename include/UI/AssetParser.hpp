@@ -1,6 +1,8 @@
 #ifndef UI_ASSET_PARSER_HPP
 #define UI_ASSET_PARSER_HPP
 
+
+#include "Config/Constants.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
 
@@ -8,9 +10,6 @@ namespace ui {
 
 class AssetParser {
  public:
-  const static int TILE_SIZE = 24;
-  const float middle_Of_cell = 12.f;
-  const float SCALE = 2.f;
   AssetParser(std::string assetsDir = "assets")
       : assetsDir_(std::move(assetsDir)) {}
 
