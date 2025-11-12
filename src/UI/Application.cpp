@@ -25,6 +25,7 @@ Application::Application()
   model::Entity* wall1 = new model::Entity(3, 3, config::EntityType::WALL);
   // wall1->addComponent(new model::StopComponent());
   wall1->addComponent(new model::YouComponent());
+  wall1->addComponent(new model::StopComponent());
   board_.addEntity(wall1);
 
   model::Entity* wall2 = new model::Entity(7, 7, config::EntityType::WALL);
