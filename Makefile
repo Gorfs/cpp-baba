@@ -34,4 +34,13 @@ run: $(OUT)
 clean:
 	rm -rf $(BIN) $(OUT)
 
+lint:
+		echo "- clang-tidy not found, falling back to cppcheck"; \
+		command -v cppcheck >/dev/null 2>&1 || { echo "Error: cppcheck not found. Install with 'brew install cppcheck'."; exit 127; }; \
+		cppcheck --enable=warning,style,performance,portability \
+		  --std=c++11 --language=c++ --platform=unix64 --inline-suppr \
+		  --suppress=missingIncludeSystem \
+		  -Iinclude src include; \
+
+
 .PHONY: all run clean

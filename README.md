@@ -8,3 +8,4 @@ Realiser par:
 - Piget Matheo
 
 assets source : https://www.spriters-resource.com/pc_computer/babaisyou/
+download linter : https://github.com/danmar/cppcheck
