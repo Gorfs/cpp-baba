@@ -34,7 +34,6 @@ void GameController::onKey(int keyCode) {
   }
 
   config::Direction dir;
-  bool validDirection = false;
 
   switch (keyCode) {
     case Keyboard::Left:

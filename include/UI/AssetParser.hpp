@@ -1,16 +1,16 @@
 #ifndef UI_ASSET_PARSER_HPP
 #define UI_ASSET_PARSER_HPP
 
-
-#include "Config/Constants.hpp"
 #include <SFML/Graphics.hpp>
 #include <string>
+
+#include "Config/Constants.hpp"
 
 namespace ui {
 
 class AssetParser {
  public:
-  AssetParser(std::string assetsDir = "assets")
+  explicit AssetParser(std::string assetsDir = "assets")
       : assetsDir_(std::move(assetsDir)) {}
 
   // load all Sprites

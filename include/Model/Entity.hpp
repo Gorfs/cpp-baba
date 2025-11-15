@@ -26,8 +26,8 @@ class Entity {
    * @param y Y coordinate on the board (default: 0)
    * @param type Entity type (default: config::EntityType::WALL)
    */
-  Entity(int x = 0, int y = 0,
-         config::EntityType type = config::EntityType::BABA)
+  explicit Entity(int x = 0, int y = 0,
+                  config::EntityType type = config::EntityType::BABA)
       : _board_position(x, y), type(type) {}
 
   // TODO : gérer la copie
@@ -112,16 +112,6 @@ class Entity {
    * @brief The list of components associated with this entity.
    */
   std::vector<Component*> components_;
-
-  /**
-   * @brief Sets the entity’s position on the board.
-   *
-   * Used internally by move() and related operations.
-   *
-   * @param x New X coordinate.
-   * @param y New Y coordinate.
-   */
-  void setBoardPosition(int x, int y) { _board_position.set(x, y); }
 };
 
 }  // namespace model
