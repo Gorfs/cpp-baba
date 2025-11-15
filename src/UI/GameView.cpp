@@ -17,6 +17,7 @@ void GameView::render(const model::Board& board) {
 
 void GameView::drawEntity(const model::Entity* entity) {
   if (!entity) return;
+
   const model::Position& pos = entity->getBoardPosition();
   float pixel_x =
       static_cast<float>(pos.x() * config::TILE_SIZE * config::SCALE);
@@ -24,7 +25,7 @@ void GameView::drawEntity(const model::Entity* entity) {
       static_cast<float>(pos.y() * config::TILE_SIZE * config::SCALE);
 
   if (assets_) {
-    sf::Sprite* spriteptr = nullptr;
+    sf::Sprite* spriteptr = new sf::Sprite();
     switch (entity->getType()) {
       case config::EntityType::BABA:
         *spriteptr = assets_->getBabaSprite();
@@ -48,6 +49,8 @@ void GameView::drawEntity(const model::Entity* entity) {
         .setPosition(pixel_x + config::TILE_SIZE / 2.f,
                      pixel_y + config::TILE_SIZE / 2.f);
     window_.draw(*spriteptr);
+
+    delete spriteptr;
     return;
   } else {
     // test code : draw simple shapes if no assets provided

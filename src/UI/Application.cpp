@@ -1,6 +1,7 @@
 #include "UI/Application.hpp"
 
 #include "Model/Components.hpp"
+#include "Model/GameState.hpp"
 
 namespace ui {
 
@@ -8,22 +9,34 @@ Application::Application()
     : window_(sf::VideoMode(config::WINDOW_WIDTH, config::WINDOW_HEIGHT, 32),
               config::APP_NAME),
       board_(),
-      controller_(board_),
-      assets_("assets") {
-  // disable v-sync
+      game_state_(),
+      controller_(board_, game_state_),
+      assets_("assets"),
+      gameView_(window_, &assets_),
+      pauseFontLoaded_(false) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.load()) {
     throw std::runtime_error("Failed to load assets.");
   }
 
-  // Setup initial board
+  pauseFontLoaded_ =
+      pauseFont_.loadFromFile("assets/arial.ttf") ||
+      pauseFont_.loadFromFile("/mnt/c/Windows/Fonts/arial.ttf") ||
+      pauseFont_.loadFromFile(
+          "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
+
+  setupLevel();
+  selectControlledEntity();
+  game_state_.setState(config::GameState::Playing);
+}
+
+void Application::setupLevel() {
   model::Entity* player = new model::Entity(5, 5, config::EntityType::BABA);
   player->addComponent(new model::YouComponent());
   board_.addEntity(player);
 
   model::Entity* wall1 = new model::Entity(3, 3, config::EntityType::WALL);
-  // wall1->addComponent(new model::StopComponent());
   wall1->addComponent(new model::YouComponent());
   wall1->addComponent(new model::StopComponent());
   board_.addEntity(wall1);
@@ -35,24 +48,56 @@ Application::Application()
   model::Entity* rock = new model::Entity(10, 5, config::EntityType::ROCK);
   rock->addComponent(new model::StopComponent());
   board_.addEntity(rock);
-  // pick which entities to control (all with YOU component)
-  selectControlledEntity();
+}
+
+void Application::drawPauseOverlay() {
+  // Simple overlay semi-transparent
+  sf::RectangleShape overlay(
+      sf::Vector2f(config::WINDOW_WIDTH, config::WINDOW_HEIGHT));
+  overlay.setFillColor(sf::Color(0, 0, 0, 128));
+  window_.draw(overlay);
+
+  if (!pauseFontLoaded_) {
+    return;  // Si la font n'a pas pu être chargée, ne rien afficher
+  }
+
+  sf::Text pausedText("PAUSED", pauseFont_, 48);
+  pausedText.setFillColor(sf::Color::White);
+  pausedText.setStyle(sf::Text::Bold);
+
+  sf::FloatRect textBounds = pausedText.getLocalBounds();
+  pausedText.setOrigin(textBounds.width / 2.f, textBounds.height / 2.f);
+  pausedText.setPosition(config::WINDOW_WIDTH / 2.f,
+                         config::WINDOW_HEIGHT / 2.f);
+
+  window_.draw(pausedText);
 }
 
 int Application::run() {
-  while (window_.isOpen()) {
+  while (window_.isOpen() && !game_state_.shouldQuit()) {
     sf::Event event;
     while (window_.pollEvent(event)) {
-      if (event.type == sf::Event::Closed) window_.close();
-      if (event.type == sf::Event::KeyPressed)
+      if (event.type == sf::Event::Closed) {
+        game_state_.setState(config::GameState::Quit);
+      }
+      if (event.type == sf::Event::KeyPressed) {
         controller_.onKey(event.key.code);
+      }
     }
 
-    board_.update();
+    if (game_state_.isPlaying()) {
+      board_.update();
+    }
 
-    window_.clear();
-    drawEntities();
-    window_.display();
+    gameView_.clear();
+    gameView_.render(board_);
+
+    // Afficher un overlay si en pause
+    if (game_state_.isPaused()) {
+      drawPauseOverlay();
+    }
+
+    gameView_.display();
   }
   return 0;
 }
@@ -69,40 +114,6 @@ void Application::selectControlledEntity() {
     }
   }
   controller_.setControlledEntities(youEntities);
-}
-
-void Application::drawEntities() {
-  const std::vector<model::Entity*>& entities = board_.getAllEntities();
-  for (const model::Entity* e : entities) {
-    if (!e) continue;
-    const model::Position& pos = e->getBoardPosition();
-    float px = static_cast<float>(pos.x() * config::TILE_SIZE * config::SCALE);
-    float py = static_cast<float>(pos.y() * config::TILE_SIZE * config::SCALE);
-
-    sf::Sprite sprite;
-    switch (e->getType()) {
-      case config::EntityType::BABA:
-        sprite = assets_.getBabaSprite();
-        break;
-      case config::EntityType::WALL:
-        sprite = assets_.getWallSprite();
-        break;
-      case config::EntityType::LAVA:
-        sprite = assets_.getLavaSprite();
-        break;
-      case config::EntityType::WATER:
-        sprite = assets_.getWaterSprite();
-        break;
-      case config::EntityType::FLAG:
-        sprite = assets_.getFlagSprite();
-        break;
-      default:
-        break;
-    }
-    sprite.setPosition(px + config::TILE_SIZE / 2.f * config::SCALE,
-                       py + config::TILE_SIZE / 2.f * config::SCALE);
-    window_.draw(sprite);
-  }
 }
 
 }  // namespace ui
