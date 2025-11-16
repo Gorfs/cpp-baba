@@ -25,32 +25,30 @@ void GameView::drawEntity(const model::Entity* entity) {
       static_cast<float>(pos.y() * config::TILE_SIZE * config::SCALE);
 
   if (assets_) {
-    sf::Sprite* spriteptr = new sf::Sprite();
+    sf::Sprite sprite;
     switch (entity->getType()) {
       case config::EntityType::BABA:
-        *spriteptr = assets_->getBabaSprite();
+        sprite = assets_->getBabaSprite();
         break;
       case config::EntityType::WALL:
-        *spriteptr = assets_->getWallSprite();
+        sprite = assets_->getWallSprite();
         break;
       case config::EntityType::LAVA:
-        *spriteptr = assets_->getLavaSprite();
+        sprite = assets_->getLavaSprite();
         break;
       case config::EntityType::WATER:
-        *spriteptr = assets_->getWaterSprite();
+        sprite = assets_->getWaterSprite();
         break;
       case config::EntityType::FLAG:
-        *spriteptr = assets_->getFlagSprite();
+        sprite = assets_->getFlagSprite();
         break;
       default:
         break;
     }
-    (*spriteptr)
-        .setPosition(pixel_x + config::TILE_SIZE / 2.f,
-                     pixel_y + config::TILE_SIZE / 2.f);
-    window_.draw(*spriteptr);
+    (sprite).setPosition(pixel_x + config::TILE_SIZE / 2.f,
+                         pixel_y + config::TILE_SIZE / 2.f);
+    window_.draw(sprite);
 
-    delete spriteptr;
     return;
   } else {
     // test code : draw simple shapes if no assets provided
