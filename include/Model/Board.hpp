@@ -13,6 +13,10 @@ public:
   Board();
   ~Board();
 
+  // Rule of Three: non-copyable (owns raw Entity pointers it deletes)
+  Board(const Board&) = delete;
+  Board& operator=(const Board&) = delete;
+
   void addEntity(Entity *entity);
   void removeEntity(const Entity *const entity);
 

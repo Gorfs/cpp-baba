@@ -21,6 +21,7 @@ public:
   const sf::Sprite &getWaterSprite() const { return waterSprite_; }
   const sf::Sprite &getFlagSprite() const { return flagSprite_; }
   AssetLoader(const AssetLoader &) = delete; // on interdit la copy
+  AssetLoader& operator=(const AssetLoader&) = delete;
 
 private:
   std::string assetsDir_;

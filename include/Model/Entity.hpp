@@ -37,7 +37,11 @@ public:
    *
    * Ensures proper cleanup of derived classes.
    */
-  virtual ~Entity() {}
+  virtual ~Entity();
+
+  // Rule of Three: prevent copying (raw Component* ownership)
+  Entity(const Entity&) = delete;
+  Entity& operator=(const Entity&) = delete;
 
   /**
    * @brief Updates the entity state.
