@@ -33,20 +33,20 @@ void GameController::onKey(int keyCode) {
     return;
   }
 
-  config::Direction dir;
+  constants::Direction dir;
 
   switch (keyCode) {
     case Keyboard::Left:
-      dir = config::Direction::Left;
+      dir = constants::Direction::Left;
       break;
     case Keyboard::Right:
-      dir = config::Direction::Right;
+      dir = constants::Direction::Right;
       break;
     case Keyboard::Up:
-      dir = config::Direction::Up;
+      dir = constants::Direction::Up;
       break;
     case Keyboard::Down:
-      dir = config::Direction::Down;
+      dir = constants::Direction::Down;
       break;
     default:
       return;
