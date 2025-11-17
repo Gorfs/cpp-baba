@@ -38,7 +38,7 @@ $(BIN)/%.o: $(SRC)/%.cpp
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-run: $(OUT)
+run: all
 	./$(OUT)
 
 clean:
