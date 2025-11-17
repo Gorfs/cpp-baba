@@ -19,20 +19,65 @@ const bool AssetParser::loadSingleTexture(const char *fileName,
   return true;
 }
 
-void AssetParser::loadTextures() {
+const bool AssetParser::loadTextures() {
   loadSingleTexture("/characterObjects.png", characterTexture_);
   loadSingleTexture("/tiledObjects.png", tiledTexture_);
   loadSingleTexture("/staticObjects.png", staticTexture_);
   loadSingleTexture("/textObjects.png", textTexture_);
 
+  std::string tiledPath = assetsDir_ + "/tiledObjects.png";
+  if (!tiledTexture_.loadFromFile(tiledPath)) {
+    utils::log(utils::LogLevel::ERROR,
+               "Failed to load texture: tiledObjects.png");
+    return false;
+  }
+
+  std::string staticAssetPath = assetsDir_ + "/staticObjects.png";
+  if (!staticTexture_.loadFromFile(staticAssetPath)) {
+    utils::log(utils::LogLevel::ERROR,
+               "Failed to load texture: staticObjects.png");
+    return false;
+  }
   characterTexture_.setSmooth(false);
+
+  std::string textAssetPath = assetsDir_ + "/textObjects.png";
+  if (!textTexture_.loadFromFile(textAssetPath)) {
+    utils::log(utils::LogLevel::ERROR,
+               "Failed to load texture: textObjects.png");
+    return false;
+  }
   tiledTexture_.setSmooth(false);
-  staticTexture_.setSmooth(false);
-  textTexture_.setSmooth(false);
+  return true;
 }
 
 bool AssetParser::loadAssets() {
+  std::string characterPath = assetsDir_ + "/characterObjects.png";
+  if (!characterTexture_.loadFromFile(characterPath)) {
+    utils::log(utils::LogLevel::ERROR, "Failed to load texture : ");
+    return false;
+  }
+
+  std::string tiledPath = assetsDir_ + "/tiledObjects.png";
+  if (!tiledTexture_.loadFromFile(tiledPath)) {
+    log(utils::LogLevel::ERROR, "Failed to load texture : ");
+    return false;
+  }
+
+  std::string staticAssetPath = assetsDir_ + "/staticObjects.png";
+  if (!staticTexture_.loadFromFile(staticAssetPath)) {
+    log(utils::LogLevel::ERROR, "Failed to load texture : ");
+    return false;
+  }
+  // keep pixel art crisp
   loadTextures();
+  characterTexture_.setSmooth(false);
+
+  std::string textAssetPath = assetsDir_ + "/textObjects.png";
+  if (!textTexture_.loadFromFile(textAssetPath)) {
+    log(utils::LogLevel::ERROR, "Failed to load texture : ");
+    return false;
+  }
+  tiledTexture_.setSmooth(false);
 
   // Provided coordinates are top-left pixels in their respective sheets
   const sf::IntRect babaRect = rectFromStart(constants::BABA_SPRITE_RECT_START);
@@ -62,6 +107,6 @@ void AssetParser::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
   sprite.setTextureRect(rect);
   sprite.setScale(constants::SCALE, constants::SCALE);
   sprite.setOrigin(middle_Of_cell, middle_Of_cell);
-}
 
+} // namespace ui
 } // namespace ui

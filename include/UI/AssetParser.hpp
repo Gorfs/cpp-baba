@@ -39,7 +39,7 @@ private:
   sf::Sprite flagSprite_;
 
   // Charges les textures depuis le system fichier et les stock en memoire
-  void loadTextures();
+  const bool loadTextures();
 
   const bool loadSingleTexture(const char *path, sf::Texture textureToLoad);
 
