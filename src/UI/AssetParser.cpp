@@ -1,81 +1,67 @@
-#include <iostream>
-
 #include "UI/AssetParser.hpp"
-#include <iostream>
+#include "Utils/Constants.hpp"
+#include "Utils/Logger.hpp"
+#include <stdexcept>
+#include <string>
 
 namespace ui {
 
-bool AssetParser::load() {
-  std::string characterPath = assetsDir_ + "/characterObjects.png";
-  if (!characterTexture_.loadFromFile(characterPath)) {
-    std::cerr << "Failed to load texture: " << characterPath << "\n";
-    return false;
+const bool AssetParser::loadSingleTexture(const char *fileName,
+                                          sf::Texture textureToLoad) {
+  const std::string path = assetsDir_ + fileName;
+  if (!textureToLoad.loadFromFile(path)) {
+    // creating eror message
+    char err_msg[100];
+    std::snprintf(&err_msg[0], 40, "%s, %s", "file not found", fileName);
+    utils::log(utils::LogLevel::ERROR, err_msg);
+    throw std::runtime_error(err_msg);
   }
-
-  std::string tiledPath = assetsDir_ + "/tiledObjects.png";
-  if (!tiledTexture_.loadFromFile(tiledPath)) {
-    std::cerr << "Failed to load texture: " << tiledPath << "\n";
-    return false;
-  }
-
-  std::string staticAssetPath = assetsDir_ + "/staticObjects.png";
-  if (!staticTexture_.loadFromFile(staticAssetPath)) {
-    std::cerr << "Failed to load texture: " << staticAssetPath << "\n";
-    return false;
-  }
-  // keep pixel art crisp
-  characterTexture_.setSmooth(false);
-
-  std::string textAssetPath = assetsDir_ + "/textObjects.png";
-  if (!textTexture_.loadFromFile(textAssetPath)) {
-    std::cerr << "Failed to load texture: " << textAssetPath << "\n";
-    return false;
-  }
-  tiledTexture_.setSmooth(false);
-
-  // Provided coordinates are top-left pixels in their respective sheets
-  sf::IntRect babaRect(config::BABA_SPRITE_RECT_START.first,
-                       config::BABA_SPRITE_RECT_START.second,
-                       config::TILE_SIZE, config::TILE_SIZE);
-  sf::IntRect wallRect(config::WALL_SPRITE_RECT_START.first,
-                       config::WALL_SPRITE_RECT_START.second,
-                       config::TILE_SIZE, config::TILE_SIZE);
-  sf::IntRect lavaRect(config::LAVA_SPRITE_RECT_START.first,
-                       config::LAVA_SPRITE_RECT_START.second,
-                       config::TILE_SIZE, config::TILE_SIZE);
-  sf::IntRect waterRect(config::WATER_SPRITE_RECT_START.first,
-                        config::WATER_SPRITE_RECT_START.second,
-                        config::TILE_SIZE, config::TILE_SIZE);
-  wallSprite_.setScale(config::SCALE, config::SCALE);
-  sf::IntRect flagRect(config::FLAG_SPRITE_RECT_START.first,
-                       config::FLAG_SPRITE_RECT_START.second,
-                       config::TILE_SIZE, config::TILE_SIZE);
-
-  const float middle_Of_cell = config::TILE_SIZE / 2.f;
-  wallSprite_.setTexture(tiledTexture_);
-  wallSprite_.setTextureRect(wallRect);
-  wallSprite_.setOrigin(middle_Of_cell, middle_Of_cell);
-  lavaSprite_.setScale(config::SCALE, config::SCALE);
-
-  lavaSprite_.setTexture(tiledTexture_);
-  lavaSprite_.setTextureRect(lavaRect);
-  lavaSprite_.setOrigin(middle_Of_cell, middle_Of_cell);
-
-  waterSprite_.setScale(config::SCALE, config::SCALE);
-  waterSprite_.setTexture(tiledTexture_);
-  waterSprite_.setTextureRect(waterRect);
-  waterSprite_.setOrigin(middle_Of_cell, middle_Of_cell);
-
-  flagSprite_.setTexture(staticTexture_);
-  flagSprite_.setScale(config::SCALE, config::SCALE);
-  flagSprite_.setTextureRect(flagRect);
-  flagSprite_.setOrigin(middle_Of_cell, middle_Of_cell);
-
-  babaSprite_.setTexture(characterTexture_);
-  babaSprite_.setTextureRect(babaRect);
-  babaSprite_.setScale(config::SCALE, config::SCALE);
-  babaSprite_.setOrigin(middle_Of_cell, middle_Of_cell);
   return true;
 }
 
-}  // namespace ui
+void AssetParser::loadTextures() {
+  loadSingleTexture("/characterObjects.png", characterTexture_);
+  loadSingleTexture("/tiledObjects.png", tiledTexture_);
+  loadSingleTexture("/staticObjects.png", staticTexture_);
+  loadSingleTexture("/textObjects.png", textTexture_);
+
+  characterTexture_.setSmooth(false);
+  tiledTexture_.setSmooth(false);
+  staticTexture_.setSmooth(false);
+  textTexture_.setSmooth(false);
+}
+
+bool AssetParser::loadAssets() {
+  loadTextures();
+
+  // Provided coordinates are top-left pixels in their respective sheets
+  const sf::IntRect babaRect = rectFromStart(constants::BABA_SPRITE_RECT_START);
+  const sf::IntRect wallRect = rectFromStart(constants::WALL_SPRITE_RECT_START);
+  const sf::IntRect lavaRect = rectFromStart(constants::LAVA_SPRITE_RECT_START);
+  const sf::IntRect waterRect =
+      rectFromStart(constants::WATER_SPRITE_RECT_START);
+  const sf::IntRect flagRect = rectFromStart(constants::FLAG_SPRITE_RECT_START);
+
+  setupSprite(babaSprite_, characterTexture_, babaRect);
+  setupSprite(wallSprite_, tiledTexture_, wallRect);
+  setupSprite(lavaSprite_, tiledTexture_, lavaRect);
+  setupSprite(waterSprite_, tiledTexture_, waterRect);
+  setupSprite(flagSprite_, staticTexture_, flagRect);
+  return true;
+}
+
+sf::IntRect AssetParser::rectFromStart(const std::pair<int, int> &start) const {
+  return sf::IntRect(start.first, start.second, constants::TILE_SIZE,
+                     constants::TILE_SIZE);
+}
+
+void AssetParser::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
+                              const sf::IntRect &rect) const {
+  const float middle_Of_cell = constants::TILE_SIZE / 2.f;
+  sprite.setTexture(texture);
+  sprite.setTextureRect(rect);
+  sprite.setScale(constants::SCALE, constants::SCALE);
+  sprite.setOrigin(middle_Of_cell, middle_Of_cell);
+}
+
+} // namespace ui

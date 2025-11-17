@@ -3,9 +3,9 @@
 
 #include <vector>
 
-#include "Config/Constants.hpp"
 #include "Model/Component.hpp"
 #include "Model/Position.hpp"
+#include "Utils/Constants.hpp"
 
 namespace model {
 
@@ -18,7 +18,7 @@ namespace model {
  * that define its behavior or properties (ECS-like architecture).
  */
 class Entity {
- public:
+public:
   /**
    * @brief Constructs an Entity at a given position with a specified type.
    *
@@ -27,7 +27,7 @@ class Entity {
    * @param type Entity type (default: config::EntityType::WALL)
    */
   explicit Entity(int x = 0, int y = 0,
-                  config::EntityType type = config::EntityType::BABA)
+                  constants::EntityType type = constants::EntityType::BABA)
       : _board_position(x, y), type(type) {}
 
   // TODO : gérer la copie
@@ -52,7 +52,7 @@ class Entity {
    *
    * @return Constant reference to the Position object.
    */
-  const Position& getBoardPosition() const { return _board_position; }
+  const Position &getBoardPosition() const { return _board_position; }
 
   /**
    * @brief Moves the entity in a given direction.
@@ -61,7 +61,7 @@ class Entity {
    *
    * @param dir Direction in which to move the entity.
    */
-  void move(config::Direction dir);
+  void move(constants::Direction dir);
 
   /**
    * @brief Adds a component to the entity.
@@ -69,7 +69,7 @@ class Entity {
    * @param c Pointer to the component to add.
    * @return True if the component was successfully added, false otherwise.
    */
-  bool addComponent(Component* c);
+  bool addComponent(Component *c);
 
   /**
    * @brief Removes a component of the specified property type.
@@ -77,7 +77,7 @@ class Entity {
    * @param p The property type of the component to remove.
    * @return True if a component was removed, false if none matched.
    */
-  bool removeComponent(config::PropertyType p);
+  bool removeComponent(constants::PropertyType p);
 
   /**
    * @brief Retrieves a specific component by its property type.
@@ -85,19 +85,19 @@ class Entity {
    * @param p The property type to search for.
    * @return Pointer to the component if found, nullptr otherwise.
    */
-  const Component* getComponent(config::PropertyType p) const;
+  const Component *getComponent(constants::PropertyType p) const;
 
   /**
    * @brief Returns all components attached to the entity.
    *
    * @return Constant reference to the list of component pointers.
    */
-  const std::vector<Component*>& components() const { return components_; }
+  const std::vector<Component *> &components() const { return components_; }
 
   // Expose entity type for rendering/logic
-  config::EntityType getType() const { return type; }
+  constants::EntityType getType() const { return type; }
 
- private:
+private:
   /**
    * @brief The position of the entity on the game board.
    */
@@ -106,14 +106,14 @@ class Entity {
   /**
    * @brief The type of the entity (e.g., WALL, PLAYER, ITEM...).
    */
-  const config::EntityType type;
+  const constants::EntityType type;
 
   /**
    * @brief The list of components associated with this entity.
    */
-  std::vector<Component*> components_;
+  std::vector<Component *> components_;
 };
 
-}  // namespace model
+} // namespace model
 
-#endif  // MODEL_ENTITY_HPP
+#endif // MODEL_ENTITY_HPP

@@ -3,39 +3,49 @@
 
 #include <SFML/Graphics.hpp>
 #include <string>
-
-#include "Config/Constants.hpp"
+#include <utility>
 
 namespace ui {
 
 class AssetParser {
- public:
+public:
   explicit AssetParser(std::string assetsDir = "assets")
       : assetsDir_(std::move(assetsDir)) {}
 
   // load all Sprites
-  bool load();
+  bool loadAssets();
 
-  const sf::Sprite& getBabaSprite() const { return babaSprite_; }
-  const sf::Sprite& getWallSprite() const { return wallSprite_; }
-  const sf::Sprite& getLavaSprite() const { return lavaSprite_; }
-  const sf::Sprite& getWaterSprite() const { return waterSprite_; }
-  const sf::Sprite& getFlagSprite() const { return flagSprite_; }
+  const sf::Sprite &getBabaSprite() const { return babaSprite_; }
+  const sf::Sprite &getWallSprite() const { return wallSprite_; }
+  const sf::Sprite &getLavaSprite() const { return lavaSprite_; }
+  const sf::Sprite &getWaterSprite() const { return waterSprite_; }
+  const sf::Sprite &getFlagSprite() const { return flagSprite_; }
+  AssetParser(const AssetParser &) = delete; // on interdit la copy
 
- private:
+private:
   std::string assetsDir_;
-  sf::Texture characterTexture_;  // holds characterObjects.png
-  sf::Texture tiledTexture_;      // holds tiledObjects.png
-  sf::Texture staticTexture_;     // holds tiledObjects.png
-  sf::Texture textTexture_;       // holds tiledObjects.png
+  sf::Texture characterTexture_; // holds characterObjects.png
+  sf::Texture tiledTexture_;     // holds tiledObjects.png
+  sf::Texture staticTexture_;    // holds tiledObjects.png
+  sf::Texture
+      textTexture_; // holds tiledObjects.png
+                    //  sf::IntRect
+                    //  babaRect(constants::BABA_SPRITE_RECT_START.first,
 
   sf::Sprite babaSprite_;
   sf::Sprite wallSprite_;
   sf::Sprite lavaSprite_;
   sf::Sprite waterSprite_;
   sf::Sprite flagSprite_;
+
+  // Charges les textures depuis le system fichier et les stock en memoire
+  void loadTextures();
+
+  const bool loadSingleTexture(const char *path, sf::Texture textureToLoad);
+
+  sf::IntRect rectFromStart(const std::pair<int, int> &start) const;
+  void setupSprite(sf::Sprite &sprite, sf::Texture &texture,
+                   const sf::IntRect &rect) const;
 };
-
-}  // namespace ui
-
-#endif  // UI_ASSET_PARSER_HPP
+} // namespace ui
+#endif // UI_ASSET_PARSER_HPP

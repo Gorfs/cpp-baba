@@ -8,36 +8,36 @@ namespace model {
 
 class YouComponent : public Component {
 public:
-    YouComponent() : Component(config::PropertyType::YOU) {}
+    YouComponent() : Component(constants::PropertyType::YOU) {}
     // YOU does not alter movement directly; controller handles input
 };
 
 class StopComponent : public Component {
 public:
-    StopComponent() : Component(config::PropertyType::STOP) {}
+    StopComponent() : Component(constants::PropertyType::STOP) {}
     bool canMove(Entity& owner, int dx, int dy) override { (void)owner; (void)dx; (void)dy; return false; }
 };
 
 class PushComponent : public Component {
 public:
-    PushComponent() : Component(config::PropertyType::PUSH) {}
+    PushComponent() : Component(constants::PropertyType::PUSH) {}
     // PUSH is passive; movement system checks for presence
 };
 
 class MeltComponent : public Component {
 public:
-    MeltComponent() : Component(config::PropertyType::MELT) {}
+    MeltComponent() : Component(constants::PropertyType::MELT) {}
     bool onSuperPose(Entity& owner, Entity& other) override; // if other has HOT -> owner removed
 };
 
 class HotComponent : public Component {
 public:
-    HotComponent() : Component(config::PropertyType::HOT) {}
+    HotComponent() : Component(constants::PropertyType::HOT) {}
 };
 
 class SinkComponent : public Component {
 public:
-    SinkComponent() : Component(config::PropertyType::SINK) {}
+    SinkComponent() : Component(constants::PropertyType::SINK) {}
     bool onSuperPose(Entity& owner, Entity& other) override; // both should be removed
 };
 
