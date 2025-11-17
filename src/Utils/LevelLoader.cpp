@@ -36,30 +36,30 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
     int y = entityJson["y"];
 
     std::string typeStr = entityJson["type"].get<std::string>();
-    config::EntityType type;
+    constants::EntityType type;
 
     if (typeStr == "BABA") {
-      type = config::EntityType::BABA;
+      type = constants::EntityType::BABA;
     } else if (typeStr == "WALL") {
-      type = config::EntityType::WALL;
+      type = constants::EntityType::WALL;
     } else if (typeStr == "ROCK") {
-      type = config::EntityType::ROCK;
+      type = constants::EntityType::ROCK;
     } else if (typeStr == "FLAG") {
-      type = config::EntityType::FLAG;
+      type = constants::EntityType::FLAG;
     } else {
       throw std::runtime_error("Unknown entity type: " + typeStr);
     }
 
     model::Entity* entity = new model::Entity(x, y, type);
 
-    if (type == config::EntityType::BABA) {
+    if (type == constants::EntityType::BABA) {
       entity->addComponent(new model::YouComponent());
       entity->addComponent(new model::PushComponent());
-    } else if (type == config::EntityType::WALL) {
+    } else if (type == constants::EntityType::WALL) {
       entity->addComponent(new model::StopComponent());
-    } else if (type == config::EntityType::ROCK) {
+    } else if (type == constants::EntityType::ROCK) {
       entity->addComponent(new model::PushComponent());
-    } else if (type == config::EntityType::FLAG) {
+    } else if (type == constants::EntityType::FLAG) {
       // Flag typically has no special properties by default
     }
 
