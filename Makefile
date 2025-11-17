@@ -3,7 +3,7 @@ CC = g++
 # change this if SFML is elsewhere
 SFML2 = /opt/homebrew/opt/sfml@2
 
-CFLAGS = -std=c++17 -I$(SFML2)/include -Iinclude
+CFLAGS = -std=c++11 -I$(SFML2)/include -Iinclude
 LIBS   = -L$(SFML2)/lib -lsfml-graphics -lsfml-window -lsfml-system -Wl,-rpath,$(SFML2)/lib
 
 SRC = src

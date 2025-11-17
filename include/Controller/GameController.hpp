@@ -1,34 +1,39 @@
 #ifndef CONTROLLER_GAMECONTROLLER_HPP
 #define CONTROLLER_GAMECONTROLLER_HPP
 
-#include "Model/Entity.hpp"
-#include "Model/Board.hpp"
 #include <vector>
 
-namespace controller
-{
+#include "Model/Board.hpp"
+#include "Model/Entity.hpp"
+#include "Model/GameState.hpp"
 
-  class GameController
-  {
-  public:
-    explicit GameController(model::Board &board)
-        : board_(board) {}
+namespace controller {
 
-    // Set exactly one controlled entity (convenience for single-entity control)
-    void setControlledEntity(model::Entity &entity) { clearControlledEntities(); addControlledEntity(entity); }
+class GameController {
+ public:
+  explicit GameController(model::Board& board, model::GameState& gameState)
+      : board_(board), game_state_(gameState) {}
 
-    // Multi-entity control API
-    void setControlledEntities(const std::vector<model::Entity *> &entities);
-    void addControlledEntity(model::Entity &entity);
-    void clearControlledEntities();
+  // Set exactly one controlled entity (convenience for single-entity control)
+  void setControlledEntity(model::Entity& entity) {
+    clearControlledEntities();
+    addControlledEntity(entity);
+  }
 
-    void onKey(int keyCode);
+  // Multi-entity control API
+  void setControlledEntities(const std::vector<model::Entity*>& entities);
+  void addControlledEntity(model::Entity& entity);
+  void clearControlledEntities();
 
-  private:
-    std::vector<model::Entity *> controlled_; // controlled entities (may be empty)
-    model::Board &board_;                     // reference to the game board
-  };
+  void onKey(int keyCode);
 
-} // namespace controller
+ private:
+  std::vector<model::Entity*>
+      controlled_;                // controlled entities (may be empty)
+  model::Board& board_;           // reference to the game board
+  model::GameState& game_state_;  // reference to the game state
+};
 
-#endif // CONTROLLER_GAMECONTROLLER_HPP
+}  // namespace controller
+
+#endif  // CONTROLLER_GAMECONTROLLER_HPP
