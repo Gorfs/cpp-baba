@@ -18,7 +18,7 @@ namespace model {
  * that define its behavior or properties (ECS-like architecture).
  */
 class Entity {
-public:
+ public:
   /**
    * @brief Constructs an Entity at a given position with a specified type.
    *
@@ -30,14 +30,18 @@ public:
                   constants::EntityType type = constants::EntityType::BABA)
       : _board_position(x, y), type(type) {}
 
-  // TODO : gérer la copie
-
   /**
    * @brief Virtual destructor.
    *
    * Ensures proper cleanup of derived classes.
    */
-  virtual ~Entity() {}
+  virtual ~Entity() {
+    for (Component* c : components_) {
+      delete c;
+    }
+
+    components_.clear();
+  }
 
   /**
    * @brief Updates the entity state.
@@ -52,7 +56,7 @@ public:
    *
    * @return Constant reference to the Position object.
    */
-  const Position &getBoardPosition() const { return _board_position; }
+  const Position& getBoardPosition() const { return _board_position; }
 
   /**
    * @brief Moves the entity in a given direction.
@@ -69,7 +73,7 @@ public:
    * @param c Pointer to the component to add.
    * @return True if the component was successfully added, false otherwise.
    */
-  bool addComponent(Component *c);
+  bool addComponent(Component* c);
 
   /**
    * @brief Removes a component of the specified property type.
@@ -85,19 +89,19 @@ public:
    * @param p The property type to search for.
    * @return Pointer to the component if found, nullptr otherwise.
    */
-  const Component *getComponent(constants::PropertyType p) const;
+  const Component* getComponent(constants::PropertyType p) const;
 
   /**
    * @brief Returns all components attached to the entity.
    *
    * @return Constant reference to the list of component pointers.
    */
-  const std::vector<Component *> &components() const { return components_; }
+  const std::vector<Component*>& components() const { return components_; }
 
   // Expose entity type for rendering/logic
   constants::EntityType getType() const { return type; }
 
-private:
+ private:
   /**
    * @brief The position of the entity on the game board.
    */
@@ -106,14 +110,14 @@ private:
   /**
    * @brief The type of the entity (e.g., WALL, PLAYER, ITEM...).
    */
-  const constants::EntityType type;
+  constants::EntityType type;
 
   /**
    * @brief The list of components associated with this entity.
    */
-  std::vector<Component *> components_;
+  std::vector<Component*> components_;
 };
 
-} // namespace model
+}  // namespace model
 
-#endif // MODEL_ENTITY_HPP
+#endif  // MODEL_ENTITY_HPP
