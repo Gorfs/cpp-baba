@@ -16,10 +16,21 @@ SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \
 		  $(wildcard $(SRC)/Controller/*.cpp) \
 		  $(wildcard $(SRC)/Config/*.cpp) \
-		  $(wildcard $(SRC)/View/*.cpp)
+		  $(wildcard $(SRC)/View/*.cpp) \
+		  $(wildcard $(SRC)/Utils/*.cpp)
 OBJECTS = $(patsubst $(SRC)/%.cpp,$(BIN)/%.o,$(SOURCES))
 
-all: $(OUT)
+JSON = include/nlohmann/json.hpp
+
+all: dep $(OUT)
+
+dep :
+	@if [ ! -f $(JSON) ]; then \
+        echo "nlohmann-json not found. Installing..."; \
+        mkdir -p include/nlohmann; \
+        curl -o include/nlohmann/json.hpp https://raw.githubusercontent.com/nlohmann/json/develop/single_include/nlohmann/json.hpp; \
+        echo "nlohmann-json installed successfully!"; \
+  fi
 
 $(OUT): $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
@@ -32,7 +43,7 @@ run: $(OUT)
 	./$(OUT)
 
 clean:
-	rm -rf $(BIN) $(OUT)
+	rm -rf $(BIN) $(OUT) $(JSON)
 
 lint:
 		echo "- clang-tidy not found, falling back to cppcheck"; \

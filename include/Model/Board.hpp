@@ -2,47 +2,55 @@
 #define MODEL_BOARD_HPP
 
 #include <vector>
+
+#include "Config/Constants.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
-#include "Config/Constants.hpp"
 
-namespace model
-{
+namespace model {
 
-  class Board
-  {
-  public:
-    Board();
-    ~Board();
+class Board {
+ public:
+  Board();
 
-    void addEntity(Entity *entity);
-    void removeEntity(Entity *entity);
+  Board(int width, int height);
 
-    // Get all entities at a specific position
-    std::vector<Entity *> getEntitiesAt(const Position &pos) const;
+  Board(const Board& other);
 
-    const std::vector<Entity *> &getAllEntities() const { return entities_; }
+  Board& operator=(const Board& other);
 
-    // Check if a position is within the board boundaries
-    bool isValidPosition(const Position &pos) const;
-    bool isValidPosition(int x, int y) const;
+  ~Board();
 
-    bool canMoveTo(const Position &target) const;
+  void addEntity(Entity* entity);
+  void removeEntity(Entity* entity);
 
-    bool moveEntity(Entity *entity, config::Direction dir);
+  // Get all entities at a specific position
+  std::vector<Entity*> getEntitiesAt(const Position& pos) const;
 
-    void update();
+  const std::vector<Entity*>& getAllEntities() const { return entities_; }
 
-    // Clear all entities from the board
-    void clear();
+  // Check if a position is within the board boundaries
+  bool isValidPosition(const Position& pos) const;
+  bool isValidPosition(int x, int y) const;
 
-  private:
-    std::vector<Entity *> entities_;
+  bool canMoveTo(const Position& target) const;
 
-    // Recursively attempt to push entities at the target position
-    bool tryPush(Entity *pusher, const Position &target, config::Direction dir);
-  };
+  bool moveEntity(Entity* entity, config::Direction dir);
 
-} // namespace model
+  void update();
 
-#endif // MODEL_BOARD_HPP
+  // Clear all entities from the board
+  void clear();
+
+ private:
+  std::vector<Entity*> entities_;
+  int width_{0};
+  int height_{0};
+
+  // Recursively attempt to push entities at the target position
+  bool tryPush(Entity* pusher, const Position& target, config::Direction dir);
+};
+
+}  // namespace model
+
+#endif  // MODEL_BOARD_HPP

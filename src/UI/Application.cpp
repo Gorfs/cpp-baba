@@ -26,7 +26,7 @@ Application::Application()
       pauseFont_.loadFromFile(
           "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
 
-  setupLevel();
+  controller_.loadLevel("levels/level1.json", board_);
   selectControlledEntity();
   game_state_.setState(config::GameState::Playing);
 }

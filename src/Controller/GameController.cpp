@@ -2,6 +2,10 @@
 
 #include <SFML/Window/Keyboard.hpp>
 
+#include "Model/Board.hpp"
+#include "Model/Entity.hpp"
+#include "Utils/LevelLoader.hpp"
+
 namespace controller {
 
 void GameController::setControlledEntities(
@@ -58,6 +62,12 @@ void GameController::onKey(int keyCode) {
       board_.moveEntity(e, dir);
     }
   }
+}
+
+void GameController::loadLevel(const std::string& filepath,
+                               model::Board& board) {
+  board.clear();
+  board = Utils::LevelLoader::loadFromFile(filepath);
 }
 
 }  // namespace controller

@@ -6,7 +6,42 @@ namespace model {
 
 Board::Board() {}
 
+Board::Board(int width, int height) : width_(width), height_(height) {}
+
 Board::~Board() { clear(); }
+
+// redifinition du constructeur de copie car on a des pointeurs et dans le
+// level loader on fait des copies d'objets
+Board::Board(const Board& other)
+    : width_(other.width_), height_(other.height_) {
+  for (size_t i = 0; i < other.entities_.size(); i++) {
+    Entity* entity = other.entities_[i];
+    if (entity) {
+      entities_.push_back(new Entity(*entity));
+    } else {
+      entities_.push_back(nullptr);
+    }
+  }
+}
+
+// redifinition de l'opérateur d'affectation car on a des pointeurs et dans le
+// level loader on fait des copies d'objets
+Board& Board::operator=(const Board& other) {
+  if (this != &other) {
+    clear();
+    width_ = other.width_;
+    height_ = other.height_;
+    for (size_t i = 0; i < other.entities_.size(); i++) {
+      Entity* entity = other.entities_[i];
+      if (entity) {
+        entities_.push_back(new Entity(*entity));
+      } else {
+        entities_.push_back(nullptr);
+      }
+    }
+  }
+  return *this;
+}
 
 void Board::addEntity(Entity* entity) {
   if (entity) {
