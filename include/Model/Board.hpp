@@ -14,7 +14,7 @@ public:
   ~Board();
 
   void addEntity(Entity *entity);
-  void removeEntity(Entity *entity);
+  void removeEntity(const Entity *const entity);
 
   // Get all entities at a specific position
   std::vector<Entity *> getEntitiesAt(const Position &pos) const;
@@ -38,7 +38,8 @@ private:
   std::vector<Entity *> entities_;
 
   // Recursively attempt to push entities at the target position
-  bool tryPush(Entity *pusher, const Position &target, constants::Direction dir);
+  bool tryPush(Entity *pusher, const Position &target,
+               constants::Direction dir);
 };
 
 } // namespace model
