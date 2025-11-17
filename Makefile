@@ -1,6 +1,6 @@
 CC = g++
 
-# change this if SFML is elsewhere
+#que pour mon mac
 SFML2 = /opt/homebrew/opt/sfml@2
 
 CFLAGS = -std=c++11 -I$(SFML2)/include -Iinclude
@@ -10,7 +10,6 @@ SRC = src
 BIN = bin
 OUT = app
 
-# grab all cpp files automatically (so we can add files without touching the Makefile)
 SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \

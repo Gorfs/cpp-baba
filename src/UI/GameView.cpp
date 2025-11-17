@@ -20,42 +20,42 @@ void GameView::drawEntity(const model::Entity* entity) {
 
   const model::Position& pos = entity->getBoardPosition();
   float pixel_x =
-      static_cast<float>(pos.x() * config::TILE_SIZE * config::SCALE);
+      static_cast<float>(pos.x() * constants::TILE_SIZE * constants::SCALE);
   float pixel_y =
-      static_cast<float>(pos.y() * config::TILE_SIZE * config::SCALE);
+      static_cast<float>(pos.y() * constants::TILE_SIZE * constants::SCALE);
 
   if (assets_) {
     sf::Sprite sprite;
     switch (entity->getType()) {
-      case config::EntityType::BABA:
+      case constants::EntityType::BABA:
         sprite = assets_->getBabaSprite();
         break;
-      case config::EntityType::WALL:
+      case constants::EntityType::WALL:
         sprite = assets_->getWallSprite();
         break;
-      case config::EntityType::LAVA:
+      case constants::EntityType::LAVA:
         sprite = assets_->getLavaSprite();
         break;
-      case config::EntityType::WATER:
+      case constants::EntityType::WATER:
         sprite = assets_->getWaterSprite();
         break;
-      case config::EntityType::FLAG:
+      case constants::EntityType::FLAG:
         sprite = assets_->getFlagSprite();
         break;
       default:
         break;
     }
-    (sprite).setPosition(pixel_x + config::TILE_SIZE / 2.f,
-                         pixel_y + config::TILE_SIZE / 2.f);
+    (sprite).setPosition(pixel_x + constants::TILE_SIZE / 2.f,
+                         pixel_y + constants::TILE_SIZE / 2.f);
     window_.draw(sprite);
 
     return;
   } else {
     // test code : draw simple shapes if no assets provided
     sf::CircleShape shape(15.f);
-    if (entity->getComponent(config::PropertyType::YOU))
+    if (entity->getComponent(constants::PropertyType::YOU))
       shape.setFillColor(sf::Color::Green);
-    else if (entity->getComponent(config::PropertyType::STOP))
+    else if (entity->getComponent(constants::PropertyType::STOP))
       shape.setFillColor(sf::Color::Red);
     else
       shape.setFillColor(sf::Color::White);

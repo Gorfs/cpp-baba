@@ -1,12 +1,11 @@
 #ifndef MODEL_BOARD_HPP
 #define MODEL_BOARD_HPP
 
-#include <vector>
-
 #include "Config/Constants.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
 
+namespace model {
 namespace model {
 
 class Board {
@@ -22,7 +21,7 @@ class Board {
   ~Board();
 
   void addEntity(Entity* entity);
-  void removeEntity(Entity* entity);
+  void removeEntity(const Entity* const entity);
 
   // Get all entities at a specific position
   std::vector<Entity*> getEntitiesAt(const Position& pos) const;
@@ -35,7 +34,7 @@ class Board {
 
   bool canMoveTo(const Position& target) const;
 
-  bool moveEntity(Entity* entity, config::Direction dir);
+  bool moveEntity(Entity* entity, constants::Direction dir);
 
   void update();
 
@@ -48,7 +47,8 @@ class Board {
   int height_{0};
 
   // Recursively attempt to push entities at the target position
-  bool tryPush(Entity* pusher, const Position& target, config::Direction dir);
+  bool tryPush(Entity* pusher, const Position& target,
+               constants::Direction dir);
 };
 
 }  // namespace model
