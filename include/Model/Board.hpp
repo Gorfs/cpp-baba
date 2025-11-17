@@ -1,11 +1,9 @@
 #ifndef MODEL_BOARD_HPP
 #define MODEL_BOARD_HPP
 
-#include "Config/Constants.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
 
-namespace model {
 namespace model {
 
 class Board {
