@@ -6,22 +6,22 @@
 #include "Controller/GameController.hpp"
 #include "Model/Board.hpp"
 #include "Model/GameState.hpp"
-#include "UI/AssetParser.hpp"
+#include "UI/AssetLoader.hpp"
 #include "UI/GameView.hpp"
 
 namespace ui {
 
 class Application {
- public:
+public:
   Application();
   int run();
 
- private:
+private:
   sf::RenderWindow window_;
   model::Board board_;
   model::GameState game_state_;
   controller::GameController controller_;
-  ui::AssetParser assets_;
+  ui::AssetLoader assets_;
   ui::GameView gameView_;
 
   sf::Font pauseFont_;
@@ -32,6 +32,6 @@ class Application {
   void setupLevel();
 };
 
-}  // namespace ui
+} // namespace ui
 
-#endif  // UI_APPLICATION_HPP
+#endif // UI_APPLICATION_HPP

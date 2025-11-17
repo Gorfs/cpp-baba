@@ -25,7 +25,7 @@ public:
   bool isValidPosition(const Position &pos) const;
   bool isValidPosition(int x, int y) const;
 
-  bool canMoveTo(const Position &target) const;
+  bool isPositionFree(const Position &target) const;
 
   bool moveEntity(Entity *entity, constants::Direction dir);
 
@@ -34,12 +34,19 @@ public:
   // Clear all entities from the board
   void clear();
 
+  Position calculateNextPosition(Position startingPosition,
+                                 constants::Direction direction) const;
+
+
 private:
   std::vector<Entity *> entities_;
+  bool tryPush(Entity *pusher, constants::Direction dir);
 
-  // Recursively attempt to push entities at the target position
-  bool tryPush(Entity *pusher, const Position &target,
-               constants::Direction dir);
+  Position nextPosition(const Position &start, constants::Direction dir) const;
+  bool canChainPush(const Position &firstPos, constants::Direction dir) const;
+  std::vector<Entity *> collectEntitiesWithComponentAt(const Position &pos,
+                                                      constants::PropertyType propertyType) const;
+  void moveEntities(const std::vector<Entity *> &group, constants::Direction dir);
 };
 
 } // namespace model

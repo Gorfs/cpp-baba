@@ -1,4 +1,4 @@
-#include "UI/AssetParser.hpp"
+#include "UI/AssetLoader.hpp"
 #include "Utils/Constants.hpp"
 #include "Utils/Logger.hpp"
 #include <stdexcept>
@@ -6,8 +6,8 @@
 
 namespace ui {
 
-const bool AssetParser::loadSingleTexture(const char *fileName,
-                                          sf::Texture textureToLoad) {
+const bool AssetLoader::loadSingleTexture(const char *fileName,
+                                          sf::Texture &textureToLoad) {
   const std::string path = assetsDir_ + fileName;
   if (!textureToLoad.loadFromFile(path)) {
     // creating eror message
@@ -19,19 +19,17 @@ const bool AssetParser::loadSingleTexture(const char *fileName,
   return true;
 }
 
-const bool AssetParser::loadTextures() {
+const bool AssetLoader::loadTextures() {
   loadSingleTexture("/characterObjects.png", characterTexture_);
   loadSingleTexture("/tiledObjects.png", tiledTexture_);
   loadSingleTexture("/staticObjects.png", staticTexture_);
   loadSingleTexture("/textObjects.png", textTexture_);
   characterTexture_.setSmooth(false);
-
   tiledTexture_.setSmooth(false);
   return true;
 }
 
-bool AssetParser::loadAssets() {
-  // keep pixel art crisp
+bool AssetLoader::loadAssets() {
   loadTextures();
 
   // Provided coordinates are top-left pixels in their respective sheets
@@ -50,18 +48,18 @@ bool AssetParser::loadAssets() {
   return true;
 }
 
-sf::IntRect AssetParser::rectFromStart(const std::pair<int, int> &start) const {
+sf::IntRect AssetLoader::rectFromStart(const std::pair<int, int> &start) const {
   return sf::IntRect(start.first, start.second, constants::TILE_SIZE,
                      constants::TILE_SIZE);
 }
 
-void AssetParser::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
+void AssetLoader::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
                               const sf::IntRect &rect) const {
   const float middle_Of_cell = constants::TILE_SIZE / 2.f;
   sprite.setTexture(texture);
   sprite.setTextureRect(rect);
   sprite.setScale(constants::SCALE, constants::SCALE);
   sprite.setOrigin(middle_Of_cell, middle_Of_cell);
+}
 
-} // namespace ui
 } // namespace ui

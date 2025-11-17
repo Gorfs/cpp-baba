@@ -7,9 +7,9 @@
 
 namespace ui {
 
-class AssetParser {
+class AssetLoader {
 public:
-  explicit AssetParser(std::string assetsDir = "assets")
+  explicit AssetLoader(std::string assetsDir = "assets")
       : assetsDir_(std::move(assetsDir)) {}
 
   // load all Sprites
@@ -20,7 +20,7 @@ public:
   const sf::Sprite &getLavaSprite() const { return lavaSprite_; }
   const sf::Sprite &getWaterSprite() const { return waterSprite_; }
   const sf::Sprite &getFlagSprite() const { return flagSprite_; }
-  AssetParser(const AssetParser &) = delete; // on interdit la copy
+  AssetLoader(const AssetLoader &) = delete; // on interdit la copy
 
 private:
   std::string assetsDir_;
@@ -41,7 +41,7 @@ private:
   // Charges les textures depuis le system fichier et les stock en memoire
   const bool loadTextures();
 
-  const bool loadSingleTexture(const char *path, sf::Texture textureToLoad);
+  const bool loadSingleTexture(const char *path, sf::Texture &textureToLoad);
 
   sf::IntRect rectFromStart(const std::pair<int, int> &start) const;
   void setupSprite(sf::Sprite &sprite, sf::Texture &texture,

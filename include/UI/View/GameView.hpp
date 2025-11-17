@@ -1,32 +1,30 @@
 #ifndef VIEW_GAMEVIEW_HPP
 #define VIEW_GAMEVIEW_HPP
 
-#include <SFML/Graphics.hpp>
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
-#include "UI/AssetParser.hpp"
+#include "UI/AssetLoader.hpp"
+#include <SFML/Graphics.hpp>
 
-namespace view
-{
+namespace view {
 
-  class GameView
-  {
-  public:
-  GameView(sf::RenderWindow &window, const ui::AssetParser* assets = nullptr);
+class GameView {
+public:
+  GameView(sf::RenderWindow &window, const ui::AssetLoader *assets = nullptr);
 
-    void render(const model::Board &board);
+  void render(const model::Board &board);
 
-    void clear();
+  void clear();
 
-    void display();
+  void display();
 
-  private:
+private:
   sf::RenderWindow &window_;
-  const ui::AssetParser* assets_ {nullptr};
+  const ui::AssetLoader *assets_{nullptr};
 
-    void drawEntity(const model::Entity *entity);
-  };
+  void drawEntity(const model::Entity *entity);
+};
 
-}
+} // namespace view
 
 #endif
