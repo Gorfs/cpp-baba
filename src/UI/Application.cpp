@@ -1,6 +1,5 @@
 #include "UI/Application.hpp"
 
-#include "Model/Components.hpp"
 #include "Model/GameState.hpp"
 
 namespace ui {
@@ -9,7 +8,7 @@ Application::Application()
     : window_(
           sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
           constants::APP_NAME),
-      board_(),
+      board_(0,0), // dimensions va etre mis en place par le level loader
       game_state_(),
       controller_(board_, game_state_),
       assets_("assets"),
@@ -88,7 +87,7 @@ void Application::selectControlledEntity() {
   for (size_t i = 0; i < entities.size(); ++i) {
     model::Entity* e = entities[i];
     if (e == nullptr) continue;
-    if (e->getComponent(constants::PropertyType::YOU) != nullptr) {
+  if (e->hasProperty(constants::PropertyType::YOU)) {
       youEntities.push_back(e);
     }
   }

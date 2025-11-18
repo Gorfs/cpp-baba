@@ -8,7 +8,7 @@ namespace model {
 
 class Board {
  public:
-  Board();
+  explicit Board();
   explicit Board(int width, int height);
   ~Board();
 
@@ -40,13 +40,12 @@ class Board {
   int height_;
   std::vector<Entity*> entities_;
 
-  Position calculateNextPosition(Position startingPosition,
-                                 constants::Direction direction) const;
   bool isPositionFree(const Position& target) const;
   bool canChainPush(const Position& firstPos, constants::Direction dir) const;
   std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos,
                                                       constants::PropertyType propertyType) const;
   void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
+  void resolveInteractions();
 };
 
 }  // namespace model
