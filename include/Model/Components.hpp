@@ -7,40 +7,47 @@
 namespace model {
 
 class YouComponent : public Component {
-public:
-    YouComponent() : Component(constants::PropertyType::YOU) {}
-    // YOU does not alter movement directly; controller handles input
+ public:
+  YouComponent() : Component(constants::PropertyType::YOU) {}
+  // YOU does not alter movement directly; controller handles input
 };
 
 class StopComponent : public Component {
-public:
-    StopComponent() : Component(constants::PropertyType::STOP) {}
-    bool canMove(Entity& owner, int dx, int dy) override { (void)owner; (void)dx; (void)dy; return false; }
+ public:
+  StopComponent() : Component(constants::PropertyType::STOP) {}
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return false;
+  }
 };
 
 class PushComponent : public Component {
-public:
-    PushComponent() : Component(constants::PropertyType::PUSH) {}
-    // PUSH is passive; movement system checks for presence
+ public:
+  PushComponent() : Component(constants::PropertyType::PUSH) {}
+  // PUSH is passive; movement system checks for presence
 };
 
 class MeltComponent : public Component {
-public:
-    MeltComponent() : Component(constants::PropertyType::MELT) {}
-    bool onSuperPose(Entity& owner, Entity& other) override; // if other has HOT -> owner removed
+ public:
+  MeltComponent() : Component(constants::PropertyType::MELT) {}
+  bool onSuperPose(Entity& owner, Entity& other)
+      override;  // if other has HOT -> owner removed
 };
 
 class HotComponent : public Component {
-public:
-    HotComponent() : Component(constants::PropertyType::HOT) {}
+ public:
+  HotComponent() : Component(constants::PropertyType::HOT) {}
 };
 
 class SinkComponent : public Component {
-public:
-    SinkComponent() : Component(constants::PropertyType::SINK) {}
-    bool onSuperPose(Entity& owner, Entity& other) override; // both should be removed
+ public:
+  SinkComponent() : Component(constants::PropertyType::SINK) {}
+  bool onSuperPose(Entity& owner,
+                   Entity& other) override;  // both should be removed
 };
 
-} // namespace model
+}  // namespace model
 
-#endif // MODEL_COMPONENTS_HPP
+#endif  // MODEL_COMPONENTS_HPP

@@ -43,6 +43,11 @@ class Entity {
     components_.clear();
   }
 
+  // on a besoin des deux car copie dans board je crois et vu qu'on a des
+  // pointeurs
+  Entity(const Entity&);
+  Entity& operator=(const Entity&);
+
   /**
    * @brief Updates the entity state.
    *
