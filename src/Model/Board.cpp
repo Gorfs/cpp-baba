@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "Model/Components.hpp"
+#include "Utils/Logger.hpp"
 namespace model {
 
 Board::Board() {}
@@ -36,17 +37,17 @@ std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
   return result;
 }
 
-bool Board::isValidPosition(const Position& pos) const {
-  return isValidPosition(pos.x(), pos.y());
+bool Board::isInBounds(const Position& pos) const {
+  return isInBounds(pos.x(), pos.y());
 }
 
-bool Board::isValidPosition(int x, int y) const {
+bool Board::isInBounds(int x, int y) const {
   return x >= 0 && x < constants::BOARD_WIDTH && y >= 0 &&
          y < constants::BOARD_HEIGHT;
 }
 
 bool Board::isPositionFree(const Position& target) const {
-  if (!isValidPosition(target)) {
+  if (!isInBounds(target)) {
     return false;
   }
 
@@ -97,11 +98,11 @@ std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, 
 bool Board::canChainPush(const Position& firstPos, constants::Direction dir) const {
   Position current = firstPos;
   while (true) {
-    std::vector<Entity *> pushables = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
+    std::vector<Entity*> pushables = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
     if (pushables.empty()) return true;
     Position next = nextPosition(current, dir);
-    if (!isValidPosition(next)) return false;
-    std::vector<Entity *> stopsNext = collectEntitiesWithComponentAt(next, constants::PropertyType::STOP);
+    if (!isInBounds(next)) return false;
+    std::vector<Entity*> stopsNext = collectEntitiesWithComponentAt(next, constants::PropertyType::STOP);
     if (!stopsNext.empty()) return false;
     current = next;
   }
@@ -116,7 +117,7 @@ void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction
 bool Board::tryPush(Entity* pusher, constants::Direction dir) {
   if (!pusher) return false;
   Position target = nextPosition(pusher->getBoardPosition(), dir);
-  if (!isValidPosition(target)) return false;
+  if (!isInBounds(target)) return false;
 
   std::vector<Entity*> pushables = collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
   if (pushables.empty()) return true;
@@ -142,24 +143,9 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
     return false;
 
   Position current = entity->getBoardPosition();
-  Position target = current;
+  Position target = calculateNextPosition(current, dir);
 
-  switch (dir) {
-    case constants::Direction::Left:
-      target.setX(target.x() - 1);
-      break;
-    case constants::Direction::Right:
-      target.setX(target.x() + 1);
-      break;
-    case constants::Direction::Up:
-      target.setY(target.y() - 1);
-      break;
-    case constants::Direction::Down:
-      target.setY(target.y() + 1);
-      break;
-  }
-
-  if (!isValidPosition(target))
+  if (!isInBounds(target))
     return false;
 
   std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
@@ -167,11 +153,14 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
   for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
     const Entity* obstacle = entitiesAtTarget[i];
 
-    if (obstacle->getComponent(constants::PropertyType::STOP))
+    if (obstacle->getComponent(constants::PropertyType::STOP) && !obstacle->getComponent(constants::PropertyType::YOU)) {
       return false;
+    }
 
     if (obstacle->getComponent(constants::PropertyType::PUSH)) {
-      if (!tryPush(entity, dir)) return false;
+      if (!tryPush(entity, dir)) {
+        return false;
+      };
     }
   }
 
