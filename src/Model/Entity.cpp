@@ -5,13 +5,6 @@
 
 namespace model {
 
-Entity::~Entity() {
-  for (std::vector<Component*>::iterator it = components_.begin(); it != components_.end(); ++it) {
-    delete *it;
-  }
-  components_.clear();
-}
-
 void Entity::update() {
   // no per-frame model logic by default
 }
