@@ -1,4 +1,3 @@
-// behavior-specific property components (no per-frame update)
 #ifndef MODEL_COMPONENTS_HPP
 #define MODEL_COMPONENTS_HPP
 
@@ -9,16 +8,35 @@ namespace model {
 class YouComponent : public Component {
  public:
   YouComponent() : Component(constants::PropertyType::YOU) {}
-  // YOU does not alter movement directly; controller handles input
+
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return true;  // YOU peut se déplacer librement
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override {
+    (void)owner;
+    (void)other;
+    return false;  // YOU ne meurt pas par superposition
+  }
 };
 
 class StopComponent : public Component {
  public:
   StopComponent() : Component(constants::PropertyType::STOP) {}
+
   bool canMove(Entity& owner, int dx, int dy) override {
     (void)owner;
     (void)dx;
     (void)dy;
+    return false;  // STOP bloque le mouvement
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override {
+    (void)owner;
+    (void)other;
     return false;
   }
 };
@@ -26,26 +44,65 @@ class StopComponent : public Component {
 class PushComponent : public Component {
  public:
   PushComponent() : Component(constants::PropertyType::PUSH) {}
-  // PUSH is passive; movement system checks for presence
+
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return true;  // PUSH peut bouger (mais via système de push)
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override {
+    (void)owner;
+    (void)other;
+    return false;
+  }
 };
 
 class MeltComponent : public Component {
  public:
   MeltComponent() : Component(constants::PropertyType::MELT) {}
-  bool shouldDieOnSuperpose(Entity& owner, Entity& other)
-      override;  // if other has HOT -> owner removed
+
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return true;
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override;
 };
 
 class HotComponent : public Component {
  public:
   HotComponent() : Component(constants::PropertyType::HOT) {}
+
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return true;
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override {
+    (void)owner;
+    (void)other;
+    return false;
+  }
 };
 
 class SinkComponent : public Component {
  public:
   SinkComponent() : Component(constants::PropertyType::SINK) {}
-  bool shouldDieOnSuperpose(Entity& owner,
-                            Entity& other) override;  // both should be removed
+
+  bool canMove(Entity& owner, int dx, int dy) override {
+    (void)owner;
+    (void)dx;
+    (void)dy;
+    return true;
+  }
+
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other) override;
 };
 
 }  // namespace model

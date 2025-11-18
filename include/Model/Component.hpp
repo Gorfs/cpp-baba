@@ -9,31 +9,17 @@ class Entity;  // forward declaration
 
 class Component {
  public:
+  explicit Component(constants::PropertyType p) : property_(p) {}
   virtual ~Component() {}
 
-  // identifier (e.g. YOU, PUSH, MELT)
-  constants::PropertyType property() const { return _prop; }
+  constants::PropertyType property() const { return property_; }
 
-  // Decide if movement by (dx,dy) is allowed. Default: allow.
-  virtual bool canMove(Entity& owner, int dx, int dy) {
-    (void)owner;
-    (void)dx;
-    (void)dy;
-    return true;
-  }
-
-  // Resolve overlap (two entities on same tile). Default: no removal.
-  virtual bool shouldDieOnSuperpose(Entity& a, Entity& b) {
-    (void)a;
-    (void)b;
-    return false;
-  }
-
- protected:
-  explicit Component(constants::PropertyType p) : _prop(p) {}
+  // Méthodes virtuelles pures - chaque composant DOIT les implémenter
+  virtual bool canMove(Entity& owner, int dx, int dy) = 0;
+  virtual bool shouldDieOnSuperpose(Entity& owner, Entity& other) = 0;
 
  private:
-  constants::PropertyType _prop;
+  constants::PropertyType property_;
 };
 
 }  // namespace model

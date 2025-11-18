@@ -5,18 +5,15 @@
 namespace model {
 
 bool MeltComponent::shouldDieOnSuperpose(Entity& owner, Entity& other) {
-  // Si l'autre entité a HOT, le propriétaire (MELT) est retiré
-  if (other.getComponent(constants::PropertyType::HOT)) {
-    return true;
-  }
-  return false;
+  (void)owner;
+  // Si l'autre entité a HOT, le propriétaire (MELT) meurt
+  return other.getComponent(constants::PropertyType::HOT) != nullptr;
 }
 
 bool SinkComponent::shouldDieOnSuperpose(Entity& owner, Entity& other) {
-  // SINK fait disparaître tout ce qui marche dessus
-  // Les deux entités doivent être supprimées
   (void)owner;
   (void)other;
+  // SINK fait disparaître tout (retourne true)
   return true;
 }
 
