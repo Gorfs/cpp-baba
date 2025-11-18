@@ -26,8 +26,8 @@ public:
   const std::vector<Entity *> &getAllEntities() const { return entities_; }
 
   // Check if a position is within the board boundaries
-  bool isValidPosition(const Position &pos) const;
-  bool isValidPosition(int x, int y) const;
+  bool isInBounds(const Position &pos) const;
+  bool isInBounds(int x, int y) const;
 
   bool isPositionFree(const Position &target) const;
 
@@ -46,7 +46,7 @@ private:
   std::vector<Entity *> entities_;
   bool tryPush(Entity *pusher, constants::Direction dir);
 
-  Position nextPosition(const Position &start, constants::Direction dir) const;
+  Position CalculateNextPosition(const Position &start, constants::Direction dir) const;
   bool canChainPush(const Position &firstPos, constants::Direction dir) const;
   std::vector<Entity *> collectEntitiesWithComponentAt(const Position &pos,
                                                       constants::PropertyType propertyType) const;
