@@ -23,7 +23,7 @@ class Component {
   }
 
   // Resolve overlap (two entities on same tile). Default: no removal.
-  virtual bool onSuperPose(Entity& a, Entity& b) {
+  virtual bool shouldDieOnSuperpose(Entity& a, Entity& b) {
     (void)a;
     (void)b;
     return false;

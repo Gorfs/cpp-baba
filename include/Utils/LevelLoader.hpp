@@ -10,6 +10,8 @@ namespace Utils {
 class LevelLoader {
  public:
   static model::Board loadFromFile(const std::string& filepath);
+
+ private:
   static model::Board loadFromJson(const std::string& jsonString);
 };
 

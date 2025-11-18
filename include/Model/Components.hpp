@@ -32,7 +32,7 @@ class PushComponent : public Component {
 class MeltComponent : public Component {
  public:
   MeltComponent() : Component(constants::PropertyType::MELT) {}
-  bool onSuperPose(Entity& owner, Entity& other)
+  bool shouldDieOnSuperpose(Entity& owner, Entity& other)
       override;  // if other has HOT -> owner removed
 };
 
@@ -44,8 +44,8 @@ class HotComponent : public Component {
 class SinkComponent : public Component {
  public:
   SinkComponent() : Component(constants::PropertyType::SINK) {}
-  bool onSuperPose(Entity& owner,
-                   Entity& other) override;  // both should be removed
+  bool shouldDieOnSuperpose(Entity& owner,
+                            Entity& other) override;  // both should be removed
 };
 
 }  // namespace model

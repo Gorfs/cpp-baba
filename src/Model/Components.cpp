@@ -4,7 +4,7 @@
 
 namespace model {
 
-bool MeltComponent::onSuperPose(Entity& owner, Entity& other) {
+bool MeltComponent::shouldDieOnSuperpose(Entity& owner, Entity& other) {
   // Si l'autre entité a HOT, le propriétaire (MELT) est retiré
   if (other.getComponent(constants::PropertyType::HOT)) {
     return true;
@@ -12,7 +12,7 @@ bool MeltComponent::onSuperPose(Entity& owner, Entity& other) {
   return false;
 }
 
-bool SinkComponent::onSuperPose(Entity& owner, Entity& other) {
+bool SinkComponent::shouldDieOnSuperpose(Entity& owner, Entity& other) {
   // SINK fait disparaître tout ce qui marche dessus
   // Les deux entités doivent être supprimées
   (void)owner;
