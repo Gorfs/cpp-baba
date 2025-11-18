@@ -22,10 +22,7 @@ Application::Application()
   }
 
   pauseFontLoaded_ =
-      pauseFont_.loadFromFile("assets/arial.ttf") ||
-      pauseFont_.loadFromFile("/mnt/c/Windows/Fonts/arial.ttf") ||
-      pauseFont_.loadFromFile(
-          "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");
+      pauseFont_.loadFromFile("assets/arial.ttf");
 
   controller_.loadLevel("levels/level1.json", board_);
   selectControlledEntity();
