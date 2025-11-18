@@ -22,9 +22,9 @@ class Board {
   std::vector<Entity*> getEntitiesAt(const Position& pos) const;
   const std::vector<Entity*>& getAllEntities() const { return entities_; }
 
-  bool isValidPosition(const Position& pos) const;
-  bool isValidPosition(int x, int y) const;
-  bool canMoveTo(const Position& target) const;
+  // Check if a position is within the board boundaries
+  bool isInBounds(const Position& pos) const;
+  bool isInBounds(int x, int y) const;
 
   bool moveEntity(Entity* entity, constants::Direction dir);
   bool tryPush(Entity* pusher, constants::Direction dir);
@@ -42,12 +42,16 @@ class Board {
 
   Position calculateNextPosition(Position startingPosition,
                                  constants::Direction direction) const;
-  Position nextPosition(const Position& start, constants::Direction dir) const;
-  std::vector<Entity*> collectEntitiesWithComponentAt(
-      const Position& pos, constants::PropertyType propertyType) const;
+
+ private:
+  std::vector<Entity*> entities_;
+  bool tryPush(Entity* pusher, constants::Direction dir);
+
+  Position CalculateNextPosition(const Position& start, constants::Direction dir) const;
   bool canChainPush(const Position& firstPos, constants::Direction dir) const;
-  void moveEntities(const std::vector<Entity*>& group,
-                    constants::Direction dir);
+  std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos,
+                                                      constants::PropertyType propertyType) const;
+  void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
 };
 
 }  // namespace model
