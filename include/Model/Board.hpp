@@ -18,6 +18,14 @@ class Board {
 
   ~Board();
 
+  // Rule of Three: non-copyable (owns raw Entity pointers it deletes)
+  Board(const Board&) = delete;
+  Board& operator=(const Board&) = delete;
+
+  // Rule of Three: non-copyable (owns raw Entity pointers it deletes)
+  Board(const Board&) = delete;
+  Board& operator=(const Board&) = delete;
+
   void addEntity(Entity* entity);
   void removeEntity(const Entity* const entity);
 
@@ -30,7 +38,7 @@ class Board {
   bool isValidPosition(const Position& pos) const;
   bool isValidPosition(int x, int y) const;
 
-  bool canMoveTo(const Position& target) const;
+  bool isPositionFree(const Position& target) const;
 
   bool moveEntity(Entity* entity, constants::Direction dir);
 
@@ -39,14 +47,18 @@ class Board {
   // Clear all entities from the board
   void clear();
 
+  Position calculateNextPosition(Position startingPosition,
+                                 constants::Direction direction) const;
+
  private:
   std::vector<Entity*> entities_;
-  int width_{0};
-  int height_{0};
+  bool tryPush(Entity* pusher, constants::Direction dir);
 
-  // Recursively attempt to push entities at the target position
-  bool tryPush(Entity* pusher, const Position& target,
-               constants::Direction dir);
+  Position nextPosition(const Position& start, constants::Direction dir) const;
+  bool canChainPush(const Position& firstPos, constants::Direction dir) const;
+  std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos,
+                                                      constants::PropertyType propertyType) const;
+  void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
 };
 
 }  // namespace model

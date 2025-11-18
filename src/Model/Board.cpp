@@ -1,5 +1,7 @@
 #include "Model/Board.hpp"
 
+#include <stdexcept>
+
 #include "Model/Components.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
@@ -48,165 +50,193 @@ void Board::addEntity(Entity* entity) {
   if (entity) {
     entities_.push_back(entity);
   }
-}
-
-void Board::removeEntity(const Entity* const entity) {
-  for (size_t i = 0; i < entities_.size(); i++) {
-    if (entities_[i] == entity) {
-      delete entities_[i];
-      entities_.erase(entities_.begin() + i);
-      return;
+  void Board::addEntity(Entity * entity) {
+    if (!entity) {
+      throw std::runtime_error("adding null to entities_");
     }
+    entities_.push_back(entity);
   }
-}
 
-std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
-  std::vector<Entity*> result;
-
-  for (size_t i = 0; i < entities_.size(); i++) {
-    Entity* e = entities_[i];
-    if (e && e->getBoardPosition() == pos) {
-      result.push_back(e);
+  void Board::removeEntity(const Entity* const entity) {
+    void Board::removeEntity(const Entity* const entity) {
+      for (size_t i = 0; i < entities_.size(); i++) {
+        if (entities_[i] == entity) {
+          delete entities_[i];
+          entities_.erase(entities_.begin() + i);
+        }
+      }
     }
-  }
 
-  return result;
-}
+    std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
+      std::vector<Entity*> result;
 
-bool Board::isValidPosition(const Position& pos) const {
-  return isValidPosition(pos.x(), pos.y());
-}
-
-bool Board::isValidPosition(int x, int y) const {
-  return x >= 0 && x < constants::BOARD_WIDTH && y >= 0 &&
-         y < constants::BOARD_HEIGHT;
-}
-
-bool Board::canMoveTo(const Position& target) const {
-  if (!isValidPosition(target)) {
-    return false;
-  }
-
-  std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
-
-  for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
-    const Entity* entity = entitiesAtTarget[i];
-    if (entity && entity->getComponent(constants::PropertyType::STOP)) {
-      return false;
+      for (size_t i = 0; i < entities_.size(); i++) {
+        Entity* e = entities_[i];
+        Entity* e = entities_[i];
+        if (e && e->getBoardPosition() == pos) {
+          result.push_back(e);
+        }
+      }
+      return result;
     }
-  }
 
-  return true;
-}
+    bool Board::isValidPosition(const Position& pos) const {
+      bool Board::isValidPosition(const Position& pos) const {
+        return isValidPosition(pos.x(), pos.y());
+      }
 
-bool Board::tryPush(Entity* pusher, const Position& pushPos,
-                    constants::Direction dir) {
-  // Find all pushable entities at the target position
-  std::vector<Entity*> toPush = getEntitiesAt(pushPos);
-  std::vector<Entity*> pushableEntities;
+      bool Board::isValidPosition(int x, int y) const {
+        return x >= 0 && x < constants::BOARD_WIDTH && y >= 0 &&
+               y < constants::BOARD_HEIGHT;
+      }
 
-  for (size_t i = 0; i < toPush.size(); i++) {
-    if (toPush[i]->getComponent(constants::PropertyType::PUSH)) {
-      pushableEntities.push_back(toPush[i]);
-    }
-  }
+      bool Board::canMoveTo(const Position& target) const {
+        if (!isValidPosition(target)) {
+          return false;
+        }
 
-  // If no pushable entities, movement is allowed
-  if (pushableEntities.empty()) return true;
+        std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
 
-  // Calculate the next position in the push direction
-  Position nextPos = pushPos;
-  switch (dir) {
-    case constants::Direction::Left:
-      nextPos.setX(nextPos.x() - 1);
-      break;
-    case constants::Direction::Right:
-      nextPos.setX(nextPos.x() + 1);
-      break;
-    case constants::Direction::Up:
-      nextPos.setY(nextPos.y() - 1);
-      break;
-    case constants::Direction::Down:
-      nextPos.setY(nextPos.y() + 1);
-      break;
-  }
+        for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
+          const Entity* entity = entitiesAtTarget[i];
+          const Entity* entity = entitiesAtTarget[i];
+          if (entity && entity->getComponent(constants::PropertyType::STOP)) {
+            return false;
+          }
+        }
 
-  if (!isValidPosition(nextPos)) return false;
+        return true;
+      }
 
-  // Check if the next position is free for pushing
-  std::vector<Entity*> entitiesAtNext = getEntitiesAt(nextPos);
+      Position Board::calculateNextPosition(Position startingPosition, constants::Direction direction) const {
+        Position nextPos = startingPosition;
+        switch (direction) {
+          case constants::Direction::Left:
+            nextPos.setX(nextPos.x() - 1);
+            break;
+          case constants::Direction::Right:
+            nextPos.setX(nextPos.x() + 1);
+            break;
+          case constants::Direction::Up:
+            nextPos.setY(nextPos.y() - 1);
+            break;
+          case constants::Direction::Down:
+            nextPos.setY(nextPos.y() + 1);
+            break;
+        }
+        return nextPos;
+      }
 
-  for (size_t i = 0; i < entitiesAtNext.size(); i++) {
-    const Entity* obstacle = entitiesAtNext[i];
+      Position Board::nextPosition(const Position& start, constants::Direction dir) const {
+        return calculateNextPosition(start, dir);
+      }
 
-    if (obstacle->getComponent(constants::PropertyType::STOP)) return false;
+      std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const {
+        std::vector<Entity*> result;
+        for (Entity* e : getEntitiesAt(pos)) {
+          if (e && e->getComponent(propertyType)) {
+            result.push_back(e);
+          }
+        }
+        return result;
+      }
 
-    if (obstacle->getComponent(constants::PropertyType::PUSH)) {
-      // Recursion pour pouvoir push plusieurs entités en chaîne
-      if (!tryPush(pushableEntities[0], nextPos, dir)) return false;
-    }
-  }
+      bool Board::canChainPush(const Position& firstPos, constants::Direction dir) const {
+        Position current = firstPos;
+        while (true) {
+          std::vector<Entity*> pushables = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
+          if (pushables.empty()) return true;
+          Position next = nextPosition(current, dir);
+          if (!isValidPosition(next)) return false;
+          std::vector<Entity*> stopsNext = collectEntitiesWithComponentAt(next, constants::PropertyType::STOP);
+          if (!stopsNext.empty()) return false;
+          current = next;
+        }
+      }
 
-  // Move all pushable entities
-  for (size_t i = 0; i < pushableEntities.size(); i++) {
-    pushableEntities[i]->move(dir);
-  }
+      void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
+        for (Entity* e : group) {
+          if (e) e->move(dir);
+        }
+      }
 
-  return true;
-}
+      bool Board::tryPush(Entity * pusher, constants::Direction dir) {
+        if (!pusher) return false;
+        Position target = nextPosition(pusher->getBoardPosition(), dir);
+        if (!isValidPosition(target)) return false;
 
-bool Board::moveEntity(Entity* entity, constants::Direction dir) {
-  if (!entity) return false;
+        std::vector<Entity*> pushables = collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
+        if (pushables.empty()) return true;
 
-  Position current = entity->getBoardPosition();
-  Position target = current;
+        if (!canChainPush(target, dir)) return false;
 
-  switch (dir) {
-    case constants::Direction::Left:
-      target.setX(target.x() - 1);
-      break;
-    case constants::Direction::Right:
-      target.setX(target.x() + 1);
-      break;
-    case constants::Direction::Up:
-      target.setY(target.y() - 1);
-      break;
-    case constants::Direction::Down:
-      target.setY(target.y() + 1);
-      break;
-  }
+        std::vector<std::vector<Entity*>> chainSegments;
+        Position current = target;
+        while (true) {
+          std::vector<Entity*> segment = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
+          if (segment.empty()) break;
+          chainSegments.push_back(segment);
+          current = nextPosition(current, dir);
+        }
+        for (std::vector<Entity*> it : chainSegments) {
+          moveEntities(it, dir);
+        }
+        return true;
+      }
 
-  if (!isValidPosition(target)) return false;
+      bool Board::moveEntity(Entity * entity, constants::Direction dir) {
+        if (!entity)
+          return false;
 
-  std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
+        Position current = entity->getBoardPosition();
+        Position target = current;
 
-  for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
-    const Entity* obstacle = entitiesAtTarget[i];
+        switch (dir) {
+          case constants::Direction::Left:
+            target.setX(target.x() - 1);
+            break;
+          case constants::Direction::Right:
+            target.setX(target.x() + 1);
+            break;
+          case constants::Direction::Up:
+            target.setY(target.y() - 1);
+            break;
+          case constants::Direction::Down:
+            target.setY(target.y() + 1);
+            break;
+        }
 
-    if (obstacle->getComponent(constants::PropertyType::STOP)) return false;
+        if (!isValidPosition(target)) return false;
 
-    if (obstacle->getComponent(constants::PropertyType::PUSH)) {
-      if (!tryPush(entity, target, dir)) return false;
-    }
-  }
+        std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
 
-  entity->move(dir);
-  return true;
-}
+        for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
+          const Entity* obstacle = entitiesAtTarget[i];
 
-void Board::update() {
-  for (size_t i = 0; i < entities_.size(); i++) {
-    if (entities_[i]) {
-      entities_[i]->update();
-    }
-  }
-}
+          if (obstacle->getComponent(constants::PropertyType::STOP)) return false;
 
-void Board::clear() {
-  for (size_t i = 0; i < entities_.size(); i++) {
-    delete entities_[i];
-  }
-  entities_.clear();
-}
+          if (obstacle->getComponent(constants::PropertyType::PUSH)) {
+            if (!tryPush(entity, dir)) return false;
+          }
+        }
 
-}  // namespace model
+        entity->move(dir);
+        return true;
+      }
+
+      void Board::update() {
+        for (size_t i = 0; i < entities_.size(); i++) {
+          if (entities_[i]) {
+            entities_[i]->update();
+          }
+        }
+      }
+
+      void Board::clear() {
+        for (size_t i = 0; i < entities_.size(); i++) {
+          delete entities_[i];
+        }
+        entities_.clear();
+      }
+
+    }  // namespace model
