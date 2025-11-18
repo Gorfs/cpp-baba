@@ -29,7 +29,6 @@ class Application {
 
   void drawPauseOverlay();
   void selectControlledEntity();
-  void setupLevel();
 };
 
 }  // namespace ui

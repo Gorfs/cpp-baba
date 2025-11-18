@@ -9,8 +9,12 @@ Application::Application()
     : window_(
           sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
           constants::APP_NAME),
-      board_(), game_state_(), controller_(board_, game_state_),
-      assets_("assets"), gameView_(window_, &assets_), pauseFontLoaded_(false) {
+      board_(),
+      game_state_(),
+      controller_(board_, game_state_),
+      assets_("assets"),
+      gameView_(window_, &assets_),
+      pauseFontLoaded_(false) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -28,25 +32,6 @@ Application::Application()
   game_state_.setState(constants::GameState::Playing);
 }
 
-void Application::setupLevel() {
-  model::Entity *player = new model::Entity(5, 5, constants::EntityType::BABA);
-  player->addComponent(new model::YouComponent());
-  board_.addEntity(player);
-
-  model::Entity *wall1 = new model::Entity(3, 3, constants::EntityType::WALL);
-  wall1->addComponent(new model::YouComponent());
-  wall1->addComponent(new model::StopComponent());
-  board_.addEntity(wall1);
-
-  model::Entity *wall2 = new model::Entity(7, 7, constants::EntityType::WALL);
-  wall2->addComponent(new model::StopComponent());
-  board_.addEntity(wall2);
-
-  model::Entity *rock = new model::Entity(10, 5, constants::EntityType::ROCK);
-  rock->addComponent(new model::StopComponent());
-  board_.addEntity(rock);
-}
-
 void Application::drawPauseOverlay() {
   // Simple overlay semi-transparent
   sf::RectangleShape overlay(
@@ -55,7 +40,7 @@ void Application::drawPauseOverlay() {
   window_.draw(overlay);
 
   if (!pauseFontLoaded_) {
-    return; // Si la font n'a pas pu être chargée, ne rien afficher
+    return;  // Si la font n'a pas pu être chargée, ne rien afficher
   }
 
   sf::Text pausedText("PAUSED", pauseFont_, 48);
@@ -100,13 +85,12 @@ int Application::run() {
 }
 
 void Application::selectControlledEntity() {
-  const std::vector<model::Entity *> &entities = board_.getAllEntities();
-  std::vector<model::Entity *> youEntities;
+  const std::vector<model::Entity*>& entities = board_.getAllEntities();
+  std::vector<model::Entity*> youEntities;
   youEntities.reserve(entities.size());
   for (size_t i = 0; i < entities.size(); ++i) {
-    model::Entity *e = entities[i];
-    if (e == nullptr)
-      continue;
+    model::Entity* e = entities[i];
+    if (e == nullptr) continue;
     if (e->getComponent(constants::PropertyType::YOU) != nullptr) {
       youEntities.push_back(e);
     }
@@ -114,4 +98,4 @@ void Application::selectControlledEntity() {
   controller_.setControlledEntities(youEntities);
 }
 
-} // namespace ui
+}  // namespace ui
