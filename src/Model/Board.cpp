@@ -150,7 +150,7 @@ void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction
 
 bool Board::tryPush(Entity* pusher, constants::Direction dir) {
   if (!pusher) return false;
-  Position target = CalculateNextPosition(pusher->getBoardPosition(), dir);
+  Position target = calculateNextPosition(pusher->getBoardPosition(), dir);
   if (!isInBounds(target)) return false;
 
   std::vector<Entity*> pushables = collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
@@ -164,7 +164,7 @@ bool Board::tryPush(Entity* pusher, constants::Direction dir) {
     std::vector<Entity*> segment = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
     if (segment.empty()) break;
     chainSegments.push_back(segment);
-    current = CalculateNextPosition(current, dir);
+    current = calculateNextPosition(current, dir);
   }
   for (std::vector<Entity*> it : chainSegments) {
     moveEntities(it, dir);

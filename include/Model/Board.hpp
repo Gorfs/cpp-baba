@@ -42,12 +42,7 @@ class Board {
 
   Position calculateNextPosition(Position startingPosition,
                                  constants::Direction direction) const;
-
- private:
-  std::vector<Entity*> entities_;
-  bool tryPush(Entity* pusher, constants::Direction dir);
-
-  Position CalculateNextPosition(const Position& start, constants::Direction dir) const;
+  bool isPositionFree(const Position& target) const;
   bool canChainPush(const Position& firstPos, constants::Direction dir) const;
   std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos,
                                                       constants::PropertyType propertyType) const;
