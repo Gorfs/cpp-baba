@@ -14,14 +14,16 @@ class Board {
 
   // Constructeur de copie et opérateur d'affectation (nécessaires pour LevelLoader)
   Board(const Board& other);
-  Board& operator=(const Board& other);
+  Board& operator=(Board other);
 
   void addEntity(Entity* entity);
-  void removeEntity(const Entity* const entity);
+  void removeEntity(Entity* entity);
 
   std::vector<Entity*> getEntitiesAt(const Position& pos) const;
   const std::vector<Entity*>& getAllEntities() const { return entities_; }
 
+
+  bool positionHasEntityType(const Position& pos, constants::PropertyType ptype) const;
   // Check if a position is within the board boundaries
   bool isInBounds(const Position& pos) const;
   bool isInBounds(int x, int y) const;

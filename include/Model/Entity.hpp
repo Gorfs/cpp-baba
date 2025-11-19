@@ -48,6 +48,14 @@ class Entity {
     }
     return *this;
   }
+  
+  bool operator==(const Entity& other) const {
+    return (_board_position == other._board_position) && (type == other.type);
+  }
+
+  bool operator!=(const Entity& other) const {
+    return !(*this == other);
+  }
 
   /**
    * @brief Updates the entity state.
@@ -78,10 +86,23 @@ class Entity {
    * @return True if the component was successfully added, false otherwise.
    */
   bool addProperty(constants::PropertyType p); 
+  /**
+   * @brief Removes a component from the entity.
+   * @param p the PropertyType to remove (passed by value)
+   * @return True if the component was successfully removed, false otherwise.
+   */
   bool removeProperty(constants::PropertyType p);
+  
+  /**
+   * @brief Retrieves the list of components associated with this entity.
+   *
+   * @return Constant reference to the vector of PropertyType components.
+   */
   const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
 
-  // Expose entity type for rendering/logic
+  /**
+   * @brief Retrieves the type of the entity (BABA, WALL, LAVA, etc...).
+   */
   constants::EntityType getType() const { return type; }
 
   // Helper queries derived from components

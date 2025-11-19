@@ -26,35 +26,31 @@ Board::Board(const Board& other)
 
 // redifinition de l'opérateur d'affectation car on a des pointeurs et dans le
 // level loader on fait des copies d'objets
-Board& Board::operator=(const Board& other) {
-  if (this != &other) {
-    clear();
-    width_ = other.width_;
-    height_ = other.height_;
-    for (size_t i = 0; i < other.entities_.size(); i++) {
-      Entity* entity = other.entities_[i];
-      if (entity) {
-        entities_.push_back(new Entity(*entity));
-      } else {
-        entities_.push_back(nullptr);
-      }
+Board& Board::operator=(Board other) {
+  this->height_ = other.height_;
+  this->width_ = other.width_;
+  this->entities_.clear();
+  for (size_t i = 0; i < other.entities_.size(); i++){
+    Entity* entity = other.entities_[i];
+    if (entity) {
+      this->entities_.push_back(new Entity(*entity));
     }
   }
   return *this;
 }
 
 void Board::addEntity(Entity* entity) {
-  if (!entity) {
-    throw std::runtime_error("adding null to entities_");
+  if (entity) {
+    entities_.push_back(entity);
   }
-  entities_.push_back(entity);
 }
 
-void Board::removeEntity(const Entity* const entity) {
+void Board::removeEntity(Entity* entity) {
   for (size_t i = 0; i < entities_.size(); i++) {
     if (entities_[i] == entity) {
       delete entities_[i];
       entities_.erase(entities_.begin() + i);
+      return;
     }
   }
 }
@@ -69,6 +65,14 @@ std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
     }
   }
   return result;
+}
+
+bool Board::positionHasEntityType(const Position& pos, constants::PropertyType ptype) const{
+  for (Entity* e : getEntitiesAt(pos)) {
+    if (e && e->hasProperty(ptype)) return true;
+  }
+  return false;
+
 }
 
 bool Board::isInBounds(const Position& pos) const {
@@ -105,13 +109,21 @@ bool Board::canChainPush(const Position& firstPos, constants::Direction dir) con
     if (!isInBounds(next)) return false;
     // If any STOP (non-player) entity at next position -> cannot push
     for (Entity* e : getEntitiesAt(next)) {
-      if (e && e->blocksMovement() && !e->isPlayerControlled()) return false;
+      if (e && e->isPlayerControlled()){
+        if (canChainPush(next, dir)) {
+          return true;
+        } else {
+          return false;
+        }
+      }  
+      if (e && e->blocksMovement()  ) return false;
     }
     current = next;
   }
 }
 
 void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
+  if (group.empty()) return;
   Position target = utils::calculateNextPosition(group[0]->getBoardPosition(), dir);
   for (Entity* e : group) {
     if (e) e->setPosition(target);
@@ -122,24 +134,20 @@ bool Board::tryPush(Entity* pusher, constants::Direction dir) {
   if (!pusher) return false;
   Position target = utils::calculateNextPosition(pusher->getBoardPosition(), dir);
   if (!isInBounds(target)) return false;
-
-  auto pushables = collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
-  if (pushables.empty()) return true;  // nothing to push
-
+  if (collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH).empty()) return true;  // nothing to push
   if (!canChainPush(target, dir)) return false;
 
-  // Build list of all pushable entities in order from farthest to nearest
   std::vector<std::vector<Entity*>> segments;
-  Position current = target;
+  Position currentPosition = target;
   while (true) {
-    auto segment = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
+    std::vector<Entity*> segment = collectEntitiesWithComponentAt(currentPosition, constants::PropertyType::PUSH);
     if (segment.empty()) break;
+    if (this->positionHasEntityType(currentPosition, constants::PropertyType::YOU)) break;
     segments.push_back(segment);
-    current = utils::calculateNextPosition(current, dir);
+    currentPosition = utils::calculateNextPosition(currentPosition, dir);
   }
-  // Move from farthest to nearest to avoid overlap
-  for (auto it = segments.rbegin(); it != segments.rend(); ++it) {
-    moveEntities(*it, dir);
+  for (size_t i = 0; i < segments.size() ; i++) {
+    moveEntities(segments[i], dir);
   }
   return true;
 }
@@ -153,9 +161,8 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
   auto occupants = getEntitiesAt(target);
   bool requiresPush = false;
   for (Entity* o : occupants) {
-    if (!o) continue;
-    if (o->blocksMovement() && !o->isPlayerControlled()) return false;
-    if (o->isPushable()) requiresPush = true;
+    if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
+    if (o && o->isPushable()) requiresPush = true;
   }
   if (requiresPush && !tryPush(entity, dir)) return false;
   entity->setPosition(target);
@@ -164,9 +171,7 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
 
 void Board::update() {
   for (size_t i = 0; i < entities_.size(); i++) {
-    if (entities_[i]) {
-      entities_[i]->update();
-    }
+    if (entities_[i]) entities_[i]->update();
   }
   resolveInteractions();
 }
