@@ -20,4 +20,26 @@ model::Position calculateNextPosition(model::Position startingPosition, constant
   return nextPos;
 }
 
+InteractionResult determineInteraction(constants::PropertyType p1, constants::PropertyType p2) {
+  using constants::PropertyType;
+  
+  if (p1 == PropertyType::SINK || p2 == PropertyType::SINK) {
+    return InteractionResult::KILL_BOTH;
+  }
+
+  if (p1 == PropertyType::MELT && p2 == PropertyType::HOT) {
+    return InteractionResult::KILL_FIRST;
+  }
+  if (p2 == PropertyType::MELT && p1 == PropertyType::HOT) {
+    return InteractionResult::KILL_SECOND;
+  }
+
+  if ((p1 == PropertyType::YOU && p2 == PropertyType::WIN) || 
+      (p2 == PropertyType::YOU && p1 == PropertyType::WIN)) {
+    return InteractionResult::WIN;
+  }
+
+  return InteractionResult::NOTHING;
+}
+
 }  // namespace utils

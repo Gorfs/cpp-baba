@@ -4,6 +4,8 @@
 
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
+#include "Model/PushSystem.hpp"
+#include "Utils/Constants.hpp"
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
 namespace model {
@@ -75,6 +77,14 @@ bool Board::positionHasEntityType(const Position& pos, constants::PropertyType p
 
 }
 
+std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const {
+  std::vector<Entity*> result;
+  for (Entity* e : getEntitiesAt(pos)) {
+    if (e && e->hasProperty(propertyType)) result.push_back(e);
+  }
+  return result;
+}
+
 bool Board::isInBounds(const Position& pos) const {
   return isInBounds(pos.x(), pos.y());
 }
@@ -92,81 +102,29 @@ bool Board::isPositionFree(const Position& target) const {
   return true;
 }
 
-std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const {
-  std::vector<Entity*> result;
-  for (Entity* e : getEntitiesAt(pos)) {
-    if (e && e->hasProperty(propertyType)) result.push_back(e);
-  }
-  return result;
-}
-
-bool Board::canChainPush(const Position& firstPos, constants::Direction dir) const {
-  Position current = firstPos;
-  while (true) {
-    auto pushables = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
-    if (pushables.empty()) return true;  // end of chain -> space beyond is free
-    Position next = utils::calculateNextPosition(current, dir);
-    if (!isInBounds(next)) return false;
-    // If any STOP (non-player) entity at next position -> cannot push
-    for (Entity* e : getEntitiesAt(next)) {
-      if (e && e->isPlayerControlled()){
-        if (canChainPush(next, dir)) {
-          return true;
-        } else {
-          return false;
-        }
-      }  
-      if (e && e->blocksMovement()  ) return false;
-    }
-    current = next;
-  }
-}
-
-void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
-  if (group.empty()) return;
-  Position target = utils::calculateNextPosition(group[0]->getBoardPosition(), dir);
-  for (Entity* e : group) {
-    if (e) e->setPosition(target);
-  }
-}
-
-bool Board::tryPush(Entity* pusher, constants::Direction dir) {
-  if (!pusher) return false;
-  Position target = utils::calculateNextPosition(pusher->getBoardPosition(), dir);
-  if (!isInBounds(target)) return false;
-  if (collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH).empty()) return true;  // nothing to push
-  if (!canChainPush(target, dir)) return false;
-
-  std::vector<std::vector<Entity*>> segments;
-  Position currentPosition = target;
-  while (true) {
-    std::vector<Entity*> segment = collectEntitiesWithComponentAt(currentPosition, constants::PropertyType::PUSH);
-    if (segment.empty()) break;
-    if (this->positionHasEntityType(currentPosition, constants::PropertyType::YOU)) break;
-    segments.push_back(segment);
-    currentPosition = utils::calculateNextPosition(currentPosition, dir);
-  }
-  for (size_t i = 0; i < segments.size() ; i++) {
-    moveEntities(segments[i], dir);
-  }
-  return true;
-}
-
 bool Board::moveEntity(Entity* entity, constants::Direction dir) {
   if (!entity) return false;
   Position current = entity->getBoardPosition();
   Position target = utils::calculateNextPosition(current, dir);
   if (!isInBounds(target)) return false;
 
-  auto occupants = getEntitiesAt(target);
+  std::vector<Entity *> occupants = getEntitiesAt(target);
   bool requiresPush = false;
   for (Entity* o : occupants) {
     if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
     if (o && o->isPushable()) requiresPush = true;
   }
-  if (requiresPush && !tryPush(entity, dir)) return false;
+  if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
   entity->setPosition(target);
   return true;
+}
+
+void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
+  if (group.empty()) return;
+  Position target = utils::calculateNextPosition(group[0]->getBoardPosition(), dir);
+  for (Entity* e : group) {
+    if (e) this->moveEntity(e, dir);
+  }
 }
 
 void Board::update() {
@@ -183,37 +141,36 @@ void Board::clear() {
   entities_.clear();
 }
 
+
+// TODO: cette fonction est trop longue et mix trop de niveau d'abstraction, a refactor
 void Board::resolveInteractions() {
-  // Simple pass: collect deaths then remove
   std::vector<Entity*> toRemove;
-  for (Entity* e : entities_) {
-    if (!e) continue;
-    // Check SINK: if position contains entity with SINK and another entity -> both removed
-    bool sinkHere = false;
-    bool othersHere = false;
-    for (Entity* occupant : getEntitiesAt(e->getBoardPosition())) {
-      if (!occupant) continue;
-      if (occupant->hasProperty(constants::PropertyType::SINK)) sinkHere = true;
-      if (occupant != e) othersHere = true;
-    }
-    if (sinkHere && othersHere) {
-      for (Entity* occupant : getEntitiesAt(e->getBoardPosition())) {
-        if (std::find(toRemove.begin(), toRemove.end(), occupant) == toRemove.end()) {
-          toRemove.push_back(occupant);
-        }
-      }
-      continue;  // already marked
-    }
-    // MELT + HOT: if e has MELT and any occupant has HOT -> remove e
-    if (e->hasProperty(constants::PropertyType::MELT)) {
-      for (Entity* occupant : getEntitiesAt(e->getBoardPosition())) {
-        if (occupant != e && occupant->hasProperty(constants::PropertyType::HOT)) {
-          toRemove.push_back(e);
-          break;
+  
+  for (Entity* e1 : entities_) {
+    if (!e1) continue;
+    
+    std::vector<Entity *> occupants = getEntitiesAt(e1->getBoardPosition());
+    for (Entity* e2 : occupants) {
+      if (!e2 || e1 == e2) continue;
+      for (constants::PropertyType p1 : e1->getProperties()) {
+        for (constants::PropertyType p2 : e2->getProperties()) {
+          utils::InteractionResult res = utils::determineInteraction(p1, p2);
+          
+          if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
+             if (std::find(toRemove.begin(), toRemove.end(), e1) == toRemove.end()) {
+                toRemove.push_back(e1);
+             }
+          }
+          if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
+             if (std::find(toRemove.begin(), toRemove.end(), e2) == toRemove.end()) {
+                toRemove.push_back(e2);
+             }
+          }
         }
       }
     }
   }
+
   if (!toRemove.empty()) {
     // Remove entities (by pointer match)
     for (Entity* dead : toRemove) {

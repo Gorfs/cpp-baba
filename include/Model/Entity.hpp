@@ -110,6 +110,7 @@ class Entity {
   bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
   bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP); }
   bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
+  void handleSuperposition(Entity* other);
 
  private:
   /**

@@ -24,12 +24,13 @@ class Board {
 
 
   bool positionHasEntityType(const Position& pos, constants::PropertyType ptype) const;
+  std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const;
   // Check if a position is within the board boundaries
   bool isInBounds(const Position& pos) const;
   bool isInBounds(int x, int y) const;
 
   bool moveEntity(Entity* entity, constants::Direction dir);
-  bool tryPush(Entity* pusher, constants::Direction dir);
+  void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
 
   void update();
   void clear();
@@ -43,11 +44,11 @@ class Board {
   std::vector<Entity*> entities_;
 
   bool isPositionFree(const Position& target) const;
-  bool canChainPush(const Position& firstPos, constants::Direction dir) const;
-  std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos,
-                                                      constants::PropertyType propertyType) const;
-  void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
+
+  // handle interactions 
+  void handleSuperposingEntities();
   void resolveInteractions();
+
 };
 
 }  // namespace model
