@@ -31,14 +31,24 @@ Board::Board(const Board& other)
 Board& Board::operator=(Board other) {
   this->height_ = other.height_;
   this->width_ = other.width_;
-  this->entities_.clear();
-  for (size_t i = 0; i < other.entities_.size(); i++){
-    Entity* entity = other.entities_[i];
-    if (entity) {
-      this->entities_.push_back(new Entity(*entity));
+  try {
+    this->entities_.clear();
+    for (size_t i = 0; i < other.entities_.size(); i++) {
+      Entity* entity = other.entities_[i];
+      if (entity) {
+        this->entities_.push_back(new Entity(*entity));
+      }
     }
+    return *this;
+
+  } catch (std::bad_alloc&) {
+    this->clear();
+    throw std::runtime_error("Board assignment failed due to memory allocation error.");
+    throw;
+  } catch (...) {
+    this->clear();
+    throw std::runtime_error("Board assignment failed");
   }
-  return *this;
 }
 
 void Board::addEntity(Entity* entity) {
@@ -59,7 +69,6 @@ void Board::removeEntity(Entity* entity) {
 
 std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
   std::vector<Entity*> result;
-
   for (size_t i = 0; i < entities_.size(); i++) {
     Entity* e = entities_[i];
     if (e && e->getBoardPosition() == pos) {
@@ -142,41 +151,50 @@ void Board::clear() {
 }
 
 
-// TODO: cette fonction est trop longue et mix trop de niveau d'abstraction, a refactor
 void Board::resolveInteractions() {
-  std::vector<Entity*> toRemove;
-  
+  updateEntities();
+  removeDeadEntities();
+}
+
+void Board::updateEntities() {
   for (Entity* e1 : entities_) {
     if (!e1) continue;
     
     std::vector<Entity *> occupants = getEntitiesAt(e1->getBoardPosition());
     for (Entity* e2 : occupants) {
       if (!e2 || e1 == e2) continue;
-      for (constants::PropertyType p1 : e1->getProperties()) {
-        for (constants::PropertyType p2 : e2->getProperties()) {
-          utils::InteractionResult res = utils::determineInteraction(p1, p2);
-          
-          if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
-             if (std::find(toRemove.begin(), toRemove.end(), e1) == toRemove.end()) {
-                toRemove.push_back(e1);
-             }
-          }
-          if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
-             if (std::find(toRemove.begin(), toRemove.end(), e2) == toRemove.end()) {
-                toRemove.push_back(e2);
-             }
-          }
-        }
+      checkInteractionBetween(e1, e2);
+    }
+  }
+}
+
+// TODO: etendre pour les unlock des portes dans le futur
+void Board::checkInteractionBetween(Entity* e1, Entity* e2) {
+  for (constants::PropertyType p1 : e1->getProperties()) {
+    for (constants::PropertyType p2 : e2->getProperties()) {
+      utils::InteractionResult res = utils::determineInteraction(p1, p2);
+      
+      if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
+          markForDestruction(e1);
+      }
+      if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
+          markForDestruction(e2);
       }
     }
   }
+}
 
-  if (!toRemove.empty()) {
-    // Remove entities (by pointer match)
-    for (Entity* dead : toRemove) {
-      removeEntity(dead);
-    }
+void Board::markForDestruction(Entity* e) {
+  if (std::find(entitiesToDestroy_.begin(), entitiesToDestroy_.end(), e) == entitiesToDestroy_.end()) {
+    entitiesToDestroy_.push_back(e);
   }
+}
+
+void Board::removeDeadEntities() {
+  for (Entity* e : entitiesToDestroy_) {
+    removeEntity(e);
+  }
+  entitiesToDestroy_.clear();
 }
 
 }  // namespace model

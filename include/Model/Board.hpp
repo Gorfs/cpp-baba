@@ -42,13 +42,17 @@ class Board {
   int width_;
   int height_;
   std::vector<Entity*> entities_;
+  std::vector<Entity*> entitiesToDestroy_;
 
   bool isPositionFree(const Position& target) const;
 
-  // handle interactions 
-  void handleSuperposingEntities();
+  // Interaction helpers
+  void checkInteractionBetween(Entity* e1, Entity* e2);
+  void removeDeadEntities();
+  void updateEntities();
+  void markForDestruction(Entity* e);
+  
   void resolveInteractions();
-
 };
 
 }  // namespace model

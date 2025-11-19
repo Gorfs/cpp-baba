@@ -28,7 +28,7 @@ class Entity {
    */
   explicit Entity(int x = 0, int y = 0,
                   constants::EntityType type = constants::EntityType::BABA)
-      : _board_position(x, y), type(type){}
+      : _board_position(x, y), type(type) {}
 
   /**
    * @brief Virtual destructor.
@@ -39,7 +39,7 @@ class Entity {
 
   // on a besoin des deux car copie dans board je crois et vu qu'on a des
   // pointeurs
-  Entity(const Entity& other) : _board_position(other._board_position), type(other.type), properties_(other.properties_){}
+  Entity(const Entity& other) : _board_position(other._board_position), type(other.type), properties_(other.properties_) {}
   Entity& operator=(const Entity& other) {
     if (this != &other) {
       _board_position = other._board_position;
