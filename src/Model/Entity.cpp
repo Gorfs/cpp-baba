@@ -25,13 +25,6 @@ bool Entity::removeProperty(constants::PropertyType p) {
   return false;
 }
 
-void Entity::handleSuperposition(Entity* other) {
-  if (!other) return;
-  for(constants::PropertyType prop : properties_) {
-    
-  }
-}
-
 // Property-based logic replacements are inline in header; nothing here.
 
 }  // namespace model
