@@ -3,6 +3,7 @@
   "height": 10,
   "entities": [
     {"type": "BABA", "x": 2, "y": 2},
+    {"type": "BABA", "x": 3, "y": 2},
     {"type": "WALL", "x": 5, "y": 5},
     {"type": "WALL", "x": 6, "y": 5},
     {"type": "WALL", "x": 7, "y": 5},

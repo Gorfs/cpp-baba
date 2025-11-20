@@ -55,9 +55,9 @@ void GameView::drawEntity(const model::Entity *entity) {
   } else {
     // test code : draw simple shapes if no assets provided
     sf::CircleShape shape(15.f);
-    if (entity->getComponent(constants::PropertyType::YOU))
+    if (entity->hasProperty(constants::PropertyType::YOU))
       shape.setFillColor(sf::Color::Green);
-    else if (entity->getComponent(constants::PropertyType::STOP))
+    else if (entity->hasProperty(constants::PropertyType::STOP))
       shape.setFillColor(sf::Color::Red);
     else
       shape.setFillColor(sf::Color::White);

@@ -59,10 +59,8 @@ static const std::string APP_NAME = "Is You Baba?";
 
 static const float SCALE = 2.f;
 static const int TILE_SIZE = 24; // la taille des tiles dans le assets.png
-static const int BOARD_WIDTH = 40;
-static const int BOARD_HEIGHT = 25;
-static const int WINDOW_WIDTH = BOARD_WIDTH * TILE_SIZE * SCALE;
-static const int WINDOW_HEIGHT = BOARD_HEIGHT * TILE_SIZE * SCALE;
+static const int WINDOW_WIDTH = 1000;
+static const int WINDOW_HEIGHT = 800;
 
 // Sprite sheet top-left coordinates (pixel) for slicing
 // Use internal linkage (static) in header to avoid duplicate symbols without

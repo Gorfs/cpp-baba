@@ -4,7 +4,6 @@
 #include <nlohmann/json.hpp>
 
 #include "Model/Board.hpp"
-#include "Model/Components.hpp"
 #include "Model/Entity.hpp"
 
 using json = nlohmann::json;
@@ -53,14 +52,14 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
 
     model::Entity* entity = new model::Entity(x, y, type);
 
-    // Ajout des composants en fonction du type d'entité
+    // Ajout des propriétés en fonction du type d'entité
     if (type == constants::EntityType::BABA) {
-      entity->addComponent(new model::YouComponent());
-      entity->addComponent(new model::PushComponent());
+      entity->addProperty(constants::PropertyType::YOU);
+      entity->addProperty(constants::PropertyType::PUSH);
     } else if (type == constants::EntityType::WALL) {
-      entity->addComponent(new model::StopComponent());
+      entity->addProperty(constants::PropertyType::STOP);
     } else if (type == constants::EntityType::ROCK) {
-      entity->addComponent(new model::PushComponent());
+      entity->addProperty(constants::PropertyType::PUSH);
     } else if (type == constants::EntityType::FLAG) {
       // Flag typically has no special properties by default
     }

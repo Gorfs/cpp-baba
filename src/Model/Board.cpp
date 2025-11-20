@@ -2,14 +2,13 @@
 
 #include <stdexcept>
 
-#include "Model/Components.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
+#include "Model/PushSystem.hpp"
+#include "Utils/Constants.hpp"
+#include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
 namespace model {
-
-Board::Board()
-    : width_(constants::BOARD_WIDTH), height_(constants::BOARD_HEIGHT) {}
 
 Board::Board(int width, int height) : width_(width), height_(height) {}
 
@@ -29,42 +28,47 @@ Board::Board(const Board& other)
 
 // redifinition de l'opérateur d'affectation car on a des pointeurs et dans le
 // level loader on fait des copies d'objets
-Board& Board::operator=(const Board& other) {
-  if (this != &other) {
-    clear();
-    width_ = other.width_;
-    height_ = other.height_;
+Board& Board::operator=(Board other) {
+  this->height_ = other.height_;
+  this->width_ = other.width_;
+  try {
+    this->entities_.clear();
     for (size_t i = 0; i < other.entities_.size(); i++) {
       Entity* entity = other.entities_[i];
       if (entity) {
-        entities_.push_back(new Entity(*entity));
-      } else {
-        entities_.push_back(nullptr);
+        this->entities_.push_back(new Entity(*entity));
       }
     }
+    return *this;
+
+  } catch (std::bad_alloc&) {
+    this->clear();
+    throw std::runtime_error("Board assignment failed due to memory allocation error.");
+    throw;
+  } catch (...) {
+    this->clear();
+    throw std::runtime_error("Board assignment failed");
   }
-  return *this;
 }
 
 void Board::addEntity(Entity* entity) {
-  if (!entity) {
-    throw std::runtime_error("adding null to entities_");
+  if (entity) {
+    entities_.push_back(entity);
   }
-  entities_.push_back(entity);
 }
 
-void Board::removeEntity(const Entity* const entity) {
+void Board::removeEntity(Entity* entity) {
   for (size_t i = 0; i < entities_.size(); i++) {
     if (entities_[i] == entity) {
       delete entities_[i];
       entities_.erase(entities_.begin() + i);
+      return;
     }
   }
 }
 
 std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
   std::vector<Entity*> result;
-
   for (size_t i = 0; i < entities_.size(); i++) {
     Entity* e = entities_[i];
     if (e && e->getBoardPosition() == pos) {
@@ -74,140 +78,69 @@ std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
   return result;
 }
 
-bool Board::isInBounds(const Position& pos) const {
-  return isInBounds(pos.x(), pos.y());
-}
-
-bool Board::isInBounds(int x, int y) const {
-  return x >= 0 && x < constants::BOARD_WIDTH && y >= 0 &&
-         y < constants::BOARD_HEIGHT;
-}
-
-bool Board::isPositionFree(const Position& target) const {
-  if (!isInBounds(target)) {
-    return false;
+bool Board::positionHasEntityType(const Position& pos, constants::PropertyType ptype) const{
+  for (Entity* e : getEntitiesAt(pos)) {
+    if (e && e->hasProperty(ptype)) return true;
   }
+  return false;
 
-  std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
-
-  for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
-    const Entity* entity = entitiesAtTarget[i];
-    if (entity && entity->getComponent(constants::PropertyType::STOP)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-Position Board::calculateNextPosition(Position startingPosition, constants::Direction direction) const {
-  Position nextPos = startingPosition;
-  switch (direction) {
-    case constants::Direction::Left:
-      nextPos.setX(nextPos.x() - 1);
-      break;
-    case constants::Direction::Right:
-      nextPos.setX(nextPos.x() + 1);
-      break;
-    case constants::Direction::Up:
-      nextPos.setY(nextPos.y() - 1);
-      break;
-    case constants::Direction::Down:
-      nextPos.setY(nextPos.y() + 1);
-      break;
-  }
-  return nextPos;
 }
 
 std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const {
   std::vector<Entity*> result;
   for (Entity* e : getEntitiesAt(pos)) {
-    if (e && e->getComponent(propertyType)) {
-      result.push_back(e);
-    }
+    if (e && e->hasProperty(propertyType)) result.push_back(e);
   }
   return result;
 }
 
-bool Board::canChainPush(const Position& firstPos, constants::Direction dir) const {
-  Position current = firstPos;
-  while (true) {
-    std::vector<Entity*> pushables = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
-    if (pushables.empty()) return true;
-    Position next = calculateNextPosition(current, dir);
-    if (!isInBounds(next)) return false;
-    std::vector<Entity*> stopsNext = collectEntitiesWithComponentAt(next, constants::PropertyType::STOP);
-    if (!stopsNext.empty()) return false;
-    current = next;
-  }
+bool Board::isInBounds(const Position& pos) const {
+  return isInBounds(pos.x(), pos.y());
 }
 
-void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
-  for (Entity* e : group) {
-    if (e) e->move(dir);
-  }
+bool Board::isInBounds(int x, int y) const {
+  return x >= 0 && x < width_ && y >= 0 &&
+         y < height_;
 }
 
-bool Board::tryPush(Entity* pusher, constants::Direction dir) {
-  if (!pusher) return false;
-  Position target = calculateNextPosition(pusher->getBoardPosition(), dir);
+bool Board::isPositionFree(const Position& target) const {
   if (!isInBounds(target)) return false;
-
-  std::vector<Entity*> pushables = collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
-  if (pushables.empty()) return true;
-
-  if (!canChainPush(target, dir)) return false;
-
-  std::vector<std::vector<Entity*>> chainSegments;
-  Position current = target;
-  while (true) {
-    std::vector<Entity*> segment = collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
-    if (segment.empty()) break;
-    chainSegments.push_back(segment);
-    current = calculateNextPosition(current, dir);
-  }
-  for (std::vector<Entity*> it : chainSegments) {
-    moveEntities(it, dir);
+  for (Entity* e : getEntitiesAt(target)) {
+    if (e && e->blocksMovement()) return false;
   }
   return true;
 }
 
 bool Board::moveEntity(Entity* entity, constants::Direction dir) {
-  if (!entity)
-    return false;
-
+  if (!entity) return false;
   Position current = entity->getBoardPosition();
-  Position target = calculateNextPosition(current, dir);
+  Position target = utils::calculateNextPosition(current, dir);
+  if (!isInBounds(target)) return false;
 
-  if (!isInBounds(target))
-    return false;
-
-  std::vector<Entity*> entitiesAtTarget = getEntitiesAt(target);
-
-  for (size_t i = 0; i < entitiesAtTarget.size(); i++) {
-    const Entity* obstacle = entitiesAtTarget[i];
-
-    if (obstacle->getComponent(constants::PropertyType::STOP) && !obstacle->getComponent(constants::PropertyType::YOU)) {
-      return false;
-    }
-
-    if (obstacle->getComponent(constants::PropertyType::PUSH)) {
-      if (!tryPush(entity, dir)) {
-        return false;
-      };
-    }
+  std::vector<Entity *> occupants = getEntitiesAt(target);
+  bool requiresPush = false;
+  for (Entity* o : occupants) {
+    if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
+    if (o && o->isPushable()) requiresPush = true;
   }
-
-  entity->move(dir);
+  if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
+  entity->setPosition(target);
   return true;
+}
+
+void Board::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
+  if (group.empty()) return;
+  Position target = utils::calculateNextPosition(group[0]->getBoardPosition(), dir);
+  for (Entity* e : group) {
+    if (e) this->moveEntity(e, dir);
+  }
 }
 
 void Board::update() {
   for (size_t i = 0; i < entities_.size(); i++) {
-    if (entities_[i]) {
-      entities_[i]->update();
-    }
+    if (entities_[i]) entities_[i]->update();
   }
+  resolveInteractions();
 }
 
 void Board::clear() {
@@ -215,6 +148,53 @@ void Board::clear() {
     delete entities_[i];
   }
   entities_.clear();
+}
+
+
+void Board::resolveInteractions() {
+  updateEntities();
+  removeDeadEntities();
+}
+
+void Board::updateEntities() {
+  for (Entity* e1 : entities_) {
+    if (!e1) continue;
+    
+    std::vector<Entity *> occupants = getEntitiesAt(e1->getBoardPosition());
+    for (Entity* e2 : occupants) {
+      if (!e2 || e1 == e2) continue;
+      checkInteractionBetween(e1, e2);
+    }
+  }
+}
+
+// TODO: etendre pour les unlock des portes dans le futur
+void Board::checkInteractionBetween(Entity* e1, Entity* e2) {
+  for (constants::PropertyType p1 : e1->getProperties()) {
+    for (constants::PropertyType p2 : e2->getProperties()) {
+      utils::InteractionResult res = utils::determineInteraction(p1, p2);
+      
+      if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
+          markForDestruction(e1);
+      }
+      if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
+          markForDestruction(e2);
+      }
+    }
+  }
+}
+
+void Board::markForDestruction(Entity* e) {
+  if (std::find(entitiesToDestroy_.begin(), entitiesToDestroy_.end(), e) == entitiesToDestroy_.end()) {
+    entitiesToDestroy_.push_back(e);
+  }
+}
+
+void Board::removeDeadEntities() {
+  for (Entity* e : entitiesToDestroy_) {
+    removeEntity(e);
+  }
+  entitiesToDestroy_.clear();
 }
 
 }  // namespace model
