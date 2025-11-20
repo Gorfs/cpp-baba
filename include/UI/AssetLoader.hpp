@@ -20,11 +20,19 @@ public:
   const sf::Sprite &getLavaSprite() const { return lavaSprite_; }
   const sf::Sprite &getWaterSprite() const { return waterSprite_; }
   const sf::Sprite &getFlagSprite() const { return flagSprite_; }
+
+  const sf::Texture &getBackgroundGrass () const { return grassBackgroundImage_; }
+  const sf::Texture &getBackgroundSand () const { return sandBackgroundImage_; }
+
   AssetLoader(const AssetLoader &) = delete; // on interdit la copy
   AssetLoader& operator=(const AssetLoader&) = delete;
 
 private:
   std::string assetsDir_;
+
+  sf::Texture grassBackgroundImage_;
+  sf::Texture sandBackgroundImage_;
+
   sf::Texture characterTexture_; // holds characterObjects.png
   sf::Texture tiledTexture_;     // holds tiledObjects.png
   sf::Texture staticTexture_;    // holds tiledObjects.png

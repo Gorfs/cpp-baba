@@ -31,6 +31,8 @@ const bool AssetLoader::loadTextures() {
 
 bool AssetLoader::loadAssets() {
   loadTextures();
+  grassBackgroundImage_.loadFromFile(assetsDir_ + "/grassBackground.png");
+  sandBackgroundImage_.loadFromFile(assetsDir_ + "/sandBackground.png");
 
   // Provided coordinates are top-left pixels in their respective sheets
   const sf::IntRect babaRect = rectFromStart(constants::BABA_SPRITE_RECT_START);
