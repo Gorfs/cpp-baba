@@ -3,56 +3,58 @@
 
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
-#include "Utils/Constants.hpp"
-#include <vector>
 
 namespace model {
 
 class Board {
-public:
-  Board();
+ public:
+  explicit Board();
+  explicit Board(int width, int height);
   ~Board();
 
-  // Rule of Three: non-copyable (owns raw Entity pointers it deletes)
-  Board(const Board&) = delete;
-  Board& operator=(const Board&) = delete;
+  // Constructeur de copie et opérateur d'affectation (nécessaires pour LevelLoader)
+  Board(const Board& other);
+  Board& operator=(Board other);
 
-  void addEntity(Entity *entity);
-  void removeEntity(const Entity *const entity);
+  void addEntity(Entity* entity);
+  void removeEntity(Entity* entity);
 
-  // Get all entities at a specific position
-  std::vector<Entity *> getEntitiesAt(const Position &pos) const;
+  std::vector<Entity*> getEntitiesAt(const Position& pos) const;
+  const std::vector<Entity*>& getAllEntities() const { return entities_; }
 
-  const std::vector<Entity *> &getAllEntities() const { return entities_; }
 
+  bool positionHasEntityType(const Position& pos, constants::PropertyType ptype) const;
+  std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const;
   // Check if a position is within the board boundaries
-  bool isInBounds(const Position &pos) const;
+  bool isInBounds(const Position& pos) const;
   bool isInBounds(int x, int y) const;
 
-  bool isPositionFree(const Position &target) const;
-
-  bool moveEntity(Entity *entity, constants::Direction dir);
+  bool moveEntity(Entity* entity, constants::Direction dir);
+  void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
 
   void update();
-
-  // Clear all entities from the board
   void clear();
 
-  Position calculateNextPosition(Position startingPosition,
-                                 constants::Direction direction) const;
+  int getWidth() const { return width_; }
+  int getHeight() const { return height_; }
 
+ private:
+  int width_;
+  int height_;
+  std::vector<Entity*> entities_;
+  std::vector<Entity*> entitiesToDestroy_;
 
-private:
-  std::vector<Entity *> entities_;
-  bool tryPush(Entity *pusher, constants::Direction dir);
+  bool isPositionFree(const Position& target) const;
 
-  Position CalculateNextPosition(const Position &start, constants::Direction dir) const;
-  bool canChainPush(const Position &firstPos, constants::Direction dir) const;
-  std::vector<Entity *> collectEntitiesWithComponentAt(const Position &pos,
-                                                      constants::PropertyType propertyType) const;
-  void moveEntities(const std::vector<Entity *> &group, constants::Direction dir);
+  // Interaction helpers
+  void checkInteractionBetween(Entity* e1, Entity* e2);
+  void removeDeadEntities();
+  void updateEntities();
+  void markForDestruction(Entity* e);
+  
+  void resolveInteractions();
 };
 
-} // namespace model
+}  // namespace model
 
-#endif // MODEL_BOARD_HPP
+#endif  // MODEL_BOARD_HPP

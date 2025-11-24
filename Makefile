@@ -14,11 +14,25 @@ SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \
 		  $(wildcard $(SRC)/Controller/*.cpp) \
-		  $(wildcard $(SRC)/Utils/*.cpp) \
-		  $(wildcard $(SRC)/View/*.cpp)
+		  $(wildcard $(SRC)/Config/*.cpp) \
+		  $(wildcard $(SRC)/View/*.cpp) \
+		  $(wildcard $(SRC)/Utils/*.cpp)
 OBJECTS = $(patsubst $(SRC)/%.cpp,$(BIN)/%.o,$(SOURCES))
+OBJECTS := $(filter-out $(BIN)/Model/Components.o,$(OBJECTS))
 
-all: $(OUT)
+JSON = include/nlohmann/json.hpp
+
+all: dep $(OUT)
+
+dep :
+	@if [ ! -f $(JSON) ]; then \
+	  echo "Error: nlohmann/json.hpp not found at $(JSON)."; \
+	  echo "Please install nlohmann-json and ensure 'include/nlohmann/json.hpp' exists."; \
+	  echo "Options:"; \
+	  echo "  - macOS (Homebrew): brew install nlohmann-json"; \
+	  echo "  - Manual: download single header from https://github.com/nlohmann/json/releases and place it at include/nlohmann/json.hpp"; \
+	  exit 1; \
+  fi
 
 $(OUT): $(OBJECTS)
 	$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
@@ -27,11 +41,11 @@ $(BIN)/%.o: $(SRC)/%.cpp
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-run: $(OUT)
+run: all
 	./$(OUT)
 
 clean:
-	rm -rf $(BIN) $(OUT)
+	rm -rf $(BIN) $(OUT) 
 
 lint:
 		echo "- clang-tidy not found, falling back to cppcheck"; \

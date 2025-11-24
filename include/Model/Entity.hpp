@@ -2,8 +2,8 @@
 #define MODEL_ENTITY_HPP
 
 #include <vector>
+#include <algorithm>
 
-#include "Model/Component.hpp"
 #include "Model/Position.hpp"
 #include "Utils/Constants.hpp"
 
@@ -18,7 +18,7 @@ namespace model {
  * that define its behavior or properties (ECS-like architecture).
  */
 class Entity {
-public:
+ public:
   /**
    * @brief Constructs an Entity at a given position with a specified type.
    *
@@ -30,18 +30,32 @@ public:
                   constants::EntityType type = constants::EntityType::BABA)
       : _board_position(x, y), type(type) {}
 
-  // TODO : gérer la copie
-
   /**
    * @brief Virtual destructor.
    *
    * Ensures proper cleanup of derived classes.
    */
-  virtual ~Entity();
+  virtual ~Entity() {}
 
-  // Rule of Three: prevent copying (raw Component* ownership)
-  Entity(const Entity&) = delete;
-  Entity& operator=(const Entity&) = delete;
+  // on a besoin des deux car copie dans board je crois et vu qu'on a des
+  // pointeurs
+  Entity(const Entity& other) : _board_position(other._board_position), type(other.type), properties_(other.properties_) {}
+  Entity& operator=(const Entity& other) {
+    if (this != &other) {
+      _board_position = other._board_position;
+      type = other.type;
+      properties_ = other.properties_;
+    }
+    return *this;
+  }
+  
+  bool operator==(const Entity& other) const {
+    return (_board_position == other._board_position) && (type == other.type);
+  }
+
+  bool operator!=(const Entity& other) const {
+    return !(*this == other);
+  }
 
   /**
    * @brief Updates the entity state.
@@ -56,52 +70,48 @@ public:
    *
    * @return Constant reference to the Position object.
    */
-  const Position &getBoardPosition() const { return _board_position; }
-
+  const Position& getBoardPosition() const { return _board_position; }
+  
   /**
-   * @brief Moves the entity in a given direction.
-   *
-   * This modifies the internal position based on the provided direction.
-   *
-   * @param dir Direction in which to move the entity.
+   * @brief Sets the entity's current board position.
+   * @param pos The new position to set.
+   * @return void
    */
-  void move(constants::Direction dir);
+  void setPosition(const Position& pos) { _board_position = pos; }
 
   /**
    * @brief Adds a component to the entity.
    *
-   * @param c Pointer to the component to add.
+   * @param p the PropertyType to add (passed by value)
    * @return True if the component was successfully added, false otherwise.
    */
-  bool addComponent(Component *c);
+  bool addProperty(constants::PropertyType p); 
+  /**
+   * @brief Removes a component from the entity.
+   * @param p the PropertyType to remove (passed by value)
+   * @return True if the component was successfully removed, false otherwise.
+   */
+  bool removeProperty(constants::PropertyType p);
+  
+  /**
+   * @brief Retrieves the list of components associated with this entity.
+   *
+   * @return Constant reference to the vector of PropertyType components.
+   */
+  const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
 
   /**
-   * @brief Removes a component of the specified property type.
-   *
-   * @param p The property type of the component to remove.
-   * @return True if a component was removed, false if none matched.
+   * @brief Retrieves the type of the entity (BABA, WALL, LAVA, etc...).
    */
-  bool removeComponent(constants::PropertyType p);
-
-  /**
-   * @brief Retrieves a specific component by its property type.
-   *
-   * @param p The property type to search for.
-   * @return Pointer to the component if found, nullptr otherwise.
-   */
-  const Component *getComponent(constants::PropertyType p) const;
-
-  /**
-   * @brief Returns all components attached to the entity.
-   *
-   * @return Constant reference to the list of component pointers.
-   */
-  const std::vector<Component *> &components() const { return components_; }
-
-  // Expose entity type for rendering/logic
   constants::EntityType getType() const { return type; }
 
-private:
+  // Helper queries derived from components
+  bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
+  bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
+  bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP); }
+  bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
+
+ private:
   /**
    * @brief The position of the entity on the game board.
    */
@@ -110,14 +120,14 @@ private:
   /**
    * @brief The type of the entity (e.g., WALL, PLAYER, ITEM...).
    */
-  const constants::EntityType type;
+  constants::EntityType type;
 
   /**
    * @brief The list of components associated with this entity.
    */
-  std::vector<Component *> components_;
+  std::vector<constants::PropertyType> properties_;
 };
 
-} // namespace model
+}  // namespace model
 
-#endif // MODEL_ENTITY_HPP
+#endif  // MODEL_ENTITY_HPP

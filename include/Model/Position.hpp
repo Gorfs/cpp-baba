@@ -22,6 +22,17 @@ class Position {
     return x_ == other.x_ && y_ == other.y_;
   }
 
+  /**
+   * @brief affection copy constructor
+   */
+  Position& operator=(const Position& other) {
+    if (this != &other) {
+      x_ = other.x_;
+      y_ = other.y_;
+    }
+    return *this;
+  }
+
   bool operator!=(const Position& other) const { return !(*this == other); }
 
  private:

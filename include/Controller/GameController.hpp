@@ -27,6 +27,8 @@ class GameController {
 
   void onKey(int keyCode);
 
+  void loadLevel(const std::string& filepath, model::Board& board);
+
  private:
   std::vector<model::Entity*>
       controlled_;                // controlled entities (may be empty)

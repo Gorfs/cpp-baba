@@ -12,11 +12,13 @@
 namespace ui {
 
 class Application {
-public:
+ public:
   Application();
   int run();
+  Application(const Application&) = delete;
+  Application& operator=(const Application&) = delete;
 
-private:
+ private:
   sf::RenderWindow window_;
   model::Board board_;
   model::GameState game_state_;
@@ -29,9 +31,8 @@ private:
 
   void drawPauseOverlay();
   void selectControlledEntity();
-  void setupLevel();
 };
 
-} // namespace ui
+}  // namespace ui
 
-#endif // UI_APPLICATION_HPP
+#endif  // UI_APPLICATION_HPP
