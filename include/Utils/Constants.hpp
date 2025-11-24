@@ -7,9 +7,8 @@
 
 namespace constants {
 
-enum class EntityType : std::uint8_t {
+enum EntityType : std::uint8_t {
   BABA,
-
   WALL,
   ROCK,
   FLAG,
@@ -20,26 +19,28 @@ enum class EntityType : std::uint8_t {
   KEY,
   DOOR_LOCKED,
   // les blocks qui determines les regles
-  BABA_RULE,
-  WALL_RULE,
-  LAVA_RULE,
-  ROCK_RULE,
-  FLAG_RULE,
-  WATER_RULE,
-  SKULL_RULE,
+  TEXT_BABA,
+  TEXT_WALL,
+  TEXT_LAVA,
+  TEXT_ROCK,
+  TEXT_FLAG,
+  TEXT_WATER,
+  TEXT_SKULL,
+  // le block pour assigner les proprietes
+  TEXT_IS,
   // les blocks avec les proprietes
-  YOU_PROPERTY,
-  WIN_PROPERTY,
-  PUSH_PROPERTY,
-  STOP_PROPERTY,
-  HOT_PROPERTY,
-  MELT_PROPERTY,
-  SINK_PROPERTY,
-  OPEN_PROPERTY,
-  FLOAT_PROPERTY
+  TEXT_YOU,
+  TEXT_WIN,
+  TEXT_PUSH,
+  TEXT_STOP,
+  TEXT_HOT,
+  TEXT_MELT,
+  TEXT_SINK,
+  TEXT_OPEN,
+  TEXT_FLOAT,
 };
 
-enum class PropertyType : std::uint8_t {
+enum PropertyType : std::uint8_t {
   YOU,
   WIN,
   PUSH,
@@ -64,15 +65,20 @@ static const int WINDOW_HEIGHT = 800;
 
 // Sprite sheet top-left coordinates (pixel) for slicing
 // Use internal linkage (static) in header to avoid duplicate symbols without
+//
 // extern/inline characterObjects.png
 static const std::pair<int, int> BABA_SPRITE_RECT_START{26, 1};
-// tiledObjects.png
-static const std::pair<int, int> WALL_SPRITE_RECT_START{476, 2273};
+static const std::pair<int, int> WALL_SPRITE_RECT_START{476, 1501};
 static const std::pair<int, int> LAVA_SPRITE_RECT_START{476, 2123};
 static const std::pair<int, int> WATER_SPRITE_RECT_START{476, 1576};
-
 // staticObjects.png (placeholder until confirmed)
 static const std::pair<int, int> FLAG_SPRITE_RECT_START{101, 226};
+
+static const std::pair<int, int> TEXT_IS_SPRITE_RECT_START{276, 76};
+static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2894};
+// static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2084};
+static const std::pair<int, int> TEXT_STOP_SPRITE_RECT_START{251, 2894};
+static const std::pair<int, int> TEXT_WALL_SPRITE_RECT_START{426, 1501};
 
 } // namespace constants
 

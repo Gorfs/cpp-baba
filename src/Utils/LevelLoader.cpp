@@ -9,6 +9,18 @@
 using json = nlohmann::json;
 
 namespace Utils {
+  
+bool shouldBePushable(constants::EntityType type) {
+  switch (type) {
+    case constants::EntityType::TEXT_IS:
+    case constants::EntityType::TEXT_PUSH:
+    case constants::EntityType::TEXT_WALL:
+    case constants::EntityType::TEXT_STOP:
+      return true;
+    default:
+      return false;
+  }
+}
 
 model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   std::ifstream file(filepath);
@@ -46,6 +58,14 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
       type = constants::EntityType::ROCK;
     } else if (typeStr == "FLAG") {
       type = constants::EntityType::FLAG;
+    } else if (typeStr == "TEXT_WALL") {
+      type = constants::EntityType::TEXT_WALL;
+    } else if (typeStr == "TEXT_STOP") {
+      type = constants::EntityType::TEXT_STOP;
+    } else if (typeStr == "TEXT_PUSH") {
+      type = constants::EntityType::TEXT_PUSH;
+    } else if (typeStr == "TEXT_IS") {
+      type = constants::EntityType::TEXT_IS;
     } else {
       throw std::runtime_error("Unknown entity type: " + typeStr);
     }
@@ -53,19 +73,10 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
     model::Entity* entity = new model::Entity(x, y, type);
 
     // Ajout des propriétés en fonction du type d'entité
-    if (type == constants::EntityType::BABA) {
-      entity->addProperty(constants::PropertyType::YOU);
+    if (shouldBePushable(type)) {
       entity->addProperty(constants::PropertyType::PUSH);
-    } else if (type == constants::EntityType::WALL) {
-      entity->addProperty(constants::PropertyType::STOP);
-    } else if (type == constants::EntityType::ROCK) {
-      entity->addProperty(constants::PropertyType::PUSH);
-    } else if (type == constants::EntityType::FLAG) {
-      // juste pour tester la win condition mais faut mixer avec les règles
-      entity->addProperty(constants::PropertyType::WIN);
-    }
-
-    board.addEntity(entity);
+    } 
+    board.getEntityManager().addEntity(entity);
   }
 
   return board;

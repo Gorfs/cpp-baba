@@ -24,29 +24,28 @@ const bool AssetLoader::loadTextures() {
   loadSingleTexture("/tiledObjects.png", tiledTexture_);
   loadSingleTexture("/staticObjects.png", staticTexture_);
   loadSingleTexture("/textObjects.png", textTexture_);
+
+  loadSingleTexture("/grassBackground.png", grassBackgroundImage_);
+  loadSingleTexture("/sandBackground.png", sandBackgroundImage_);
   characterTexture_.setSmooth(false);
   tiledTexture_.setSmooth(false);
   return true;
 }
 
 bool AssetLoader::loadAssets() {
-  loadTextures();
-  grassBackgroundImage_.loadFromFile(assetsDir_ + "/grassBackground.png");
-  sandBackgroundImage_.loadFromFile(assetsDir_ + "/sandBackground.png");
+  sprites_.resize(30);
+  if (!loadTextures()) return false;
 
-  // Provided coordinates are top-left pixels in their respective sheets
-  const sf::IntRect babaRect = rectFromStart(constants::BABA_SPRITE_RECT_START);
-  const sf::IntRect wallRect = rectFromStart(constants::WALL_SPRITE_RECT_START);
-  const sf::IntRect lavaRect = rectFromStart(constants::LAVA_SPRITE_RECT_START);
-  const sf::IntRect waterRect =
-      rectFromStart(constants::WATER_SPRITE_RECT_START);
-  const sf::IntRect flagRect = rectFromStart(constants::FLAG_SPRITE_RECT_START);
+  setupSprite(sprites_[constants::EntityType::BABA], characterTexture_, rectFromStart(constants::BABA_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::WALL], tiledTexture_, rectFromStart(constants::WALL_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::LAVA], tiledTexture_, rectFromStart(constants::LAVA_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::WATER], tiledTexture_, rectFromStart(constants::WATER_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::FLAG], tiledTexture_, rectFromStart(constants::FLAG_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_IS], textTexture_, rectFromStart(constants::TEXT_IS_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_PUSH], textTexture_, rectFromStart(constants::TEXT_PUSH_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_WALL], tiledTexture_, rectFromStart(constants::TEXT_WALL_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_STOP], textTexture_, rectFromStart(constants::TEXT_STOP_SPRITE_RECT_START));
 
-  setupSprite(babaSprite_, characterTexture_, babaRect);
-  setupSprite(wallSprite_, tiledTexture_, wallRect);
-  setupSprite(lavaSprite_, tiledTexture_, lavaRect);
-  setupSprite(waterSprite_, tiledTexture_, waterRect);
-  setupSprite(flagSprite_, staticTexture_, flagRect);
   return true;
 }
 

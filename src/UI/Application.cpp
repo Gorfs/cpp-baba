@@ -88,7 +88,7 @@ int Application::run() {
     }
 
     if (game_state_.isPlaying()) {
-      board_.update();
+      board_.getEntityManager().update();
     }
 
     if (game_state_.isPlaying()) {
@@ -112,7 +112,7 @@ int Application::run() {
 }
 
 void Application::selectControlledEntity() {
-  const std::vector<model::Entity*>& entities = board_.getAllEntities();
+  const std::vector<model::Entity*>& entities = board_.getEntityManager().getAllEntities();
   std::vector<model::Entity*> youEntities;
   youEntities.reserve(entities.size());
   for (size_t i = 0; i < entities.size(); ++i) {

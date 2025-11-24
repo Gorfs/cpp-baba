@@ -66,7 +66,7 @@ void GameController::onKey(int keyCode) {
 
 void GameController::loadLevel(const std::string& filepath,
                                model::Board& board) {
-  board.clear();
+  board.getEntityManager().clear();
   board = Utils::LevelLoader::loadFromFile(filepath);
 }
 

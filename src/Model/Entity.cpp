@@ -1,7 +1,5 @@
 #include "Model/Entity.hpp"
 
-#include <algorithm>
-
 #include "Utils/Helpers.hpp"
 
 namespace model {
