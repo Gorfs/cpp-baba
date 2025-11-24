@@ -26,6 +26,7 @@ enum EntityType : std::uint8_t {
   TEXT_FLAG,
   TEXT_WATER,
   TEXT_SKULL,
+  TEXT_GRASS,
   // le block pour assigner les proprietes
   TEXT_IS,
   // les blocks avec les proprietes
@@ -38,6 +39,8 @@ enum EntityType : std::uint8_t {
   TEXT_SINK,
   TEXT_OPEN,
   TEXT_FLOAT,
+  TEXT_DEFEAT,
+  ENTITY_NONE
 };
 
 enum PropertyType : std::uint8_t {
@@ -49,7 +52,9 @@ enum PropertyType : std::uint8_t {
   MELT,
   SINK,
   OPEN,
-  FLOAT
+  FLOAT,
+  DEFEAT,
+  PROPERTY_NONE
 };
 
 enum class GameState : std::uint8_t { Menu, Playing, Paused, Quit };

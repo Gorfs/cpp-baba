@@ -33,7 +33,9 @@ const bool AssetLoader::loadTextures() {
 }
 
 bool AssetLoader::loadAssets() {
-  sprites_.resize(30);
+  // Ensure vector is large enough for all entity types
+  sprites_.resize(static_cast<int>(constants::EntityType::TEXT_DEFEAT) + 1);
+  
   if (!loadTextures()) return false;
 
   setupSprite(sprites_[constants::EntityType::BABA], characterTexture_, rectFromStart(constants::BABA_SPRITE_RECT_START));

@@ -24,7 +24,6 @@ bool PushSystem::tryPush(Board& board, Entity* pusher, constants::Direction dir)
     segments.push_back(segment);
     currentPosition = utils::calculateNextPosition(currentPosition, dir);
   }
-  std::cout << "Pushing " << segments.size() << " segments." << std::endl;
   board.moveEntity(segments[0][0], dir);
   return true;
 }
@@ -32,7 +31,7 @@ bool PushSystem::tryPush(Board& board, Entity* pusher, constants::Direction dir)
 bool PushSystem::canChainPush(const Board& board, const Position& firstPos, constants::Direction dir) {
   Position current = firstPos;
   while (true) {
-    auto pushables = board.getEntityManager().collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
+    std::vector<Entity*> pushables = board.getEntityManager().collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
     if (pushables.empty()) return true;  // end of chain -> space beyond is free
     Position next = utils::calculateNextPosition(current, dir);
     if (!board.isInBounds(next)) return false;

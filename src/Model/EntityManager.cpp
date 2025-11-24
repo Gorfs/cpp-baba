@@ -2,6 +2,7 @@
 #include "Utils/Helpers.hpp"
 #include <stdexcept>
 #include <iostream>
+#include <functional>
 
 namespace model {
 
@@ -30,7 +31,7 @@ void EntityManager::addEntity(Entity* entity) {
 }
 
 void EntityManager::removeEntity(Entity* entity) {
-    for (auto it = entities_.begin(); it != entities_.end(); ++it) {
+    for (std::vector<Entity*>::iterator it = entities_.begin(); it != entities_.end(); ++it) {
         if (*it == entity) {
             delete *it;
             entities_.erase(it);
@@ -73,10 +74,81 @@ std::vector<Entity*> EntityManager::collectEntitiesWithComponentAt(const Positio
 }
 
 void EntityManager::update() {
+    updateEntityProperties();
     for (Entity* e : entities_) {
         if (e) e->update();
     }
     resolveInteractions();
+}
+
+void EntityManager::updateEntityProperties() {
+    resetAllEntityProperties();
+    scanAndApplyRules();
+}
+
+void EntityManager::resetAllEntityProperties() {
+    for (Entity* e : entities_) {
+        if (e) {
+            e->resetProperties();
+            // Text blocks are intrinsically PUSH
+            if (e->getType() >= constants::EntityType::TEXT_BABA && e->getType() <= constants::EntityType::TEXT_DEFEAT) {
+                e->addProperty(constants::PropertyType::PUSH);
+            }
+        }
+    }
+}
+
+void EntityManager::scanAndApplyRules() {
+    for (Entity* entity : entities_) {
+        if (entity && entity->getType() == constants::EntityType::TEXT_IS) {
+            processIsBlock(entity);
+        }
+    }
+}
+
+void EntityManager::processIsBlock(Entity* isBlock) {
+    Position pos = isBlock->getBoardPosition();
+
+    // Horizontal Rule: Left (Subject) IS Right (Property)
+    constants::EntityType subjH = getSubjectAt(Position(pos.x() - 1, pos.y()));
+    constants::PropertyType propH = getPropertyAt(Position(pos.x() + 1, pos.y()));
+    tryApplyRule(subjH, propH);
+
+    // Vertical Rule: Top (Subject) IS Bottom (Property)
+    constants::EntityType subjV = getSubjectAt(Position(pos.x(), pos.y() - 1));
+    constants::PropertyType propV = getPropertyAt(Position(pos.x(), pos.y() + 1));
+    tryApplyRule(subjV, propV);
+}
+
+void EntityManager::tryApplyRule(constants::EntityType subject, constants::PropertyType property) {
+    if (subject == constants::EntityType::ENTITY_NONE || 
+        property == constants::PropertyType::PROPERTY_NONE) {
+        return;
+    }
+
+    for (Entity* e : entities_) {
+        if (e && e->getType() == subject) {
+            e->addProperty(property);
+        }
+    }
+}
+
+constants::EntityType EntityManager::getSubjectAt(const Position& pos) const {
+    for (Entity* e : getEntitiesAt(pos)) {
+        if (!e) continue;
+        constants::EntityType type = e->getRepresentedEntityType();
+        if (type != constants::EntityType::ENTITY_NONE) return type;
+    }
+    return constants::EntityType::ENTITY_NONE;
+}
+
+constants::PropertyType EntityManager::getPropertyAt(const Position& pos) const {
+    for (Entity* e : getEntitiesAt(pos)) {
+        if (!e) continue;
+        constants::PropertyType type = e->getRepresentedPropertyType();
+        if (type != constants::PropertyType::PROPERTY_NONE) return type;
+    }
+    return constants::PropertyType::PROPERTY_NONE;
 }
 
 void EntityManager::resolveInteractions() {

@@ -23,6 +23,40 @@ bool Entity::removeProperty(constants::PropertyType p) {
   return false;
 }
 
+void Entity::resetProperties() {
+  properties_.clear();
+}
+
+constants::EntityType Entity::getRepresentedEntityType() const {
+  switch (type) {
+    case constants::EntityType::TEXT_BABA: return constants::EntityType::BABA;
+    case constants::EntityType::TEXT_WALL: return constants::EntityType::WALL;
+    case constants::EntityType::TEXT_ROCK: return constants::EntityType::ROCK;
+    case constants::EntityType::TEXT_FLAG: return constants::EntityType::FLAG;
+    case constants::EntityType::TEXT_LAVA: return constants::EntityType::LAVA;
+    case constants::EntityType::TEXT_SKULL: return constants::EntityType::SKULL;
+    case constants::EntityType::TEXT_WATER: return constants::EntityType::WATER;
+    case constants::EntityType::TEXT_GRASS: return constants::EntityType::BUSH; // Assuming GRASS maps to BUSH or similar if exists, or just GRASS if added
+    default: return constants::EntityType::ENTITY_NONE;
+  }
+}
+
+constants::PropertyType Entity::getRepresentedPropertyType() const {
+  switch (type) {
+    case constants::EntityType::TEXT_YOU: return constants::PropertyType::YOU;
+    case constants::EntityType::TEXT_WIN: return constants::PropertyType::WIN;
+    case constants::EntityType::TEXT_PUSH: return constants::PropertyType::PUSH;
+    case constants::EntityType::TEXT_STOP: return constants::PropertyType::STOP;
+    case constants::EntityType::TEXT_HOT: return constants::PropertyType::HOT;
+    case constants::EntityType::TEXT_MELT: return constants::PropertyType::MELT;
+    case constants::EntityType::TEXT_SINK: return constants::PropertyType::SINK;
+    case constants::EntityType::TEXT_OPEN: return constants::PropertyType::OPEN;
+    case constants::EntityType::TEXT_FLOAT: return constants::PropertyType::FLOAT;
+    case constants::EntityType::TEXT_DEFEAT: return constants::PropertyType::DEFEAT;
+    default: return constants::PropertyType::PROPERTY_NONE;
+  }
+}
+
 // Property-based logic replacements are inline in header; nothing here.
 
 }  // namespace model

@@ -22,6 +22,7 @@ public:
     void removeEntity(Entity* entity);
     void clear();
     void update();
+    void updateEntityProperties();
 
     // Queries
     std::vector<Entity*> getEntitiesAt(const Position& pos) const;
@@ -38,6 +39,15 @@ private:
     void checkInteractionBetween(Entity* e1, Entity* e2);
     void markForDestruction(Entity* e);
     void removeDeadEntities();
+
+    // Rule processing helpers
+    void resetAllEntityProperties();
+    void scanAndApplyRules();
+    void processIsBlock(Entity* isBlock);
+    void tryApplyRule(constants::EntityType subject, constants::PropertyType property);
+    
+    constants::EntityType getSubjectAt(const Position& pos) const;
+    constants::PropertyType getPropertyAt(const Position& pos) const;
 };
 
 } // namespace model
