@@ -84,6 +84,8 @@ static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2894};
 // static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2084};
 static const std::pair<int, int> TEXT_STOP_SPRITE_RECT_START{251, 2894};
 static const std::pair<int, int> TEXT_WALL_SPRITE_RECT_START{426, 1501};
+static const std::pair<int, int> TEXT_BABA_SPRITE_RECT_START{1, 1}; // Placeholder
+static const std::pair<int, int> TEXT_YOU_SPRITE_RECT_START{226, 226}; // Placeholder
 
 } // namespace constants
 

@@ -9,6 +9,9 @@
     {"type": "FLAG", "x": 12, "y": 8},
     {"type": "TEXT_IS", "x": 4, "y": 4},
     {"type": "TEXT_STOP", "x": 5, "y": 4},
-    {"type": "TEXT_WALL", "x": 3, "y": 4}
+    {"type": "TEXT_WALL", "x": 3, "y": 4},
+    {"type": "TEXT_BABA", "x": 3, "y": 2},
+    {"type": "TEXT_IS", "x": 4, "y": 2},
+    {"type": "TEXT_YOU", "x": 5, "y": 2}
   ]
 }

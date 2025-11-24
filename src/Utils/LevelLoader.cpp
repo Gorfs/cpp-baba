@@ -66,6 +66,10 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
       type = constants::EntityType::TEXT_PUSH;
     } else if (typeStr == "TEXT_IS") {
       type = constants::EntityType::TEXT_IS;
+    }else if (typeStr == "TEXT_BABA") {
+      type = constants::EntityType::TEXT_BABA;
+    }else if (typeStr == "TEXT_YOU") {
+      type = constants::EntityType::TEXT_YOU;
     } else {
       throw std::runtime_error("Unknown entity type: " + typeStr);
     }

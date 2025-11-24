@@ -84,6 +84,13 @@ void EntityManager::update() {
 void EntityManager::updateEntityProperties() {
     resetAllEntityProperties();
     scanAndApplyRules();
+
+    players_.clear();
+    for (Entity* e : entities_) {
+        if (e && e->hasProperty(constants::PropertyType::YOU)) {
+            players_.push_back(e);
+        }
+    }
 }
 
 void EntityManager::resetAllEntityProperties() {

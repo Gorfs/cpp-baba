@@ -47,6 +47,8 @@ bool AssetLoader::loadAssets() {
   setupSprite(sprites_[constants::EntityType::TEXT_PUSH], textTexture_, rectFromStart(constants::TEXT_PUSH_SPRITE_RECT_START));
   setupSprite(sprites_[constants::EntityType::TEXT_WALL], tiledTexture_, rectFromStart(constants::TEXT_WALL_SPRITE_RECT_START));
   setupSprite(sprites_[constants::EntityType::TEXT_STOP], textTexture_, rectFromStart(constants::TEXT_STOP_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_BABA], characterTexture_, rectFromStart(constants::TEXT_BABA_SPRITE_RECT_START));
+  setupSprite(sprites_[constants::EntityType::TEXT_YOU], textTexture_, rectFromStart(constants::TEXT_YOU_SPRITE_RECT_START));
 
   return true;
 }

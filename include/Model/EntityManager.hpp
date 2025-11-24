@@ -30,9 +30,11 @@ public:
     std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType type) const;
     
     const std::vector<Entity*>& getAllEntities() const { return entities_; }
+    const std::vector<Entity*>& getPlayers() const { return players_; }
 
 private:
     std::vector<Entity*> entities_;
+    std::vector<Entity*> players_;
     std::vector<Entity*> entitiesToDestroy_;
 
     void resolveInteractions();

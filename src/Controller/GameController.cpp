@@ -56,8 +56,8 @@ void GameController::onKey(int keyCode) {
       return;
   }
 
-  for (size_t i = 0; i < controlled_.size(); ++i) {
-    model::Entity* e = controlled_[i];
+  const auto& players = board_.getEntityManager().getPlayers();
+  for (model::Entity* e : players) {
     if (e != nullptr) {
       board_.moveEntity(e, dir);
     }
