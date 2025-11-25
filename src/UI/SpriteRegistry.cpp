@@ -1,0 +1,58 @@
+#include "UI/SpriteRegistry.hpp"
+
+namespace ui {
+namespace {
+
+using DefinitionList = std::vector<SpriteDefinition>;
+
+DefinitionList buildDefinitions() {
+  return DefinitionList{
+      {constants::EntityType::BABA, TextureGroup::Characters, {26, 1}},
+      {constants::EntityType::WALL, TextureGroup::Tiled, {476, 1501}},
+      {constants::EntityType::ROCK, TextureGroup::Static, {226, 601}},
+      {constants::EntityType::FLAG, TextureGroup::Static, {101, 226}},
+      {constants::EntityType::LAVA, TextureGroup::Tiled, {476, 2123}},
+      {constants::EntityType::SKULL, TextureGroup::objects, {251, 997}},
+      {constants::EntityType::WATER, TextureGroup::Tiled, {476, 1576}},
+      {constants::EntityType::BUSH, TextureGroup::Tiled, {0, 0}},
+
+      {constants::EntityType::TEXT_IS, TextureGroup::Text, {226, 76}},
+      {constants::EntityType::TEXT_PUSH, TextureGroup::Text, {76, 2894}},
+      {constants::EntityType::TEXT_STOP, TextureGroup::Text, {251, 2894}},
+      {constants::EntityType::TEXT_YOU, TextureGroup::Text, {226, 226}},
+      {constants::EntityType::TEXT_WIN, TextureGroup::Text, {276, 1123}},
+      {constants::EntityType::TEXT_DEFEAT, TextureGroup::Text, {51, 2650}},
+      {constants::EntityType::TEXT_SINK, TextureGroup::Text, {51, 805}},
+      {constants::EntityType::TEXT_HOT, TextureGroup::Text, {101, 730}},
+      {constants::EntityType::TEXT_MELT, TextureGroup::Text, {151, 730}},
+      {constants::EntityType::TEXT_OPEN, TextureGroup::Text, {226, 730}},
+      {constants::EntityType::TEXT_FLOAT, TextureGroup::Text, {226, 805}},
+
+      {constants::EntityType::TEXT_BABA, TextureGroup::Characters, {1, 1}},
+      {constants::EntityType::TEXT_WALL, TextureGroup::Tiled, {426, 1501}},
+      {constants::EntityType::TEXT_LAVA, TextureGroup::Tiled , {426, 2123}},
+      {constants::EntityType::TEXT_ROCK, TextureGroup::Static, {476, 1307}},
+      {constants::EntityType::TEXT_FLAG, TextureGroup::Static , {251, 1307}},
+      {constants::EntityType::TEXT_WATER, TextureGroup::Tiled, {451, 2348}},
+      {constants::EntityType::TEXT_SKULL, TextureGroup::objects, {151, 997}},
+      {constants::EntityType::TEXT_GRASS, TextureGroup::Text, {0, 0}},
+  };
+}
+
+const DefinitionList& definitions() {
+  static const DefinitionList defs = buildDefinitions();
+  return defs;
+}
+
+}  // namespace
+
+const std::vector<SpriteDefinition>& getSpriteDefinitions() { return definitions(); }
+
+const SpriteDefinition* findSpriteDefinition(constants::EntityType type) {
+  for (const ui::SpriteDefinition& def : definitions()) {
+    if (def.type == type) return &def;
+  }
+  return nullptr;
+}
+
+}  // namespace ui

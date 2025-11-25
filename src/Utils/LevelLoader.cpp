@@ -1,14 +1,17 @@
 #include "Utils/LevelLoader.hpp"
 
 #include <fstream>
+#include <iostream>
+#include <vector>
 #include <nlohmann/json.hpp>
 
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
+#include "Model/EntityRegistry.hpp"
 
 using json = nlohmann::json;
 
-namespace Utils {
+namespace utils {
 
 model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   std::ifstream file(filepath);
@@ -30,43 +33,39 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
 
   model::Board board(width, height);
 
+  const std::vector<model::ModelEntityDefinition>& registeredDefinitions =
+      model::getModelEntityDefinitions();
+  std::vector<const model::ModelEntityDefinition*> definitionsByName;
+  definitionsByName.reserve(registeredDefinitions.size());
+  for (std::size_t i = 0; i < registeredDefinitions.size(); ++i) {
+    definitionsByName.push_back(&registeredDefinitions[i]);
+  }
+
   for (const json& entityJson : j["entities"]) {
     int x = entityJson["x"];
     int y = entityJson["y"];
 
-    std::string typeStr = entityJson["type"].get<std::string>();  // Récupération du type en tant que string
-    constants::EntityType type;
-
-    // Mapping de la string au type d'entité
-    if (typeStr == "BABA") {
-      type = constants::EntityType::BABA;
-    } else if (typeStr == "WALL") {
-      type = constants::EntityType::WALL;
-    } else if (typeStr == "ROCK") {
-      type = constants::EntityType::ROCK;
-    } else if (typeStr == "FLAG") {
-      type = constants::EntityType::FLAG;
-    } else {
-      throw std::runtime_error("Unknown entity type: " + typeStr);
+    std::string typeStr = entityJson["type"].get<std::string>();
+    const model::ModelEntityDefinition* matchedDefinition = nullptr;
+    for (std::size_t i = 0; i < definitionsByName.size(); ++i) {
+      if (typeStr == definitionsByName[i]->jsonId) {
+        matchedDefinition = definitionsByName[i];
+        break;
+      }
     }
+    if (matchedDefinition == nullptr) {
+      std::cerr << "Warning: Unknown entity type in JSON: " << typeStr << std::endl;
+      continue;
+    }
+    constants::EntityType type = matchedDefinition->type;
 
     model::Entity* entity = new model::Entity(x, y, type);
 
-    // Ajout des propriétés en fonction du type d'entité
-    if (type == constants::EntityType::BABA) {
-      entity->addProperty(constants::PropertyType::YOU);
-      entity->addProperty(constants::PropertyType::PUSH);
-    } else if (type == constants::EntityType::WALL) {
-      entity->addProperty(constants::PropertyType::STOP);
-    } else if (type == constants::EntityType::ROCK) {
-      entity->addProperty(constants::PropertyType::PUSH);
-    } else if (type == constants::EntityType::FLAG) {
-      // juste pour tester la win condition mais faut mixer avec les règles
-      entity->addProperty(constants::PropertyType::WIN);
-    }
-
-    board.addEntity(entity);
+    board.getEntityManager().addEntity(entity);
   }
+
+  // Ensure initial rules are applied (e.g., BABA IS YOU) before the board is used.
+  board.getEntityManager().update();
 
   return board;
 }

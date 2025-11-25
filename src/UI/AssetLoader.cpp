@@ -1,4 +1,5 @@
 #include "UI/AssetLoader.hpp"
+#include "UI/SpriteRegistry.hpp"
 #include "Utils/Constants.hpp"
 #include "Utils/Logger.hpp"
 #include <stdexcept>
@@ -24,29 +25,46 @@ const bool AssetLoader::loadTextures() {
   loadSingleTexture("/tiledObjects.png", tiledTexture_);
   loadSingleTexture("/staticObjects.png", staticTexture_);
   loadSingleTexture("/textObjects.png", textTexture_);
+  loadSingleTexture("/objects.png", objectsTexture_);
+
+  loadSingleTexture("/grassBackground.png", grassBackgroundImage_);
+  loadSingleTexture("/sandBackground.png", sandBackgroundImage_);
   characterTexture_.setSmooth(false);
   tiledTexture_.setSmooth(false);
   return true;
 }
 
 bool AssetLoader::loadAssets() {
-  loadTextures();
-  grassBackgroundImage_.loadFromFile(assetsDir_ + "/grassBackground.png");
-  sandBackgroundImage_.loadFromFile(assetsDir_ + "/sandBackground.png");
+  // Ensure vector is large enough for all entity types
+  sprites_.resize(static_cast<int>(constants::EntityType::ENTITY_NONE) + 1);
 
-  // Provided coordinates are top-left pixels in their respective sheets
-  const sf::IntRect babaRect = rectFromStart(constants::BABA_SPRITE_RECT_START);
-  const sf::IntRect wallRect = rectFromStart(constants::WALL_SPRITE_RECT_START);
-  const sf::IntRect lavaRect = rectFromStart(constants::LAVA_SPRITE_RECT_START);
-  const sf::IntRect waterRect =
-      rectFromStart(constants::WATER_SPRITE_RECT_START);
-  const sf::IntRect flagRect = rectFromStart(constants::FLAG_SPRITE_RECT_START);
+  if (!loadTextures()) return false;
 
-  setupSprite(babaSprite_, characterTexture_, babaRect);
-  setupSprite(wallSprite_, tiledTexture_, wallRect);
-  setupSprite(lavaSprite_, tiledTexture_, lavaRect);
-  setupSprite(waterSprite_, tiledTexture_, waterRect);
-  setupSprite(flagSprite_, staticTexture_, flagRect);
+  for (const ui::SpriteDefinition& def : ui::getSpriteDefinitions()) {
+    sf::Texture* texture = nullptr;
+    switch (def.textureGroup) {
+      case TextureGroup::Characters:
+        texture = &characterTexture_;
+        break;
+      case TextureGroup::Tiled:
+        texture = &tiledTexture_;
+        break;
+      case TextureGroup::Static:
+        texture = &staticTexture_;
+        break;
+      case TextureGroup::objects:
+        texture = &objectsTexture_;
+        break;
+      case TextureGroup::Text:
+        texture = &textTexture_;
+        break;
+    }
+
+    if (texture) {
+      setupSprite(sprites_[def.type], *texture, rectFromStart(def.spriteTopLeft));
+    }
+  }
+
   return true;
 }
 

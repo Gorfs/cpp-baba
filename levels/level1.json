@@ -3,10 +3,18 @@
   "height": 10,
   "entities": [
     {"type": "BABA", "x": 2, "y": 2},
-    {"type": "BABA", "x": 3, "y": 2},
     {"type": "WALL", "x": 5, "y": 5},
     {"type": "WALL", "x": 6, "y": 5},
     {"type": "WALL", "x": 7, "y": 5},
-    {"type": "FLAG", "x": 12, "y": 8}
+    {"type": "FLAG", "x": 12, "y": 8},
+    {"type": "TEXT_IS", "x": 4, "y": 4},
+    {"type": "TEXT_STOP", "x": 5, "y": 4},
+    {"type": "TEXT_WALL", "x": 3, "y": 4},
+    {"type": "TEXT_BABA", "x": 3, "y": 2},
+    {"type": "TEXT_IS", "x": 4, "y": 2},
+    {"type": "TEXT_YOU", "x": 5, "y": 2},
+    {"type": "TEXT_FLAG", "x": 11, "y": 8},
+    {"type": "TEXT_IS", "x": 12, "y": 8},
+    {"type": "TEXT_WIN", "x": 13, "y": 8}
   ]
 }

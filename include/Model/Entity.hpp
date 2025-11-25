@@ -66,6 +66,13 @@ class Entity {
   virtual void update();
 
   /**
+   * @brief Returns the entity's type.
+   *
+   * @return The EntityType of the entity.
+   */
+  constants::EntityType getType() const { return type; }
+
+  /**
    * @brief Returns the entity's current board position.
    *
    * @return Constant reference to the Position object.
@@ -101,15 +108,29 @@ class Entity {
   const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
 
   /**
-   * @brief Retrieves the type of the entity (BABA, WALL, LAVA, etc...).
+   * @brief Clears all rule-based properties from the entity.
+   * Intrinsic properties (like PUSH for TEXT objects) are restored.
    */
-  constants::EntityType getType() const { return type; }
+  void resetProperties();
+
+  /**
+   * @brief If this entity is a TEXT block representing a noun (e.g. TEXT_BABA), returns the corresponding EntityType (BABA).
+   * Returns NONE (or equivalent) if not a noun text block.
+   */
+  constants::EntityType getRepresentedEntityType() const;
+
+  /**
+   * @brief If this entity is a TEXT block representing a property (e.g. TEXT_YOU), returns the corresponding PropertyType (YOU).
+   * Returns NONE (or equivalent) if not a property text block.
+   */
+  constants::PropertyType getRepresentedPropertyType() const;
 
   // Helper queries derived from components
   bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
   bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
   bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP); }
   bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
+  constants::EntityType getEntityType() const { return type; }
 
  private:
   /**

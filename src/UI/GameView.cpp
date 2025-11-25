@@ -22,7 +22,7 @@ void GameView::renderBackground(const sf::Texture& backgroundTexture) {
 
   // Multiply dimensions by a factor to make the texture appear smaller and tile
   // more
-  float scaleFactor = 10.0f;
+  float scaleFactor = constants::SCALE;
   background.setTextureRect(sf::IntRect(0, 0, window_.getSize().x * scaleFactor,
                                         window_.getSize().y * scaleFactor));
   window_.draw(background);
@@ -31,7 +31,7 @@ void GameView::renderBackground(const sf::Texture& backgroundTexture) {
 void GameView::render(const model::Board& board) {
   // render le background
   this->renderBackground(assets_->getBackgroundSand());
-  const std::vector<model::Entity*>& entities = board.getAllEntities();
+  const std::vector<model::Entity*>& entities = board.getEntityManager().getAllEntities();
   for (size_t i = 0; i < entities.size(); i++) {
     drawEntity(entities[i]);
   }
@@ -47,26 +47,10 @@ void GameView::drawEntity(const model::Entity* entity) {
       static_cast<float>(pos.y() * constants::TILE_SIZE * constants::SCALE);
 
   if (assets_) {
-    sf::Sprite sprite;
-    switch (entity->getType()) {
-      case constants::EntityType::BABA:
-        sprite = assets_->getBabaSprite();
-        break;
-      case constants::EntityType::WALL:
-        sprite = assets_->getWallSprite();
-        break;
-      case constants::EntityType::LAVA:
-        sprite = assets_->getLavaSprite();
-        break;
-      case constants::EntityType::WATER:
-        sprite = assets_->getWaterSprite();
-        break;
-      case constants::EntityType::FLAG:
-        sprite = assets_->getFlagSprite();
-        break;
-      default:
-        break;
-    }
+    // Assume EntityType maps directly to AssetType
+    constants::EntityType assetType = static_cast<constants::EntityType>(entity->getType());
+    sf::Sprite sprite = assets_->getSprite(assetType);
+
     (sprite).setPosition(pixel_x + constants::TILE_SIZE / 2.f,
                          pixel_y + constants::TILE_SIZE / 2.f);
     window_.draw(sprite);
