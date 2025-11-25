@@ -49,7 +49,7 @@ const DefinitionList& definitions() {
 const std::vector<SpriteDefinition>& getSpriteDefinitions() { return definitions(); }
 
 const SpriteDefinition* findSpriteDefinition(constants::EntityType type) {
-  for (const auto& def : definitions()) {
+  for (const ui::SpriteDefinition& def : definitions()) {
     if (def.type == type) return &def;
   }
   return nullptr;

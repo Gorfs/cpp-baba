@@ -39,7 +39,7 @@ bool AssetLoader::loadAssets() {
 
   if (!loadTextures()) return false;
 
-  for (const auto& def : ui::getSpriteDefinitions()) {
+  for (const ui::SpriteDefinition& def : ui::getSpriteDefinitions()) {
     sf::Texture* texture = nullptr;
     switch (def.textureGroup) {
       case TextureGroup::Characters:

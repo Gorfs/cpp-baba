@@ -49,7 +49,7 @@ const std::vector<ModelEntityDefinition>& getModelEntityDefinitions() {
 }
 
 const ModelEntityDefinition* findModelDefinitionByName(const std::string& name) {
-  for (const auto& def : definitions()) {
+  for (const ModelEntityDefinition& def : definitions()) {
     if (name == def.jsonId) return &def;
   }
   return nullptr;
