@@ -28,7 +28,8 @@ Board::Board(const Board& other)
 
 // redifinition de l'opérateur d'affectation car on a des pointeurs et dans le
 // level loader on fait des copies d'objets
-Board& Board::operator=(Board other) {
+Board& Board::operator=(const Board& other) {
+  if (this == &other) return *this;  // self-assignment check
   this->height_ = other.height_;
   this->width_ = other.width_;
   try {

@@ -61,6 +61,7 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
     } else if (type == constants::EntityType::ROCK) {
       entity->addProperty(constants::PropertyType::PUSH);
     } else if (type == constants::EntityType::FLAG) {
+      // juste pour tester la win condition mais faut mixer avec les règles
       entity->addProperty(constants::PropertyType::WIN);
     }
 
