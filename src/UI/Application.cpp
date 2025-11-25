@@ -8,12 +8,14 @@ Application::Application()
     : window_(
           sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
           constants::APP_NAME),
-      board_(0,0), // dimensions va etre mis en place par le level loader
+      board_(0, 0),
       game_state_(),
       controller_(board_, game_state_),
       assets_("assets"),
       gameView_(window_, &assets_),
-      pauseFontLoaded_(false) {
+      pauseFontLoaded_(false),
+      levelFiles_({"levels/level1.json", "levels/level2.json", "levels/level3.json", "levels/level4.json", "levels/level5.json"}),
+      currentLevelIndex_(0) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -23,9 +25,31 @@ Application::Application()
   pauseFontLoaded_ =
       pauseFont_.loadFromFile("assets/arial.ttf");
 
-  controller_.loadLevel("levels/level1.json", board_);
+  loadLevelAtIndex(currentLevelIndex_);
   selectControlledEntity();
   game_state_.setState(constants::GameState::Playing);
+}
+
+void Application::loadLevelAtIndex(std::size_t idx) {
+  if (idx >= levelFiles_.size()) {
+    game_state_.setState(constants::GameState::Quit);
+    return;
+  }
+  controller_.loadLevel(levelFiles_[idx], board_);
+  selectControlledEntity();
+  game_state_.setState(constants::GameState::Playing);
+  currentLevelIndex_ = idx;
+}
+
+void Application::loadNextLevel() {
+  std::size_t next = currentLevelIndex_ + 1;
+  if (next >= levelFiles_.size()) {
+    // no more levels -> quit or go to menu
+    game_state_.setState(constants::GameState::Quit);
+
+  } else {
+    loadLevelAtIndex(next);
+  }
 }
 
 void Application::drawPauseOverlay() {
@@ -67,6 +91,13 @@ int Application::run() {
       board_.update();
     }
 
+    if (game_state_.isPlaying()) {
+      board_.update();
+      if (board_.youOnWin()) {
+        loadNextLevel();
+      }
+    }
+
     gameView_.clear();
     gameView_.render(board_);
 
@@ -87,7 +118,7 @@ void Application::selectControlledEntity() {
   for (size_t i = 0; i < entities.size(); ++i) {
     model::Entity* e = entities[i];
     if (e == nullptr) continue;
-  if (e->hasProperty(constants::PropertyType::YOU)) {
+    if (e->hasProperty(constants::PropertyType::YOU)) {
       youEntities.push_back(e);
     }
   }
