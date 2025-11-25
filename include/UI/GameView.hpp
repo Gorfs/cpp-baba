@@ -18,7 +18,7 @@ public:
 
   void display();
 
-  void renderBackground(const sf::Texture& backgroundTexture);
+  void renderBackground(const sf::Texture& backgroundTexture, const model::Board& board);
 
 private:
   sf::RenderWindow &window_;
