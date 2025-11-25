@@ -14,7 +14,6 @@ Application::Application()
       assets_("assets"),
       gameView_(window_, &assets_),
       pauseFontLoaded_(false),
-      levelFiles_({"levels/level1.json", "levels/level2.json", "levels/level3.json", "levels/level4.json", "levels/level5.json"}),
       currentLevelIndex_(0) {
   window_.setVerticalSyncEnabled(false);
 
@@ -31,24 +30,27 @@ Application::Application()
 }
 
 void Application::loadLevelAtIndex(std::size_t idx) {
-  if (idx >= levelFiles_.size()) {
+  // On tente de charger le niveau idx depuis le fichier unique
+  try {
+    controller_.loadLevel(LEVELS_FILE, board_, idx);
+    selectControlledEntity();
+    game_state_.setState(constants::GameState::Playing);
+    currentLevelIndex_ = idx;
+  } catch (const std::exception& e) {
     game_state_.setState(constants::GameState::Quit);
-    return;
   }
-  controller_.loadLevel(levelFiles_[idx], board_);
-  selectControlledEntity();
-  game_state_.setState(constants::GameState::Playing);
-  currentLevelIndex_ = idx;
 }
 
 void Application::loadNextLevel() {
   std::size_t next = currentLevelIndex_ + 1;
-  if (next >= levelFiles_.size()) {
-    // no more levels -> quit or go to menu
+  // On tente de charger le niveau suivant
+  try {
+    controller_.loadLevel(LEVELS_FILE, board_, next);
+    selectControlledEntity();
+    game_state_.setState(constants::GameState::Playing);
+    currentLevelIndex_ = next;
+  } catch (const std::exception& e) {
     game_state_.setState(constants::GameState::Quit);
-
-  } else {
-    loadLevelAtIndex(next);
   }
 }
 

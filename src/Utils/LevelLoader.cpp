@@ -26,13 +26,35 @@ model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   file >> j;
 
   // Appel à la fonction interne pour le traitement, évitant j.dump()
+  // Si le fichier contient un tableau 'levels', charger le premier niveau par défaut
+  if (j.contains("levels") && j["levels"].is_array()) {
+    return loadFromJsonLevelsArray(j, 0);
+  }
   return loadFromJsonObject(j);
 }
 
 model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
   // Garde cette fonction pour l'initialisation à partir de chaînes de caractères (tests, etc.)
   json j = json::parse(jsonString);
+  if (j.contains("levels") && j["levels"].is_array()) {
+    return loadFromJsonLevelsArray(j, 0);
+  }
   return loadFromJsonObject(j);
+}
+
+model::Board LevelLoader::loadLevelFromFileByIndex(const std::string& filepath, std::size_t idx) {
+  std::ifstream file(filepath);
+  if (!file.is_open()) {
+    throw std::runtime_error("Cannot open level file: " + filepath);
+  }
+  json j;
+  file >> j;
+  return loadFromJsonLevelsArray(j, idx);
+}
+
+model::Board LevelLoader::loadLevelFromJsonByIndex(const std::string& jsonString, std::size_t idx) {
+  json j = json::parse(jsonString);
+  return loadFromJsonLevelsArray(j, idx);
 }
 
 // --- Fonction privée de logique de base ---
@@ -101,4 +123,14 @@ model::Board LevelLoader::loadFromJsonObject(const json& j) {
   return board;
 }
 
+model::Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx) {
+  if (!j.contains("levels") || !j["levels"].is_array()) {
+    throw std::runtime_error("JSON does not contain a 'levels' array.");
+  }
+  const auto& levels = j["levels"];
+  if (idx >= levels.size()) {
+    throw std::runtime_error("Level index out of bounds.");
+  }
+  return loadFromJsonObject(levels[idx]);
+}
 }  // namespace utils

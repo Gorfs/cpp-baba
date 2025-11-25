@@ -29,12 +29,11 @@ class Application {
   sf::Font pauseFont_;
   bool pauseFontLoaded_;
 
-  std::vector<std::string> levelFiles_;
   std::size_t currentLevelIndex_;
+  static constexpr const char* LEVELS_FILE = "levels/level1.json";
 
   void drawPauseOverlay();
   void selectControlledEntity();
-  
 
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();

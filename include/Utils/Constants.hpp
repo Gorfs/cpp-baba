@@ -57,14 +57,20 @@ enum PropertyType : std::uint8_t {
   PROPERTY_NONE
 };
 
-enum class GameState : std::uint8_t { Menu, Playing, Paused, Quit };
+enum class GameState : std::uint8_t { Menu,
+                                      Playing,
+                                      Paused,
+                                      Quit };
 
-enum class Direction : std::uint8_t { Left, Right, Up, Down };
+enum class Direction : std::uint8_t { Left,
+                                      Right,
+                                      Up,
+                                      Down };
 
 static const std::string APP_NAME = "Is You Baba?";
 
 static const float SCALE = 2.f;
-static const int TILE_SIZE = 24; // la taille des tiles dans le assets.png
+static const int TILE_SIZE = 24;  // la taille des tiles dans le assets.png
 static const int WINDOW_WIDTH = 1000;
 static const int WINDOW_HEIGHT = 800;
 
@@ -84,9 +90,9 @@ static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2894};
 // static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2084};
 static const std::pair<int, int> TEXT_STOP_SPRITE_RECT_START{251, 2894};
 static const std::pair<int, int> TEXT_WALL_SPRITE_RECT_START{426, 1501};
-static const std::pair<int, int> TEXT_BABA_SPRITE_RECT_START{1, 1}; // Placeholder
-static const std::pair<int, int> TEXT_YOU_SPRITE_RECT_START{226, 226}; // Placeholder
+static const std::pair<int, int> TEXT_BABA_SPRITE_RECT_START{1, 1};     // Placeholder
+static const std::pair<int, int> TEXT_YOU_SPRITE_RECT_START{226, 226};  // Placeholder
 
-} // namespace constants
+}  // namespace constants
 
-#endif // UTILS_CONSTANTS_HPP
+#endif  // UTILS_CONSTANTS_HPP

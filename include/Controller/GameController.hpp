@@ -27,7 +27,8 @@ class GameController {
 
   void onKey(int keyCode);
 
-  void loadLevel(const std::string& filepath, model::Board& board);
+  // Charge un niveau par index depuis le fichier unique
+  void loadLevel(const std::string& filepath, model::Board& board, std::size_t idx = 0);
 
  private:
   std::vector<model::Entity*>

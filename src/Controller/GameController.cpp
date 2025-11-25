@@ -5,8 +5,8 @@
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
-#include "Utils/LevelLoader.hpp"
 #include "Utils/Helpers.hpp"
+#include "Utils/LevelLoader.hpp"
 
 namespace controller {
 
@@ -63,9 +63,9 @@ void GameController::onKey(int keyCode) {
 }
 
 void GameController::loadLevel(const std::string& filepath,
-                               model::Board& board) {
+                               model::Board& board, std::size_t idx) {
   board.getEntityManager().clear();
-  board = utils::LevelLoader::loadFromFile(filepath);
+  board = utils::LevelLoader::loadLevelFromFileByIndex(filepath, idx);
 }
 
 }  // namespace controller
