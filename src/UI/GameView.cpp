@@ -22,7 +22,7 @@ void GameView::renderBackground(const sf::Texture& backgroundTexture) {
 
   // Multiply dimensions by a factor to make the texture appear smaller and tile
   // more
-  float scaleFactor = 10.0f;
+  float scaleFactor = constants::SCALE;
   background.setTextureRect(sf::IntRect(0, 0, window_.getSize().x * scaleFactor,
                                         window_.getSize().y * scaleFactor));
   window_.draw(background);

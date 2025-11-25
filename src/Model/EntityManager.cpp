@@ -101,6 +101,9 @@ void EntityManager::resetAllEntityProperties() {
             if (e->getType() >= constants::EntityType::TEXT_BABA && e->getType() <= constants::EntityType::TEXT_DEFEAT) {
                 e->addProperty(constants::PropertyType::PUSH);
             }
+            if (e->hasProperty(constants::PropertyType::YOU)) {
+                e->addProperty(constants::PropertyType::STOP);
+            }
         }
     }
 }

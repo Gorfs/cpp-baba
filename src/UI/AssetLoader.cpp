@@ -1,4 +1,5 @@
 #include "UI/AssetLoader.hpp"
+#include "UI/SpriteRegistry.hpp"
 #include "Utils/Constants.hpp"
 #include "Utils/Logger.hpp"
 #include <stdexcept>
@@ -34,21 +35,31 @@ const bool AssetLoader::loadTextures() {
 
 bool AssetLoader::loadAssets() {
   // Ensure vector is large enough for all entity types
-  sprites_.resize(static_cast<int>(constants::EntityType::TEXT_DEFEAT) + 1);
-  
+  sprites_.resize(static_cast<int>(constants::EntityType::ENTITY_NONE) + 1);
+
   if (!loadTextures()) return false;
 
-  setupSprite(sprites_[constants::EntityType::BABA], characterTexture_, rectFromStart(constants::BABA_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::WALL], tiledTexture_, rectFromStart(constants::WALL_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::LAVA], tiledTexture_, rectFromStart(constants::LAVA_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::WATER], tiledTexture_, rectFromStart(constants::WATER_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::FLAG], tiledTexture_, rectFromStart(constants::FLAG_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_IS], textTexture_, rectFromStart(constants::TEXT_IS_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_PUSH], textTexture_, rectFromStart(constants::TEXT_PUSH_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_WALL], tiledTexture_, rectFromStart(constants::TEXT_WALL_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_STOP], textTexture_, rectFromStart(constants::TEXT_STOP_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_BABA], characterTexture_, rectFromStart(constants::TEXT_BABA_SPRITE_RECT_START));
-  setupSprite(sprites_[constants::EntityType::TEXT_YOU], textTexture_, rectFromStart(constants::TEXT_YOU_SPRITE_RECT_START));
+  for (const auto& def : ui::getSpriteDefinitions()) {
+    sf::Texture* texture = nullptr;
+    switch (def.textureGroup) {
+      case TextureGroup::Characters:
+        texture = &characterTexture_;
+        break;
+      case TextureGroup::Tiled:
+        texture = &tiledTexture_;
+        break;
+      case TextureGroup::Static:
+        texture = &staticTexture_;
+        break;
+      case TextureGroup::Text:
+        texture = &textTexture_;
+        break;
+    }
+
+    if (texture) {
+      setupSprite(sprites_[def.type], *texture, rectFromStart(def.spriteTopLeft));
+    }
+  }
 
   return true;
 }

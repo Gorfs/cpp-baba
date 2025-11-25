@@ -64,6 +64,12 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
 void Board::moveEntities(const std::vector<Entity*>& group,
                          constants::Direction dir) {
   if (group.empty()) return;
+  for (Entity* e : group){
+    // on check si l'entite peut bouger la
+    Position current = e->getBoardPosition();
+    Position target = utils::calculateNextPosition(current, dir);
+    if (!isInBounds(target)) return;
+  }
   for (Entity* e : group) {
     if (e) this->moveEntity(e, dir);
   }

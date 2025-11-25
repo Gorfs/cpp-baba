@@ -5,7 +5,7 @@
 
 #include "Model/Board.hpp"
 
-namespace Utils {
+namespace utils {
 
 class LevelLoader {
  public:

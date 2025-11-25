@@ -4,7 +4,9 @@
 
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
+#include "Model/Position.hpp"
 #include "Utils/LevelLoader.hpp"
+#include "Utils/Helpers.hpp"
 
 namespace controller {
 
@@ -56,18 +58,14 @@ void GameController::onKey(int keyCode) {
       return;
   }
 
-  const auto& players = board_.getEntityManager().getPlayers();
-  for (model::Entity* e : players) {
-    if (e != nullptr) {
-      board_.moveEntity(e, dir);
-    }
-  }
+  const std::vector<model::Entity*>& players = board_.getEntityManager().getPlayers();
+  board_.moveEntities(players, dir);
 }
 
 void GameController::loadLevel(const std::string& filepath,
                                model::Board& board) {
   board.getEntityManager().clear();
-  board = Utils::LevelLoader::loadFromFile(filepath);
+  board = utils::LevelLoader::loadFromFile(filepath);
 }
 
 }  // namespace controller
