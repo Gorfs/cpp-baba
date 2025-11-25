@@ -28,7 +28,8 @@ Board::Board(const Board& other)
 
 // redifinition de l'opérateur d'affectation car on a des pointeurs et dans le
 // level loader on fait des copies d'objets
-Board& Board::operator=(Board other) {
+Board& Board::operator=(const Board& other) {
+  if (this == &other) return *this;  // self-assignment check
   this->height_ = other.height_;
   this->width_ = other.width_;
   try {
@@ -78,12 +79,11 @@ std::vector<Entity*> Board::getEntitiesAt(const Position& pos) const {
   return result;
 }
 
-bool Board::positionHasEntityType(const Position& pos, constants::PropertyType ptype) const{
+bool Board::positionHasEntityType(const Position& pos, constants::PropertyType ptype) const {
   for (Entity* e : getEntitiesAt(pos)) {
     if (e && e->hasProperty(ptype)) return true;
   }
   return false;
-
 }
 
 std::vector<Entity*> Board::collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType propertyType) const {
@@ -117,7 +117,7 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
   Position target = utils::calculateNextPosition(current, dir);
   if (!isInBounds(target)) return false;
 
-  std::vector<Entity *> occupants = getEntitiesAt(target);
+  std::vector<Entity*> occupants = getEntitiesAt(target);
   bool requiresPush = false;
   for (Entity* o : occupants) {
     if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
@@ -150,7 +150,6 @@ void Board::clear() {
   entities_.clear();
 }
 
-
 void Board::resolveInteractions() {
   updateEntities();
   removeDeadEntities();
@@ -159,8 +158,8 @@ void Board::resolveInteractions() {
 void Board::updateEntities() {
   for (Entity* e1 : entities_) {
     if (!e1) continue;
-    
-    std::vector<Entity *> occupants = getEntitiesAt(e1->getBoardPosition());
+
+    std::vector<Entity*> occupants = getEntitiesAt(e1->getBoardPosition());
     for (Entity* e2 : occupants) {
       if (!e2 || e1 == e2) continue;
       checkInteractionBetween(e1, e2);
@@ -173,15 +172,27 @@ void Board::checkInteractionBetween(Entity* e1, Entity* e2) {
   for (constants::PropertyType p1 : e1->getProperties()) {
     for (constants::PropertyType p2 : e2->getProperties()) {
       utils::InteractionResult res = utils::determineInteraction(p1, p2);
-      
+
       if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
-          markForDestruction(e1);
+        markForDestruction(e1);
       }
       if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
-          markForDestruction(e2);
+        markForDestruction(e2);
       }
     }
   }
+}
+
+bool Board::youOnWin() const {
+  for (Entity* e : entities_) {
+    if (e && e->hasProperty(constants::PropertyType::YOU)) {
+      Position pos = e->getBoardPosition();
+      if (positionHasEntityType(pos, constants::PropertyType::WIN)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 void Board::markForDestruction(Entity* e) {

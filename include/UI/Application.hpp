@@ -29,8 +29,14 @@ class Application {
   sf::Font pauseFont_;
   bool pauseFontLoaded_;
 
+  std::vector<std::string> levelFiles_;
+  std::size_t currentLevelIndex_;
+
   void drawPauseOverlay();
   void selectControlledEntity();
+
+  void loadLevelAtIndex(std::size_t idx);
+  void loadNextLevel();
 };
 
 }  // namespace ui
