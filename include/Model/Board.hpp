@@ -14,7 +14,7 @@ class Board {
 
   // Constructeur de copie et opérateur d'affectation (nécessaires pour LevelLoader)
   Board(const Board& other);
-  Board& operator=(Board other);
+  Board& operator=(const Board& other);
 
   void addEntity(Entity* entity);
   void removeEntity(Entity* entity);
