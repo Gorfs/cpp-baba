@@ -2,8 +2,8 @@
 
 #include <fstream>
 #include <iostream>
-#include <vector>
 #include <nlohmann/json.hpp>
+#include <vector>
 
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
@@ -13,61 +13,92 @@ using json = nlohmann::json;
 
 namespace utils {
 
+// --- Fonctions publiques ---
+
 model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   std::ifstream file(filepath);
   if (!file.is_open()) {
     throw std::runtime_error("Cannot open level file: " + filepath);
   }
 
-  json j;     // on crée un objet json
-  file >> j;  // on lit le fichier dans l'objet json
+  json j;
+  // Lecture directe du fichier dans l'objet JSON
+  file >> j;
 
-  return loadFromJson(j.dump());  // on utilise dump pour convertir l'objet json en string
+  // Appel à la fonction interne pour le traitement, évitant j.dump()
+  return loadFromJsonObject(j);
 }
 
 model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
-  json j = json::parse(jsonString);  // on le parse à partir de la string
+  // Garde cette fonction pour l'initialisation à partir de chaînes de caractères (tests, etc.)
+  json j = json::parse(jsonString);
+  return loadFromJsonObject(j);
+}
 
+// --- Fonction privée de logique de base ---
+
+model::Board LevelLoader::loadFromJsonObject(const json& j) {
+  // 1. Initialisation du plateau
+  if (!j.contains("width") || !j.contains("height")) {
+    throw std::runtime_error("JSON is missing 'width' or 'height' fields.");
+  }
   int width = j["width"];
   int height = j["height"];
-
   model::Board board(width, height);
 
+  // 2. Préparation du registre d'entités (pour la recherche de type)
   const std::vector<model::ModelEntityDefinition>& registeredDefinitions =
       model::getModelEntityDefinitions();
+  // On conserve ici la création de ce vecteur de pointeurs, assumant que c'est la structure
+  // de votre EntityRegistry.
   std::vector<const model::ModelEntityDefinition*> definitionsByName;
   definitionsByName.reserve(registeredDefinitions.size());
   for (std::size_t i = 0; i < registeredDefinitions.size(); ++i) {
     definitionsByName.push_back(&registeredDefinitions[i]);
   }
 
+  // 3. Parcours des entités dans le JSON
+  if (!j.contains("entities") || !j["entities"].is_array()) {
+    std::cerr << "Warning: JSON is missing the 'entities' array." << std::endl;
+    return board;
+  }
+
   for (const json& entityJson : j["entities"]) {
+    // Vérification des champs requis
+    if (!entityJson.contains("x") || !entityJson.contains("y") || !entityJson.contains("type")) {
+      std::cerr << "Warning: Skipping entity with missing fields (x, y, or type)." << std::endl;
+      continue;
+    }
+
     int x = entityJson["x"];
     int y = entityJson["y"];
 
     std::string typeStr = entityJson["type"].get<std::string>();
     const model::ModelEntityDefinition* matchedDefinition = nullptr;
-    for (std::size_t i = 0; i < definitionsByName.size(); ++i) {
-      if (typeStr == definitionsByName[i]->jsonId) {
-        matchedDefinition = definitionsByName[i];
+
+    // Recherche de la définition (linéaire, basée sur votre code original)
+    for (const auto* def : definitionsByName) {
+      if (typeStr == def->jsonId) {
+        matchedDefinition = def;
         break;
       }
     }
+
     if (matchedDefinition == nullptr) {
       std::cerr << "Warning: Unknown entity type in JSON: " << typeStr << std::endl;
       continue;
     }
     constants::EntityType type = matchedDefinition->type;
 
+    // Création et ajout de l'entité
     model::Entity* entity = new model::Entity(x, y, type);
-
     board.getEntityManager().addEntity(entity);
   }
 
-  // Ensure initial rules are applied (e.g., BABA IS YOU) before the board is used.
+  // S'assurer que les règles initiales sont appliquées (ex: BABA IS YOU)
   board.getEntityManager().update();
 
   return board;
 }
 
-}  // namespace Utils
+}  // namespace utils
