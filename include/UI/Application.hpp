@@ -34,6 +34,7 @@ class Application {
 
   void drawPauseOverlay();
   void selectControlledEntity();
+  
 
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();

@@ -24,6 +24,7 @@ class Board {
   // Check if a position is within the board boundaries
   bool isInBounds(const Position& pos) const;
   bool isInBounds(int x, int y) const;
+  bool hasWonLevel = false;
 
   bool moveEntity(Entity* entity, constants::Direction dir);
   void moveEntities(const std::vector<Entity*>& group,
@@ -31,8 +32,9 @@ class Board {
 
   int getWidth() const { return width_; }
   int getHeight() const { return height_; }
+  
+  void update();
 
-  bool youOnWin() const;
 
  private:
   int width_;

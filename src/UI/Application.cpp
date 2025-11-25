@@ -93,7 +93,8 @@ int Application::run() {
 
     if (game_state_.isPlaying()) {
       board_.update();
-      if (board_.youOnWin()) {
+      if (board_.hasWonLevel) {
+        board_.hasWonLevel = false;
         loadNextLevel();
       }
     }

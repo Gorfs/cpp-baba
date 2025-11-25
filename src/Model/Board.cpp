@@ -64,7 +64,7 @@ bool Board::moveEntity(Entity* entity, constants::Direction dir) {
 void Board::moveEntities(const std::vector<Entity*>& group,
                          constants::Direction dir) {
   if (group.empty()) return;
-  for (Entity* e : group){
+  for (Entity* e : group) {
     // on check si l'entite peut bouger la
     Position current = e->getBoardPosition();
     Position target = utils::calculateNextPosition(current, dir);
@@ -75,4 +75,17 @@ void Board::moveEntities(const std::vector<Entity*>& group,
   }
 }
 
+void Board::update() {
+  entityManager_.updateEntityProperties();
+  for (Entity* player : entityManager_.getPlayers()) {
+    if (!player) continue;
+    Position pos = player->getBoardPosition();
+    std::vector<Entity*> occupants = entityManager_.getEntitiesAt(pos);
+    for (Entity* e : occupants) {
+      if (e && e->hasProperty(constants::PropertyType::WIN)) {
+        hasWonLevel = true;
+      }
+    }
+  }
+}
 }  // namespace model
