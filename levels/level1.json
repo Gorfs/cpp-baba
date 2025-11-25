@@ -12,6 +12,9 @@
     {"type": "TEXT_WALL", "x": 3, "y": 4},
     {"type": "TEXT_BABA", "x": 3, "y": 2},
     {"type": "TEXT_IS", "x": 4, "y": 2},
-    {"type": "TEXT_YOU", "x": 5, "y": 2}
+    {"type": "TEXT_YOU", "x": 5, "y": 2},
+    {"type": "TEXT_FLAG", "x": 11, "y": 8},
+    {"type": "TEXT_IS", "x": 12, "y": 8},
+    {"type": "TEXT_WIN", "x": 13, "y": 8}
   ]
 }

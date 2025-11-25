@@ -37,6 +37,8 @@ private:
   sf::Texture tiledTexture_;     // holds tiledObjects.png
   sf::Texture staticTexture_;    // holds staticObjects.png
   sf::Texture textTexture_;      // holds textObjects.png
+  sf::Texture objectsTexture_;      // holds objects.png
+                                 // 
 
   std::vector<sf::Sprite> sprites_;
 

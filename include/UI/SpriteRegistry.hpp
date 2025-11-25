@@ -12,7 +12,8 @@ enum class TextureGroup {
   Characters,
   Tiled,
   Static,
-  Text
+  Text,
+  objects
 };
 
 struct SpriteDefinition {

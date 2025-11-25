@@ -25,6 +25,7 @@ const bool AssetLoader::loadTextures() {
   loadSingleTexture("/tiledObjects.png", tiledTexture_);
   loadSingleTexture("/staticObjects.png", staticTexture_);
   loadSingleTexture("/textObjects.png", textTexture_);
+  loadSingleTexture("/objects.png", objectsTexture_);
 
   loadSingleTexture("/grassBackground.png", grassBackgroundImage_);
   loadSingleTexture("/sandBackground.png", sandBackgroundImage_);
@@ -50,6 +51,9 @@ bool AssetLoader::loadAssets() {
         break;
       case TextureGroup::Static:
         texture = &staticTexture_;
+        break;
+      case TextureGroup::objects:
+        texture = &objectsTexture_;
         break;
       case TextureGroup::Text:
         texture = &textTexture_;
