@@ -14,19 +14,44 @@ Application::Application()
       assets_("assets"),
       gameView_(window_, &assets_),
       pauseFontLoaded_(false),
-      currentLevelIndex_(0) {
+      currentLevelIndex_(0),
+      selectedMenuItemIndex_(0) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
     throw std::runtime_error("Failed to load assets.");
   }
 
-  pauseFontLoaded_ =
-      pauseFont_.loadFromFile("assets/arial.ttf");
+  pauseFontLoaded_ = pauseFont_.loadFromFile("assets/arial.ttf");
+  if (!pauseFontLoaded_) {
+    throw std::runtime_error("Failed to load font.");
+  }
 
-  loadLevelAtIndex(currentLevelIndex_);
-  selectControlledEntity();
-  game_state_.setState(constants::GameState::Playing);
+  menuTitle_.setFont(pauseFont_);
+  menuTitle_.setString("Baba Is You");
+  menuTitle_.setCharacterSize(64);
+  menuTitle_.setFillColor(sf::Color::White);
+  menuTitle_.setStyle(sf::Text::Bold);
+  sf::FloatRect titleBounds = menuTitle_.getLocalBounds();
+  menuTitle_.setOrigin(titleBounds.width / 2.f, titleBounds.height / 2.f);
+  menuTitle_.setPosition(constants::WINDOW_WIDTH / 2.f,
+                         constants::WINDOW_HEIGHT / 4.f);
+
+  std::vector<std::string> items = {"Play", "Options", "Quit"};
+  for (int i = 0; i < items.size(); ++i) {
+    sf::Text menuItem;
+    menuItem.setFont(pauseFont_);
+    menuItem.setString(items[i]);
+    menuItem.setCharacterSize(48);
+    menuItem.setFillColor(sf::Color::White);
+    sf::FloatRect itemBounds = menuItem.getLocalBounds();
+    menuItem.setOrigin(itemBounds.width / 2.f, itemBounds.height / 2.f);
+    menuItem.setPosition(constants::WINDOW_WIDTH / 2.f,
+                         constants::WINDOW_HEIGHT / 2.f + i * 80);
+    menuItems_.push_back(menuItem);
+  }
+
+  game_state_.setState(constants::GameState::Menu);
 }
 
 void Application::loadLevelAtIndex(std::size_t idx) {
@@ -77,6 +102,20 @@ void Application::drawPauseOverlay() {
   window_.draw(pausedText);
 }
 
+void Application::drawMainMenu() {
+  window_.clear();
+  window_.draw(menuTitle_);
+  for (int i = 0; i < menuItems_.size(); ++i) {
+    if (i == selectedMenuItemIndex_) {
+      menuItems_[i].setFillColor(sf::Color::Red);
+    } else {
+      menuItems_[i].setFillColor(sf::Color::White);
+    }
+    window_.draw(menuItems_[i]);
+  }
+  window_.display();
+}
+
 int Application::run() {
   while (window_.isOpen() && !game_state_.shouldQuit()) {
     sf::Event event;
@@ -84,32 +123,55 @@ int Application::run() {
       if (event.type == sf::Event::Closed) {
         game_state_.setState(constants::GameState::Quit);
       }
-      if (event.type == sf::Event::KeyPressed) {
+      if (game_state_.isMenu()) {
+        if (event.type == sf::Event::KeyPressed) {
+          if (event.key.code == sf::Keyboard::Up) {
+            selectedMenuItemIndex_ =
+                (selectedMenuItemIndex_ - 1 + menuItems_.size()) %
+                menuItems_.size();
+          } else if (event.key.code == sf::Keyboard::Down) {
+            selectedMenuItemIndex_ =
+                (selectedMenuItemIndex_ + 1) % menuItems_.size();
+          } else if (event.key.code == sf::Keyboard::Enter) {
+            switch (selectedMenuItemIndex_) {
+              case 0:  // Play
+                loadLevelAtIndex(currentLevelIndex_);
+                break;
+              case 1:  // Options
+                // Options not implemented
+                break;
+              case 2:  // Quit
+                game_state_.setState(constants::GameState::Quit);
+                break;
+            }
+          }
+        }
+      } else if (event.type == sf::Event::KeyPressed) {
         controller_.onKey(event.key.code);
       }
     }
 
-    if (game_state_.isPlaying()) {
-      board_.getEntityManager().update();
-    }
-
-    if (game_state_.isPlaying()) {
-      board_.update();
-      if (board_.hasWonLevel) {
-        board_.hasWonLevel = false;
-        loadNextLevel();
+    if (game_state_.isMenu()) {
+      drawMainMenu();
+    } else {
+      if (game_state_.isPlaying()) {
+        board_.getEntityManager().update();
+        board_.update();
+        if (board_.hasWonLevel) {
+          board_.hasWonLevel = false;
+          loadNextLevel();
+        }
       }
+
+      gameView_.clear();
+      gameView_.render(board_);
+
+      if (game_state_.isPaused()) {
+        drawPauseOverlay();
+      }
+
+      gameView_.display();
     }
-
-    gameView_.clear();
-    gameView_.render(board_);
-
-    // Afficher un overlay si en pause
-    if (game_state_.isPaused()) {
-      drawPauseOverlay();
-    }
-
-    gameView_.display();
   }
   return 0;
 }

@@ -2,12 +2,15 @@
 #define UI_APPLICATION_HPP
 
 #include <SFML/Graphics.hpp>
+#include <memory>
+#include <vector>
 
 #include "Controller/GameController.hpp"
 #include "Model/Board.hpp"
 #include "Model/GameState.hpp"
 #include "UI/AssetLoader.hpp"
 #include "UI/GameView.hpp"
+#include "UI/MenuView.hpp"
 
 namespace ui {
 
@@ -25,15 +28,20 @@ class Application {
   controller::GameController controller_;
   ui::AssetLoader assets_;
   ui::GameView gameView_;
+  std::unique_ptr<ui::MenuView> menuView_;
 
   sf::Font pauseFont_;
   bool pauseFontLoaded_;
+  sf::Text menuTitle_;
+  std::vector<sf::Text> menuItems_;
+  int selectedMenuItemIndex_;
 
   std::size_t currentLevelIndex_;
   static constexpr const char* LEVELS_FILE = "levels/level1.json";
 
   void drawPauseOverlay();
   void selectControlledEntity();
+  void drawMainMenu();
 
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();
