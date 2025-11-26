@@ -57,7 +57,7 @@ Application::Application()
 void Application::loadLevelAtIndex(std::size_t idx) {
   // On tente de charger le niveau idx depuis le fichier unique
   try {
-    controller_.loadLevel(LEVELS_FILE, board_, idx);
+    controller_.loadLevel(LEVELS_FILE, idx);
     selectControlledEntity();
     game_state_.setState(constants::GameState::Playing);
     currentLevelIndex_ = idx;
@@ -70,7 +70,7 @@ void Application::loadNextLevel() {
   std::size_t next = currentLevelIndex_ + 1;
   // On tente de charger le niveau suivant
   try {
-    controller_.loadLevel(LEVELS_FILE, board_, next);
+    controller_.loadLevel(LEVELS_FILE, next);
     selectControlledEntity();
     game_state_.setState(constants::GameState::Playing);
     currentLevelIndex_ = next;
@@ -99,7 +99,15 @@ void Application::drawPauseOverlay() {
   pausedText.setPosition(constants::WINDOW_WIDTH / 2.f,
                          constants::WINDOW_HEIGHT / 2.f);
 
+  sf::Text restart("Press R to Restart Level", pauseFont_, 24);
+  restart.setFillColor(sf::Color::White);
+  sf::FloatRect restartBounds = restart.getLocalBounds();
+  restart.setOrigin(restartBounds.width / 2.f, restartBounds.height / 2.f);
+  restart.setPosition(constants::WINDOW_WIDTH / 2.f,
+                      constants::WINDOW_HEIGHT / 2.f + 50.f);
+
   window_.draw(pausedText);
+  window_.draw(restart);
 }
 
 void Application::drawMainMenu() {
@@ -138,7 +146,7 @@ int Application::run() {
                 loadLevelAtIndex(currentLevelIndex_);
                 break;
               case 1:  // Options
-                // Options not implemented
+                // TODO option menu plus tard
                 break;
               case 2:  // Quit
                 game_state_.setState(constants::GameState::Quit);
@@ -147,7 +155,28 @@ int Application::run() {
           }
         }
       } else if (event.type == sf::Event::KeyPressed) {
-        controller_.onKey(event.key.code);
+        if (event.key.code == sf::Keyboard::R) {
+          loadLevelAtIndex(currentLevelIndex_);
+        } else {
+          // Map SFML key codes to controller inputs to decouple SFML from controller
+          controller::Input input = controller::Input::Unknown;
+          if (event.key.code == sf::Keyboard::Left) {
+            input = controller::Input::Left;
+          } else if (event.key.code == sf::Keyboard::Right) {
+            input = controller::Input::Right;
+          } else if (event.key.code == sf::Keyboard::Up) {
+            input = controller::Input::Up;
+          } else if (event.key.code == sf::Keyboard::Down) {
+            input = controller::Input::Down;
+          } else if (event.key.code == sf::Keyboard::Escape) {
+            input = controller::Input::Escape;
+          } else if (event.key.code == sf::Keyboard::P) {
+            input = controller::Input::Pause;
+          }
+          if (input != controller::Input::Unknown) {
+            controller_.onInput(input);
+          }
+        }
       }
     }
 

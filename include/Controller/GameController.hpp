@@ -9,6 +9,15 @@
 
 namespace controller {
 
+enum class Input { Left,
+                   Right,
+                   Up,
+                   Down,
+                   Pause,
+                   Escape,
+                   Restart,
+                   Unknown };
+
 class GameController {
  public:
   explicit GameController(model::Board& board, model::GameState& gameState)
@@ -25,10 +34,10 @@ class GameController {
   void addControlledEntity(model::Entity& entity);
   void clearControlledEntities();
 
-  void onKey(int keyCode);
+  void onInput(Input input);
 
   // Charge un niveau par index depuis le fichier unique
-  void loadLevel(const std::string& filepath, model::Board& board, std::size_t idx = 0);
+  void loadLevel(const std::string& filepath, std::size_t idx = 0);
 
  private:
   std::vector<model::Entity*>
