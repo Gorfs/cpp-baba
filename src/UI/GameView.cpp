@@ -2,28 +2,21 @@
 
 namespace ui {
 
-GameView::GameView(sf::RenderWindow& window, const ui::AssetLoader* assets)
+GameView::GameView(sf::RenderWindow& window, ui::AssetLoader* assets)
     : window_(window), assets_(assets) {}
 
 void GameView::clear() { window_.clear(); }
 
 void GameView::display() { window_.display(); }
 
-void GameView::renderBackground(const sf::Texture& backgroundTexture, const model::Board& board) {
-  // set background to given texture at real size and repeat
-  // get size of board not window
-  sf::RectangleShape background(sf::Vector2f(board.getWidth() * constants::TILE_SIZE * constants::SCALE,
-                                            board.getHeight()* constants::TILE_SIZE * constants::SCALE));
+void GameView::renderBackground(sf::Texture& backgroundTexture,
+                                const model::Board& board) {
+  sf::RectangleShape background(sf::Vector2f(
+      board.getWidth() * constants::TILE_SIZE * constants::SCALE,
+      board.getHeight() * constants::TILE_SIZE * constants::SCALE));
 
-  // Enable texture repetition
-  const_cast<sf::Texture&>(backgroundTexture).setRepeated(true);
-
-  // if the texture is smaller, make it repeat
-  // set rectangle to tile
+  backgroundTexture.setRepeated(true);
   background.setTexture(&backgroundTexture);
-
-  // Multiply dimensions by a factor to make the texture appear smaller and tile
-  // more
   float scaleFactor = constants::SCALE;
   background.setTextureRect(sf::IntRect(0, 0, window_.getSize().x * scaleFactor,
                                         window_.getSize().y * scaleFactor));
@@ -33,7 +26,8 @@ void GameView::renderBackground(const sf::Texture& backgroundTexture, const mode
 void GameView::render(const model::Board& board) {
   // render le background
   this->renderBackground(assets_->getBackgroundSand(), board);
-  const std::vector<model::Entity*>& entities = board.getEntityManager().getAllEntities();
+  const std::vector<model::Entity*>& entities =
+      board.getEntityManager().getAllEntities();
   for (size_t i = 0; i < entities.size(); i++) {
     drawEntity(entities[i]);
   }
@@ -50,7 +44,8 @@ void GameView::drawEntity(const model::Entity* entity) {
 
   if (assets_) {
     // Assume EntityType maps directly to AssetType
-    constants::EntityType assetType = static_cast<constants::EntityType>(entity->getType());
+    constants::EntityType assetType =
+        static_cast<constants::EntityType>(entity->getType());
     sf::Sprite sprite = assets_->getSprite(assetType);
 
     (sprite).setPosition(pixel_x + constants::TILE_SIZE / 2.f,

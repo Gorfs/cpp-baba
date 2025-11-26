@@ -23,6 +23,7 @@ EntityManager& EntityManager::operator=(EntityManager other) {
     // Since 'other' is passed by value, it's a copy. We can swap with it.
     std::swap(entities_, other.entities_);
     std::swap(entitiesToDestroy_, other.entitiesToDestroy_);
+    std::swap(players_, other.players_);
     return *this;
 }
 
@@ -128,6 +129,16 @@ void EntityManager::processIsBlock(Entity* isBlock) {
     constants::EntityType subjV = getSubjectAt(Position(pos.x(), pos.y() - 1));
     constants::PropertyType propV = getPropertyAt(Position(pos.x(), pos.y() + 1));
     tryApplyRule(subjV, propV);
+    
+    // on gere les BABA is ROCK etc...
+    constants::EntityType subjI = getSubjectAt(Position(pos.x() - 1, pos.y()));
+    constants::EntityType propI = getSubjectAt(Position(pos.x() + 1, pos.y()));
+    tryApplyRule(subjI, propI);
+
+    constants::EntityType subjJ = getSubjectAt(Position(pos.x(), pos.y() - 1));
+    constants::EntityType propJ = getSubjectAt(Position(pos.x(), pos.y() + 1));
+    tryApplyRule(subjJ, propJ);
+
 }
 
 void EntityManager::tryApplyRule(constants::EntityType subject, constants::PropertyType property) {
@@ -135,10 +146,20 @@ void EntityManager::tryApplyRule(constants::EntityType subject, constants::Prope
         property == constants::PropertyType::PROPERTY_NONE) {
         return;
     }
-
     for (Entity* e : entities_) {
         if (e && e->getType() == subject) {
             e->addProperty(property);
+        }
+    }
+}
+void EntityManager::tryApplyRule(constants::EntityType changedType , constants::EntityType appliedType) {
+    if (changedType == constants::EntityType::ENTITY_NONE || 
+        appliedType == constants::EntityType::ENTITY_NONE) {
+        return;
+    }
+    for (Entity* e : entities_) {
+        if (e && e->getType() == changedType) {
+            e->setEntityType(appliedType);
         }
     }
 }

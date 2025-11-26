@@ -28,7 +28,7 @@ class Entity {
    */
   explicit Entity(int x = 0, int y = 0,
                   constants::EntityType type = constants::EntityType::BABA)
-      : _board_position(x, y), type(type) {}
+      : _board_position(x, y), type_(type) {}
 
   /**
    * @brief Virtual destructor.
@@ -39,18 +39,18 @@ class Entity {
 
   // on a besoin des deux car copie dans board je crois et vu qu'on a des
   // pointeurs
-  Entity(const Entity& other) : _board_position(other._board_position), type(other.type), properties_(other.properties_) {}
+  Entity(const Entity& other) : _board_position(other._board_position), type_(other.type_), properties_(other.properties_) {}
   Entity& operator=(const Entity& other) {
     if (this != &other) {
       _board_position = other._board_position;
-      type = other.type;
+      type_ = other.type_;
       properties_ = other.properties_;
     }
     return *this;
   }
   
   bool operator==(const Entity& other) const {
-    return (_board_position == other._board_position) && (type == other.type);
+    return (_board_position == other._board_position) && (type_ == other.type_);
   }
 
   bool operator!=(const Entity& other) const {
@@ -70,7 +70,7 @@ class Entity {
    *
    * @return The EntityType of the entity.
    */
-  constants::EntityType getType() const { return type; }
+  constants::EntityType getType() const { return type_; }
 
   /**
    * @brief Returns the entity's current board position.
@@ -130,7 +130,8 @@ class Entity {
   bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
   bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP); }
   bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
-  constants::EntityType getEntityType() const { return type; }
+  constants::EntityType getEntityType() const { return type_; }
+  void setEntityType(constants::EntityType type); 
 
  private:
   /**
@@ -141,7 +142,7 @@ class Entity {
   /**
    * @brief The type of the entity (e.g., WALL, PLAYER, ITEM...).
    */
-  constants::EntityType type;
+  constants::EntityType type_;
 
   /**
    * @brief The list of components associated with this entity.

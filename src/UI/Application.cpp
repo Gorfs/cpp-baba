@@ -8,7 +8,7 @@ Application::Application()
     : window_(
           sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
           constants::APP_NAME),
-      board_(0, 0),
+      board_(10, 10),// taille initial, va etre changer 
       game_state_(),
       controller_(board_, game_state_),
       assets_("assets"),
@@ -93,8 +93,8 @@ int Application::run() {
 
     if (game_state_.isPlaying()) {
       board_.update();
-      if (board_.hasWonLevel) {
-        board_.hasWonLevel = false;
+      if (board_.getWinStatus()) {
+        board_.setWinStatus(false);
         loadNextLevel();
       }
     }

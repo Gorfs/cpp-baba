@@ -47,6 +47,7 @@ private:
     void scanAndApplyRules();
     void processIsBlock(Entity* isBlock);
     void tryApplyRule(constants::EntityType subject, constants::PropertyType property);
+    void tryApplyRule(constants::EntityType changedType, constants::EntityType appliedType);
     
     constants::EntityType getSubjectAt(const Position& pos) const;
     constants::PropertyType getPropertyAt(const Position& pos) const;
