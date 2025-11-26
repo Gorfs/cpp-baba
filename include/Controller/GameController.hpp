@@ -36,8 +36,7 @@ class GameController {
 
   void onInput(Input input);
 
-  // Charge un niveau par index depuis le fichier unique
-  void loadLevel(const std::string& filepath, std::size_t idx = 0);
+  void loadLevel(const model::Board& board);
 
  private:
   std::vector<model::Entity*>

@@ -4,7 +4,6 @@
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
 #include "Utils/Helpers.hpp"
-#include "Utils/LevelLoader.hpp"
 
 namespace controller {
 
@@ -57,9 +56,8 @@ void GameController::onInput(Input input) {
   board_.moveEntities(players, dir);
 }
 
-void GameController::loadLevel(const std::string& filepath, std::size_t idx) {
-  board_.getEntityManager().clear();
-  board_ = utils::LevelLoader::loadLevelFromFileByIndex(filepath, idx);
+void GameController::loadLevel(const model::Board& board) {
+  board_ = board;
 }
 
 }  // namespace controller

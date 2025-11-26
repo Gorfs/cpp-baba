@@ -43,6 +43,9 @@ class Application {
   void selectControlledEntity();
   void drawMainMenu();
 
+  // Map an SFML event to controller input (keeps mapping local to UI)
+  controller::Input mapEventToInput(const sf::Event& event) const;
+
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();
 };

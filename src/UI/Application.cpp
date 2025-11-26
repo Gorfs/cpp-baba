@@ -1,6 +1,7 @@
 #include "UI/Application.hpp"
 
 #include "Model/GameState.hpp"
+#include "Utils/LevelLoader.hpp"
 
 namespace ui {
 
@@ -57,7 +58,8 @@ Application::Application()
 void Application::loadLevelAtIndex(std::size_t idx) {
   // On tente de charger le niveau idx depuis le fichier unique
   try {
-    controller_.loadLevel(LEVELS_FILE, idx);
+    model::Board loaded = utils::LevelLoader::loadLevelFromFileByIndex(LEVELS_FILE, idx);
+    controller_.loadLevel(loaded);
     selectControlledEntity();
     game_state_.setState(constants::GameState::Playing);
     currentLevelIndex_ = idx;
@@ -70,7 +72,8 @@ void Application::loadNextLevel() {
   std::size_t next = currentLevelIndex_ + 1;
   // On tente de charger le niveau suivant
   try {
-    controller_.loadLevel(LEVELS_FILE, next);
+    model::Board loaded = utils::LevelLoader::loadLevelFromFileByIndex(LEVELS_FILE, next);
+    controller_.loadLevel(loaded);
     selectControlledEntity();
     game_state_.setState(constants::GameState::Playing);
     currentLevelIndex_ = next;
@@ -155,27 +158,11 @@ int Application::run() {
           }
         }
       } else if (event.type == sf::Event::KeyPressed) {
-        if (event.key.code == sf::Keyboard::R) {
+        controller::Input input = mapEventToInput(event);
+        if (input == controller::Input::Restart) {
           loadLevelAtIndex(currentLevelIndex_);
-        } else {
-          // Map SFML key codes to controller inputs puur enlever le couplage UI-Controller
-          controller::Input input = controller::Input::Unknown;
-          if (event.key.code == sf::Keyboard::Left) {
-            input = controller::Input::Left;
-          } else if (event.key.code == sf::Keyboard::Right) {
-            input = controller::Input::Right;
-          } else if (event.key.code == sf::Keyboard::Up) {
-            input = controller::Input::Up;
-          } else if (event.key.code == sf::Keyboard::Down) {
-            input = controller::Input::Down;
-          } else if (event.key.code == sf::Keyboard::Escape) {
-            input = controller::Input::Escape;
-          } else if (event.key.code == sf::Keyboard::P) {
-            input = controller::Input::Pause;
-          }
-          if (input != controller::Input::Unknown) {
-            controller_.onInput(input);
-          }
+        } else if (input != controller::Input::Unknown) {
+          controller_.onInput(input);
         }
       }
     }
@@ -217,6 +204,29 @@ void Application::selectControlledEntity() {
     }
   }
   controller_.setControlledEntities(youEntities);
+}
+
+controller::Input Application::mapEventToInput(const sf::Event& event) const {
+  if (event.type != sf::Event::KeyPressed) return controller::Input::Unknown;
+  using Key = sf::Keyboard::Key;
+  switch (event.key.code) {
+    case Key::Left:
+      return controller::Input::Left;
+    case Key::Right:
+      return controller::Input::Right;
+    case Key::Up:
+      return controller::Input::Up;
+    case Key::Down:
+      return controller::Input::Down;
+    case Key::Escape:
+      return controller::Input::Escape;
+    case Key::P:
+      return controller::Input::Pause;
+    case Key::R:
+      return controller::Input::Restart;
+    default:
+      return controller::Input::Unknown;
+  }
 }
 
 }  // namespace ui
