@@ -158,7 +158,7 @@ int Application::run() {
         if (event.key.code == sf::Keyboard::R) {
           loadLevelAtIndex(currentLevelIndex_);
         } else {
-          // Map SFML key codes to controller inputs to decouple SFML from controller
+          // Map SFML key codes to controller inputs puur enlever le couplage UI-Controller
           controller::Input input = controller::Input::Unknown;
           if (event.key.code == sf::Keyboard::Left) {
             input = controller::Input::Left;
