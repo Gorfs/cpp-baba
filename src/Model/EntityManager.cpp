@@ -129,7 +129,7 @@ void EntityManager::processIsBlock(Entity* isBlock) {
     constants::EntityType subjV = getSubjectAt(Position(pos.x(), pos.y() - 1));
     constants::PropertyType propV = getPropertyAt(Position(pos.x(), pos.y() + 1));
     tryApplyRule(subjV, propV);
-    
+
     // on gere les BABA is ROCK etc...
     constants::EntityType subjI = getSubjectAt(Position(pos.x() - 1, pos.y()));
     constants::EntityType propI = getSubjectAt(Position(pos.x() + 1, pos.y()));
@@ -142,7 +142,7 @@ void EntityManager::processIsBlock(Entity* isBlock) {
 }
 
 void EntityManager::tryApplyRule(constants::EntityType subject, constants::PropertyType property) {
-    if (subject == constants::EntityType::ENTITY_NONE || 
+    if (subject == constants::EntityType::ENTITY_NONE ||
         property == constants::PropertyType::PROPERTY_NONE) {
         return;
     }
@@ -153,7 +153,7 @@ void EntityManager::tryApplyRule(constants::EntityType subject, constants::Prope
     }
 }
 void EntityManager::tryApplyRule(constants::EntityType changedType , constants::EntityType appliedType) {
-    if (changedType == constants::EntityType::ENTITY_NONE || 
+    if (changedType == constants::EntityType::ENTITY_NONE ||
         appliedType == constants::EntityType::ENTITY_NONE) {
         return;
     }
@@ -185,7 +185,7 @@ constants::PropertyType EntityManager::getPropertyAt(const Position& pos) const 
 void EntityManager::resolveInteractions() {
     for (Entity* e1 : entities_) {
         if (!e1) continue;
-        
+
         // Optimization: only check against entities at the same position
         std::vector<Entity *> occupants = getEntitiesAt(e1->getBoardPosition());
         for (Entity* e2 : occupants) {
@@ -200,7 +200,7 @@ void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2) {
     for (constants::PropertyType p1 : e1->getProperties()) {
         for (constants::PropertyType p2 : e2->getProperties()) {
             utils::InteractionResult res = utils::determineInteraction(p1, p2);
-            
+
             if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
                 markForDestruction(e1);
             }
@@ -223,5 +223,7 @@ void EntityManager::removeDeadEntities() {
     }
     entitiesToDestroy_.clear();
 }
+
+
 
 } // namespace model

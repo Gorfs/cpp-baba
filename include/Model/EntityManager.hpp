@@ -2,7 +2,6 @@
 #define MODEL_ENTITY_MANAGER_HPP
 
 #include <vector>
-#include <algorithm>
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
 #include "Utils/Constants.hpp"
@@ -28,7 +27,7 @@ public:
     std::vector<Entity*> getEntitiesAt(const Position& pos) const;
     bool positionHasEntityType(const Position& pos, constants::PropertyType type) const;
     std::vector<Entity*> collectEntitiesWithComponentAt(const Position& pos, constants::PropertyType type) const;
-    
+
     const std::vector<Entity*>& getAllEntities() const { return entities_; }
     const std::vector<Entity*>& getPlayers() const { return players_; }
 
@@ -48,7 +47,7 @@ private:
     void processIsBlock(Entity* isBlock);
     void tryApplyRule(constants::EntityType subject, constants::PropertyType property);
     void tryApplyRule(constants::EntityType changedType, constants::EntityType appliedType);
-    
+
     constants::EntityType getSubjectAt(const Position& pos) const;
     constants::PropertyType getPropertyAt(const Position& pos) const;
 };
