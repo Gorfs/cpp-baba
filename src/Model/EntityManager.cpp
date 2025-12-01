@@ -21,8 +21,11 @@ EntityManager::EntityManager(const EntityManager& other) {
 }
 
 EntityManager& EntityManager::operator=(EntityManager other) {
+  // Copy-and-swap idiom or similar safe assignment
+  // Since 'other' is passed by value, it's a copy. We can swap with it.
   std::swap(entities_, other.entities_);
   std::swap(entitiesToDestroy_, other.entitiesToDestroy_);
+  std::swap(players_, other.players_);
   return *this;
 }
 
@@ -139,6 +142,17 @@ void EntityManager::tryApplyRule(constants::EntityType subject, constants::Prope
   for (Entity* e : entities_) {
     if (e && e->getType() == subject) {
       e->addProperty(property);
+    }
+  }
+}
+void EntityManager::tryApplyRule(constants::EntityType changedType, constants::EntityType appliedType) {
+  if (changedType == constants::EntityType::ENTITY_NONE ||
+      appliedType == constants::EntityType::ENTITY_NONE) {
+    return;
+  }
+  for (Entity* e : entities_) {
+    if (e && e->getType() == changedType) {
+      e->setEntityType(appliedType);
     }
   }
 }

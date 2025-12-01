@@ -8,7 +8,7 @@
 
 namespace ui {
 
-enum class TextureGroup {
+enum TextureGroup {
   Characters,
   Tiled,
   Static,

@@ -13,6 +13,10 @@ bool Entity::addProperty(constants::PropertyType p) {
   return true;
 }
 
+void Entity::setEntityType(constants::EntityType newType){
+  type_ = newType ;
+}
+
 bool Entity::removeProperty(constants::PropertyType p) {
   for(size_t i = 0; i < properties_.size(); i++) {
     if (properties_[i] == p) {
@@ -28,7 +32,7 @@ void Entity::resetProperties() {
 }
 
 constants::EntityType Entity::getRepresentedEntityType() const {
-  switch (type) {
+  switch (type_) {
     case constants::EntityType::TEXT_BABA: return constants::EntityType::BABA;
     case constants::EntityType::TEXT_WALL: return constants::EntityType::WALL;
     case constants::EntityType::TEXT_ROCK: return constants::EntityType::ROCK;
@@ -42,7 +46,7 @@ constants::EntityType Entity::getRepresentedEntityType() const {
 }
 
 constants::PropertyType Entity::getRepresentedPropertyType() const {
-  switch (type) {
+  switch (type_) {
     case constants::EntityType::TEXT_YOU: return constants::PropertyType::YOU;
     case constants::EntityType::TEXT_WIN: return constants::PropertyType::WIN;
     case constants::EntityType::TEXT_PUSH: return constants::PropertyType::PUSH;

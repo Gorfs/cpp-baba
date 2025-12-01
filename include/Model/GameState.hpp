@@ -2,6 +2,7 @@
 #define MODEL_GAMESTATE_HPP
 
 #include "Utils/Constants.hpp"
+#include "Model/Board.hpp"
 
 namespace model {
 
@@ -19,6 +20,7 @@ public:
   bool isPaused() const { return current_state_ == constants::GameState::Paused; }
   bool isMenu() const { return current_state_ == constants::GameState::Menu; }
   bool shouldQuit() const { return current_state_ == constants::GameState::Quit; }
+  void checkWinCondition(Board* board_);
 
   void togglePause() {
     if (current_state_ == constants::GameState::Playing) {

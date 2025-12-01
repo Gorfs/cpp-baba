@@ -14,7 +14,8 @@ enum class TextureGroup {
   Characters,
   Tiled,
   Static,
-  Text
+  Text,
+  Object
 };
 
 struct EntityDefinition {

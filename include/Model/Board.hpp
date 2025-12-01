@@ -9,7 +9,6 @@ namespace model {
 
 class Board {
  public:
-  explicit Board();
   explicit Board(int width, int height);
   ~Board();
 
@@ -24,7 +23,6 @@ class Board {
   // Check if a position is within the board boundaries
   bool isInBounds(const Position& pos) const;
   bool isInBounds(int x, int y) const;
-  bool hasWonLevel = false;
 
   bool moveEntity(Entity* entity, constants::Direction dir);
   void moveEntities(const std::vector<Entity*>& group,
@@ -32,13 +30,17 @@ class Board {
 
   int getWidth() const { return width_; }
   int getHeight() const { return height_; }
-  
+
   void update();
 
+  bool getWinStatus() const { return hasWonLevel; }
+  void setWinStatus(bool status) { hasWonLevel = status; }
 
  private:
   int width_;
   int height_;
+  bool hasWonLevel = false;
+
   EntityManager entityManager_;
 
   bool isPositionFree(const Position& target) const;
