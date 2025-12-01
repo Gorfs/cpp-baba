@@ -62,33 +62,40 @@ model::Board LevelLoader::loadLevelFromJsonByIndex(const std::string& jsonString
 // --- Fonction privée de logique de base ---
 
 model::Board LevelLoader::loadFromJsonObject(const json& j) {
-  // 1. Initialisation du plateau
+  // 1. Initialise le plateau et valide ses dimensions
+  model::Board board = initializeBoard(j);
+
+  // 2. Charge toutes les entités du JSON dans le plateau
+  loadEntitiesIntoBoard(board, j);
+
+  // 3. Applique la logique de jeu initiale (ex: règles BABA IS YOU)
+  board.getEntityManager().update();
+
+  return board;
+}
+
+// --- Fonctions privées d'aide ---
+
+model::Board LevelLoader::initializeBoard(const json& j) {
   if (!j.contains("width") || !j.contains("height")) {
     throw std::runtime_error("JSON is missing 'width' or 'height' fields.");
   }
   int width = j["width"];
   int height = j["height"];
-  model::Board board(width, height);
+  return model::Board(width, height);
+}
 
-  // 2. Préparation du registre d'entités (pour la recherche de type)
-  const std::vector<model::ModelEntityDefinition>& registeredDefinitions =
-      model::getModelEntityDefinitions();
-  // On conserve ici la création de ce vecteur de pointeurs, assumant que c'est la structure
-  // de votre EntityRegistry.
-  std::vector<const model::ModelEntityDefinition*> definitionsByName;
-  definitionsByName.reserve(registeredDefinitions.size());
-  for (std::size_t i = 0; i < registeredDefinitions.size(); ++i) {
-    definitionsByName.push_back(&registeredDefinitions[i]);
-  }
-
-  // 3. Parcours des entités dans le JSON
+void LevelLoader::loadEntitiesIntoBoard(model::Board& board, const json& j) {
   if (!j.contains("entities") || !j["entities"].is_array()) {
     utils::log(utils::LogLevel::WARN, "JSON does not contain an 'entities' array.");
-    return board;
+    return;
   }
 
-  for (const json& entityJson : j["entities"]) {
-    // Vérification des champs requis
+  const json::array_t& entitiesArray = j["entities"];
+  for (json::array_t::const_iterator it = entitiesArray.begin();
+       it != entitiesArray.end(); ++it) {
+    const json& entityJson = *it;
+
     if (!entityJson.contains("x") || !entityJson.contains("y") || !entityJson.contains("type")) {
       utils::log(utils::LogLevel::WARN, "Entity JSON is missing required fields.");
       continue;
@@ -96,32 +103,30 @@ model::Board LevelLoader::loadFromJsonObject(const json& j) {
 
     int x = entityJson["x"];
     int y = entityJson["y"];
-
     std::string typeStr = entityJson["type"].get<std::string>();
-    const model::ModelEntityDefinition* matchedDefinition = nullptr;
 
-    for (std::size_t i = 0; i < definitionsByName.size(); ++i) {
-      if (typeStr == definitionsByName[i]->jsonId) {
-        matchedDefinition = definitionsByName[i];
-        break;
-      }
-    }
-
-    if (matchedDefinition == nullptr) {
-      utils::log(utils::LogLevel::WARN, ("Unknown entity type: " + typeStr).c_str());  // pour débug et c_str pour pouro la fin du char
+    constants::EntityType type = findEntityType(typeStr);
+    if (type == constants::EntityType::ENTITY_NONE) {
+      utils::log(utils::LogLevel::WARN, ("Unknown entity type: " + typeStr).c_str());
       continue;
     }
-    constants::EntityType type = matchedDefinition->type;
 
-    // Création et ajout de l'entité
     model::Entity* entity = new model::Entity(x, y, type);
     board.getEntityManager().addEntity(entity);
   }
+}
 
-  // S'assurer que les règles initiales sont appliquées (ex: BABA IS YOU)
-  board.getEntityManager().update();
+constants::EntityType LevelLoader::findEntityType(const std::string& typeStr) {
+  const std::vector<model::ModelEntityDefinition>& definitions =
+      model::getModelEntityDefinitions();
 
-  return board;
+  for (std::size_t i = 0; i < definitions.size(); ++i) {
+    if (typeStr == definitions[i].jsonId) {
+      return definitions[i].type;
+    }
+  }
+
+  return constants::EntityType::ENTITY_NONE;
 }
 
 model::Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx) {

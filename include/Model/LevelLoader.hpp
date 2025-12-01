@@ -28,6 +28,11 @@ class LevelLoader {
 
   // Charge un niveau à partir d'un objet JSON contenant un tableau 'levels'
   static model::Board loadFromJsonLevelsArray(const nlohmann::json& j, std::size_t idx);
+
+  // Fonctions d'aide pour séparer les niveaux d'abstraction
+  static model::Board initializeBoard(const nlohmann::json& j);
+  static void loadEntitiesIntoBoard(model::Board& board, const nlohmann::json& j);
+  static constants::EntityType findEntityType(const std::string& typeStr);
 };
 
 }  // namespace model
