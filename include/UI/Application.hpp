@@ -39,6 +39,7 @@ class Application {
   void drawPauseOverlay();
   void drawMainMenu();
   void onLevelLoaded();
+  void handleMenuEvent(const sf::Event& event);
 
   // Map an SFML event to controller input (keeps mapping local to UI)
   controller::Input mapEventToInput(const sf::Event& event) const;

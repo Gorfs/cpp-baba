@@ -8,6 +8,8 @@
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
 #include "Model/EntityRegistry.hpp"
+#include "Utils/Constants.hpp"
+#include "Utils/Logger.hpp"
 
 using json = nlohmann::json;
 
@@ -81,14 +83,14 @@ model::Board LevelLoader::loadFromJsonObject(const json& j) {
 
   // 3. Parcours des entités dans le JSON
   if (!j.contains("entities") || !j["entities"].is_array()) {
-    std::cerr << "Warning: JSON is missing the 'entities' array." << std::endl;
+    utils::log(utils::LogLevel::WARN, "JSON does not contain an 'entities' array.");
     return board;
   }
 
   for (const json& entityJson : j["entities"]) {
     // Vérification des champs requis
     if (!entityJson.contains("x") || !entityJson.contains("y") || !entityJson.contains("type")) {
-      std::cerr << "Warning: Skipping entity with missing fields (x, y, or type)." << std::endl;
+      utils::log(utils::LogLevel::WARN, "Entity JSON is missing required fields.");
       continue;
     }
 
@@ -98,16 +100,15 @@ model::Board LevelLoader::loadFromJsonObject(const json& j) {
     std::string typeStr = entityJson["type"].get<std::string>();
     const model::ModelEntityDefinition* matchedDefinition = nullptr;
 
-    // Recherche de la définition (linéaire, basée sur votre code original)
-    for (const auto* def : definitionsByName) {
-      if (typeStr == def->jsonId) {
-        matchedDefinition = def;
+    for (std::size_t i = 0; i < definitionsByName.size(); ++i) {
+      if (typeStr == definitionsByName[i]->jsonId) {
+        matchedDefinition = definitionsByName[i];
         break;
       }
     }
 
     if (matchedDefinition == nullptr) {
-      std::cerr << "Warning: Unknown entity type in JSON: " << typeStr << std::endl;
+      utils::log(utils::LogLevel::WARN, ("Unknown entity type: " + typeStr).c_str());  // pour débug et c_str pour pouro la fin du char
       continue;
     }
     constants::EntityType type = matchedDefinition->type;

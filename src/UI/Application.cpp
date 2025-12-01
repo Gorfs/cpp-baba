@@ -77,6 +77,30 @@ void Application::drawMainMenu() {
   menuView_->render();
 }
 
+void Application::handleMenuEvent(const sf::Event& event) {
+  menuView_->handleEvent(event);
+  if (event.type == sf::Event::KeyPressed &&
+      event.key.code == sf::Keyboard::Enter) {
+    switch (menuView_->getSelectedItemIndex()) {
+      case 0:  // Play
+        try {
+          board_ = levelManager_.loadLevel(0);
+          controller_.loadLevel(board_);
+          onLevelLoaded();
+        } catch (const std::exception& e) {
+          game_state_.setState(constants::GameState::Quit);
+        }
+        break;
+      case 1:  // Options
+        // TODO option menu plus tard
+        break;
+      case 2:  // Quit
+        game_state_.setState(constants::GameState::Quit);
+        break;
+    }
+  }
+}
+
 int Application::run() {
   while (window_.isOpen() && !game_state_.shouldQuit()) {
     sf::Event event;
@@ -85,27 +109,7 @@ int Application::run() {
         game_state_.setState(constants::GameState::Quit);
       }
       if (game_state_.isMenu()) {
-        menuView_->handleEvent(event);
-        if (event.type == sf::Event::KeyPressed &&
-            event.key.code == sf::Keyboard::Enter) {
-          switch (menuView_->getSelectedItemIndex()) {
-            case 0:  // Play
-              try {
-                board_ = levelManager_.loadLevel(0);
-                controller_.loadLevel(board_);
-                onLevelLoaded();
-              } catch (const std::exception& e) {
-                game_state_.setState(constants::GameState::Quit);
-              }
-              break;
-            case 1:  // Options
-              // TODO option menu plus tard
-              break;
-            case 2:  // Quit
-              game_state_.setState(constants::GameState::Quit);
-              break;
-          }
-        }
+        handleMenuEvent(event);
       } else if (event.type == sf::Event::KeyPressed) {
         controller::Input input = mapEventToInput(event);
         if (input == controller::Input::Restart) {

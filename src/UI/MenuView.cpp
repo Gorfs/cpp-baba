@@ -35,7 +35,7 @@ void MenuView::render() {
   window_.clear();
   window_.draw(title_);
   for (size_t i = 0; i < items_.size(); ++i) {
-    if (i == static_cast<size_t>(selectedItemIndex_)) {
+    if (static_cast<int>(i) == selectedItemIndex_) {
       items_[i].setFillColor(sf::Color::Red);
     } else {
       items_[i].setFillColor(sf::Color::White);
@@ -56,8 +56,8 @@ void MenuView::handleEvent(const sf::Event& event) {
 }
 
 void MenuView::updateSelection(int direction) {
-  selectedItemIndex_ =
-      (selectedItemIndex_ + direction + items_.size()) % items_.size();
+  int size = static_cast<int>(items_.size());
+  selectedItemIndex_ = (selectedItemIndex_ + direction + size) % size;
 }
 
 int MenuView::getSelectedItemIndex() const { return selectedItemIndex_; }
