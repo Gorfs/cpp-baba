@@ -1,4 +1,4 @@
-#include "Utils/LevelLoader.hpp"
+#include "Model/LevelLoader.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -11,7 +11,7 @@
 
 using json = nlohmann::json;
 
-namespace utils {
+namespace model {
 
 // --- Fonctions publiques ---
 
@@ -133,4 +133,4 @@ model::Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx
   }
   return loadFromJsonObject(levels[idx]);
 }
-}  // namespace utils
+}  // namespace model

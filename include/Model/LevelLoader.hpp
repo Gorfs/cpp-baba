@@ -6,7 +6,7 @@
 
 #include "Model/Board.hpp"
 
-namespace utils {
+namespace model {
 
 class LevelLoader {
  public:
@@ -30,5 +30,5 @@ class LevelLoader {
   static model::Board loadFromJsonLevelsArray(const nlohmann::json& j, std::size_t idx);
 };
 
-}  // namespace utils
+}  // namespace model
 #endif  // UTILS_LEVELLOADER_HPP

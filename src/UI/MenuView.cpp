@@ -7,8 +7,8 @@ namespace ui {
 MenuView::MenuView(sf::RenderWindow& window, sf::Font& font)
     : window_(window), font_(font), selectedItemIndex_(0) {
   title_.setFont(font_);
-  title_.setString("Baba Is You");
-  title_.setCharacterSize(64);
+  title_.setString(constants::APP_NAME);
+  title_.setCharacterSize(constants::TITLE_FONT_SIZE);
   title_.setFillColor(sf::Color::White);
   title_.setStyle(sf::Text::Bold);
   sf::FloatRect titleBounds = title_.getLocalBounds();
@@ -16,7 +16,7 @@ MenuView::MenuView(sf::RenderWindow& window, sf::Font& font)
   title_.setPosition(constants::WINDOW_WIDTH / 2.f,
                      constants::WINDOW_HEIGHT / 4.f);
 
-  std::vector<std::string> itemStrings = {"Play", "Options", "Quit"};
+  const std::vector<std::string>& itemStrings = constants::MENU_ITEMS;
   for (size_t i = 0; i < itemStrings.size(); ++i) {
     sf::Text item;
     item.setFont(font_);

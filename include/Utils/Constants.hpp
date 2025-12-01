@@ -73,6 +73,9 @@ static const float SCALE = 2.f;
 static const int TILE_SIZE = 24;  // la taille des tiles dans le assets.png
 static const int WINDOW_WIDTH = 1000;
 static const int WINDOW_HEIGHT = 800;
+static const int TITLE_FONT_SIZE = 64;
+
+static const std::vector<std::string> MENU_ITEMS = {"Play", "Options", "Quit"};
 
 // Sprite sheet top-left coordinates (pixel) for slicing
 // Use internal linkage (static) in header to avoid duplicate symbols without

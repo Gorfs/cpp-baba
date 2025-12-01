@@ -60,4 +60,10 @@ void GameController::loadLevel(const model::Board& board) {
   board_ = board;
 }
 
+void GameController::selectControlledEntities() {
+  clearControlledEntities();
+  const std::vector<model::Entity*>& players = board_.getEntityManager().getPlayers();
+  setControlledEntities(players);
+}
+
 }  // namespace controller

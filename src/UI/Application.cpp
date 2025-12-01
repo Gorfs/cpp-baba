@@ -1,7 +1,6 @@
 #include "UI/Application.hpp"
 
 #include "Model/GameState.hpp"
-#include "Utils/LevelLoader.hpp"
 
 namespace ui {
 
@@ -11,12 +10,12 @@ Application::Application()
           constants::APP_NAME),
       board_(0, 0),
       game_state_(),
+      levelManager_("levels/levels.json"),
       controller_(board_, game_state_),
       assets_("assets"),
       gameView_(window_, &assets_),
       pauseFontLoaded_(false),
-      currentLevelIndex_(0),
-      selectedMenuItemIndex_(0) {
+      menuView_(nullptr) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -28,58 +27,19 @@ Application::Application()
     throw std::runtime_error("Failed to load font.");
   }
 
-  menuTitle_.setFont(pauseFont_);
-  menuTitle_.setString("Baba Is You");
-  menuTitle_.setCharacterSize(64);
-  menuTitle_.setFillColor(sf::Color::White);
-  menuTitle_.setStyle(sf::Text::Bold);
-  sf::FloatRect titleBounds = menuTitle_.getLocalBounds();
-  menuTitle_.setOrigin(titleBounds.width / 2.f, titleBounds.height / 2.f);
-  menuTitle_.setPosition(constants::WINDOW_WIDTH / 2.f,
-                         constants::WINDOW_HEIGHT / 4.f);
-
-  std::vector<std::string> items = {"Play", "Options", "Quit"};
-  for (int i = 0; i < items.size(); ++i) {
-    sf::Text menuItem;
-    menuItem.setFont(pauseFont_);
-    menuItem.setString(items[i]);
-    menuItem.setCharacterSize(48);
-    menuItem.setFillColor(sf::Color::White);
-    sf::FloatRect itemBounds = menuItem.getLocalBounds();
-    menuItem.setOrigin(itemBounds.width / 2.f, itemBounds.height / 2.f);
-    menuItem.setPosition(constants::WINDOW_WIDTH / 2.f,
-                         constants::WINDOW_HEIGHT / 2.f + i * 80);
-    menuItems_.push_back(menuItem);
-  }
+  // Créer menuView_ APRÈS avoir chargé la font
+  menuView_ = new MenuView(window_, pauseFont_);
 
   game_state_.setState(constants::GameState::Menu);
 }
 
-void Application::loadLevelAtIndex(std::size_t idx) {
-  // On tente de charger le niveau idx depuis le fichier unique
-  try {
-    model::Board loaded = utils::LevelLoader::loadLevelFromFileByIndex(LEVELS_FILE, idx);
-    controller_.loadLevel(loaded);
-    selectControlledEntity();
-    game_state_.setState(constants::GameState::Playing);
-    currentLevelIndex_ = idx;
-  } catch (const std::exception& e) {
-    game_state_.setState(constants::GameState::Quit);
-  }
+Application::~Application() {
+  delete menuView_;
 }
 
-void Application::loadNextLevel() {
-  std::size_t next = currentLevelIndex_ + 1;
-  // On tente de charger le niveau suivant
-  try {
-    model::Board loaded = utils::LevelLoader::loadLevelFromFileByIndex(LEVELS_FILE, next);
-    controller_.loadLevel(loaded);
-    selectControlledEntity();
-    game_state_.setState(constants::GameState::Playing);
-    currentLevelIndex_ = next;
-  } catch (const std::exception& e) {
-    game_state_.setState(constants::GameState::Quit);
-  }
+void Application::onLevelLoaded() {
+  controller_.selectControlledEntities();
+  game_state_.setState(constants::GameState::Playing);
 }
 
 void Application::drawPauseOverlay() {
@@ -114,17 +74,7 @@ void Application::drawPauseOverlay() {
 }
 
 void Application::drawMainMenu() {
-  window_.clear();
-  window_.draw(menuTitle_);
-  for (int i = 0; i < menuItems_.size(); ++i) {
-    if (i == selectedMenuItemIndex_) {
-      menuItems_[i].setFillColor(sf::Color::Red);
-    } else {
-      menuItems_[i].setFillColor(sf::Color::White);
-    }
-    window_.draw(menuItems_[i]);
-  }
-  window_.display();
+  menuView_->render();
 }
 
 int Application::run() {
@@ -135,32 +85,37 @@ int Application::run() {
         game_state_.setState(constants::GameState::Quit);
       }
       if (game_state_.isMenu()) {
-        if (event.type == sf::Event::KeyPressed) {
-          if (event.key.code == sf::Keyboard::Up) {
-            selectedMenuItemIndex_ =
-                (selectedMenuItemIndex_ - 1 + menuItems_.size()) %
-                menuItems_.size();
-          } else if (event.key.code == sf::Keyboard::Down) {
-            selectedMenuItemIndex_ =
-                (selectedMenuItemIndex_ + 1) % menuItems_.size();
-          } else if (event.key.code == sf::Keyboard::Enter) {
-            switch (selectedMenuItemIndex_) {
-              case 0:  // Play
-                loadLevelAtIndex(currentLevelIndex_);
-                break;
-              case 1:  // Options
-                // TODO option menu plus tard
-                break;
-              case 2:  // Quit
+        menuView_->handleEvent(event);
+        if (event.type == sf::Event::KeyPressed &&
+            event.key.code == sf::Keyboard::Enter) {
+          switch (menuView_->getSelectedItemIndex()) {
+            case 0:  // Play
+              try {
+                board_ = levelManager_.loadLevel(0);
+                controller_.loadLevel(board_);
+                onLevelLoaded();
+              } catch (const std::exception& e) {
                 game_state_.setState(constants::GameState::Quit);
-                break;
-            }
+              }
+              break;
+            case 1:  // Options
+              // TODO option menu plus tard
+              break;
+            case 2:  // Quit
+              game_state_.setState(constants::GameState::Quit);
+              break;
           }
         }
       } else if (event.type == sf::Event::KeyPressed) {
         controller::Input input = mapEventToInput(event);
         if (input == controller::Input::Restart) {
-          loadLevelAtIndex(currentLevelIndex_);
+          try {
+            board_ = levelManager_.restartCurrentLevel();
+            controller_.loadLevel(board_);
+            onLevelLoaded();
+          } catch (const std::exception& e) {
+            game_state_.setState(constants::GameState::Quit);
+          }
         } else if (input != controller::Input::Unknown) {
           controller_.onInput(input);
         }
@@ -175,7 +130,17 @@ int Application::run() {
         board_.update();
         if (board_.hasWonLevel) {
           board_.hasWonLevel = false;
-          loadNextLevel();
+          if (levelManager_.hasNextLevel()) {
+            try {
+              board_ = levelManager_.loadNextLevel();
+              controller_.loadLevel(board_);
+              onLevelLoaded();
+            } catch (const std::exception& e) {
+              game_state_.setState(constants::GameState::Quit);
+            }
+          } else {
+            game_state_.setState(constants::GameState::Quit);
+          }
         }
       }
 
@@ -190,20 +155,6 @@ int Application::run() {
     }
   }
   return 0;
-}
-
-void Application::selectControlledEntity() {
-  const std::vector<model::Entity*>& entities = board_.getEntityManager().getAllEntities();
-  std::vector<model::Entity*> youEntities;
-  youEntities.reserve(entities.size());
-  for (size_t i = 0; i < entities.size(); ++i) {
-    model::Entity* e = entities[i];
-    if (e == nullptr) continue;
-    if (e->hasProperty(constants::PropertyType::YOU)) {
-      youEntities.push_back(e);
-    }
-  }
-  controller_.setControlledEntities(youEntities);
 }
 
 controller::Input Application::mapEventToInput(const sf::Event& event) const {

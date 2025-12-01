@@ -38,6 +38,8 @@ class GameController {
 
   void loadLevel(const model::Board& board);
 
+  void selectControlledEntities();
+
  private:
   std::vector<model::Entity*>
       controlled_;                // controlled entities (may be empty)
