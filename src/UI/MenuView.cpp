@@ -56,7 +56,7 @@ void MenuView::handleEvent(const sf::Event& event) {
 }
 
 void MenuView::updateSelection(int direction) {
-  int size = static_cast<int>(items_.size());
+  int size = static_cast<int>(items_.size());  // static cast pour gagner quelqule octets
   selectedItemIndex_ = (selectedItemIndex_ + direction + size) % size;
 }
 
