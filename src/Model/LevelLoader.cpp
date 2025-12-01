@@ -17,7 +17,7 @@ namespace model {
 
 // --- Fonctions publiques ---
 
-model::Board LevelLoader::loadFromFile(const std::string& filepath) {
+Board LevelLoader::loadFromFile(const std::string& filepath) {
   std::ifstream file(filepath);
   if (!file.is_open()) {
     throw std::runtime_error("Cannot open level file: " + filepath);
@@ -35,7 +35,7 @@ model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   return loadFromJsonObject(j);
 }
 
-model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
+Board LevelLoader::loadFromJson(const std::string& jsonString) {
   // Garde cette fonction pour l'initialisation à partir de chaînes de caractères (tests, etc.)
   json j = json::parse(jsonString);
   if (j.contains("levels") && j["levels"].is_array()) {
@@ -44,7 +44,7 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
   return loadFromJsonObject(j);
 }
 
-model::Board LevelLoader::loadLevelFromFileByIndex(const std::string& filepath, std::size_t idx) {
+Board LevelLoader::loadLevelFromFileByIndex(const std::string& filepath, std::size_t idx) {
   std::ifstream file(filepath);
   if (!file.is_open()) {
     throw std::runtime_error("Cannot open level file: " + filepath);
@@ -54,16 +54,16 @@ model::Board LevelLoader::loadLevelFromFileByIndex(const std::string& filepath, 
   return loadFromJsonLevelsArray(j, idx);
 }
 
-model::Board LevelLoader::loadLevelFromJsonByIndex(const std::string& jsonString, std::size_t idx) {
+Board LevelLoader::loadLevelFromJsonByIndex(const std::string& jsonString, std::size_t idx) {
   json j = json::parse(jsonString);
   return loadFromJsonLevelsArray(j, idx);
 }
 
 // --- Fonction privée de logique de base ---
 
-model::Board LevelLoader::loadFromJsonObject(const json& j) {
+Board LevelLoader::loadFromJsonObject(const json& j) {
   // 1. Initialise le plateau et valide ses dimensions
-  model::Board board = initializeBoard(j);
+  Board board = initializeBoard(j);
 
   // 2. Charge toutes les entités du JSON dans le plateau
   loadEntitiesIntoBoard(board, j);
@@ -76,16 +76,16 @@ model::Board LevelLoader::loadFromJsonObject(const json& j) {
 
 // --- Fonctions privées d'aide ---
 
-model::Board LevelLoader::initializeBoard(const json& j) {
+Board LevelLoader::initializeBoard(const json& j) {
   if (!j.contains("width") || !j.contains("height")) {
     throw std::runtime_error("JSON is missing 'width' or 'height' fields.");
   }
   int width = j["width"];
   int height = j["height"];
-  return model::Board(width, height);
+  return Board(width, height);
 }
 
-void LevelLoader::loadEntitiesIntoBoard(model::Board& board, const json& j) {
+void LevelLoader::loadEntitiesIntoBoard(Board& board, const json& j) {
   if (!j.contains("entities") || !j["entities"].is_array()) {
     utils::log(utils::LogLevel::WARN, "JSON does not contain an 'entities' array.");
     return;
@@ -111,14 +111,14 @@ void LevelLoader::loadEntitiesIntoBoard(model::Board& board, const json& j) {
       continue;
     }
 
-    model::Entity* entity = new model::Entity(x, y, type);
+    Entity* entity = new Entity(x, y, type);
     board.getEntityManager().addEntity(entity);
   }
 }
 
 constants::EntityType LevelLoader::findEntityType(const std::string& typeStr) {
-  const std::vector<model::ModelEntityDefinition>& definitions =
-      model::getModelEntityDefinitions();
+  const std::vector<ModelEntityDefinition>& definitions =
+      getModelEntityDefinitions();
 
   for (std::size_t i = 0; i < definitions.size(); ++i) {
     if (typeStr == definitions[i].jsonId) {
@@ -129,7 +129,7 @@ constants::EntityType LevelLoader::findEntityType(const std::string& typeStr) {
   return constants::EntityType::ENTITY_NONE;
 }
 
-model::Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx) {
+Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx) {
   if (!j.contains("levels") || !j["levels"].is_array()) {
     throw std::runtime_error("JSON does not contain a 'levels' array.");
   }
