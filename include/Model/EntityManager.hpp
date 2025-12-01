@@ -4,13 +4,14 @@
 #include <vector>
 #include "Model/Entity.hpp"
 #include "Model/Position.hpp"
+#include "Model/Board.hpp"
 #include "Utils/Constants.hpp"
 
 namespace model {
 
 class EntityManager {
 public:
-    EntityManager() = default;
+    explicit EntityManager(Board& board);
     ~EntityManager();
 
     // Deep copy support for the LevelLoader
@@ -31,7 +32,13 @@ public:
     const std::vector<Entity*>& getAllEntities() const { return entities_; }
     const std::vector<Entity*>& getPlayers() const { return players_; }
 
+    // Movement
+    bool isInBounds(const Position& pos) const;
+    bool moveEntity(Entity* entity, constants::Direction dir);
+    void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
+
 private:
+    Board& board_;
     std::vector<Entity*> entities_;
     std::vector<Entity*> players_;
     std::vector<Entity*> entitiesToDestroy_;

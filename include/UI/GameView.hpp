@@ -6,6 +6,7 @@
 #include "Model/Board.hpp"
 #include "Model/Entity.hpp"
 #include "UI/AssetLoader.hpp"
+#include "Model/GameManager.hpp"
 
 namespace ui {
 
@@ -13,14 +14,14 @@ class GameView {
  public:
   GameView(sf::RenderWindow& window, ui::AssetLoader* assets = nullptr);
 
-  void render(const model::Board& board);
+  void render(const model::GameManager& gameManager);
 
   void clear();
 
   void display();
 
   void renderBackground(sf::Texture& backgroundTexture,
-                        const model::Board& board);
+                        const std::pair<int, int>& boardSize);
 
  private:
   sf::RenderWindow& window_;

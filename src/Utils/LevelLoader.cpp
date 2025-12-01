@@ -13,7 +13,7 @@ using json = nlohmann::json;
 
 namespace utils {
 
-model::Board LevelLoader::loadFromFile(const std::string& filepath) {
+void LevelLoader::loadFromFile(const std::string& filepath, model::Board& board, model::EntityManager& entityManager) {
   std::ifstream file(filepath);
   if (!file.is_open()) {
     throw std::runtime_error("Cannot open level file: " + filepath);
@@ -22,16 +22,16 @@ model::Board LevelLoader::loadFromFile(const std::string& filepath) {
   json j;     // on crée un objet json
   file >> j;  // on lit le fichier dans l'objet json
 
-  return loadFromJson(j.dump());  // on utilise dump pour convertir l'objet json en string
+  loadFromJson(j.dump(), board, entityManager);  // on utilise dump pour convertir l'objet json en string
 }
 
-model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
+void LevelLoader::loadFromJson(const std::string& jsonString, model::Board& board, model::EntityManager& entityManager) {
   json j = json::parse(jsonString);  // on le parse à partir de la string
 
   int width = j["width"];
   int height = j["height"];
 
-  model::Board board(width, height);
+  board.setDimensions(width, height);
 
   const std::vector<model::ModelEntityDefinition>& registeredDefinitions =
       model::getModelEntityDefinitions();
@@ -61,13 +61,11 @@ model::Board LevelLoader::loadFromJson(const std::string& jsonString) {
 
     model::Entity* entity = new model::Entity(x, y, type);
 
-    board.getEntityManager().addEntity(entity);
+    entityManager.addEntity(entity);
   }
 
   // Ensure initial rules are applied (e.g., BABA IS YOU) before the board is used.
-  board.getEntityManager().update();
-
-  return board;
+  entityManager.update();
 }
 
 }  // namespace Utils

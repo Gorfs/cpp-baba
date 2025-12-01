@@ -4,15 +4,18 @@
 #include <string>
 
 #include "Model/Board.hpp"
+#include "Model/EntityManager.hpp"
 
 namespace utils {
 
 class LevelLoader {
  public:
-  static model::Board loadFromFile(const std::string& filepath);
+  static void loadFromFile(const std::string& filepath, model::Board& board, model::EntityManager& entityManager);
 
- private:
-  static model::Board loadFromJson(const std::string& jsonString);
+  // Load a single level from a JSON string (the JSON for one level).
+  // This is public so callers (e.g., LevelManager) can extract one level
+  // from a larger levels file and ask the loader to populate board/entityManager.
+  static void loadFromJson(const std::string& jsonString, model::Board& board, model::EntityManager& entityManager);
 };
 
 }  // namespace Utils

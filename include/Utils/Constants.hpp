@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace constants {
 
@@ -57,20 +58,45 @@ enum PropertyType : std::uint8_t {
   PROPERTY_NONE
 };
 
-enum class GameState : std::uint8_t { Menu, Playing, Paused, Quit };
+enum class GameState : std::uint8_t { Menu,
+                                      Playing,
+                                      Paused,
+                                      Quit };
 
-enum class Direction : std::uint8_t { Left, Right, Up, Down };
+enum class Direction : std::uint8_t { Left,
+                                      Right,
+                                      Up,
+                                      Down };
 
 static const std::string APP_NAME = "Is You Baba?";
 
-static const float SCALE = 3.f;
-static const int TILE_SIZE = 24; // la taille des tiles dans le assets.png
+static const float SCALE = 2.f;
+static const int TILE_SIZE = 24;  // la taille des tiles dans le assets.png
 static const int WINDOW_WIDTH = 1000;
 static const int WINDOW_HEIGHT = 800;
+static const int TITLE_FONT_SIZE = 64;
+
+static const std::vector<std::string> MENU_ITEMS = {"Play", "Options", "Quit"};
 
 // Sprite sheet top-left coordinates (pixel) for slicing
 // Use internal linkage (static) in header to avoid duplicate symbols without
 //
-} // namespace constants
+// extern/inline characterObjects.png
+static const std::pair<int, int> BABA_SPRITE_RECT_START{26, 1};
+static const std::pair<int, int> WALL_SPRITE_RECT_START{476, 1501};
+static const std::pair<int, int> LAVA_SPRITE_RECT_START{476, 2123};
+static const std::pair<int, int> WATER_SPRITE_RECT_START{476, 1576};
+// staticObjects.png (placeholder until confirmed)
+static const std::pair<int, int> FLAG_SPRITE_RECT_START{101, 226};
 
-#endif // UTILS_CONSTANTS_HPP
+static const std::pair<int, int> TEXT_IS_SPRITE_RECT_START{276, 76};
+static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2894};
+// static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2084};
+static const std::pair<int, int> TEXT_STOP_SPRITE_RECT_START{251, 2894};
+static const std::pair<int, int> TEXT_WALL_SPRITE_RECT_START{426, 1501};
+static const std::pair<int, int> TEXT_BABA_SPRITE_RECT_START{1, 1};     // Placeholder
+static const std::pair<int, int> TEXT_YOU_SPRITE_RECT_START{226, 226};  // Placeholder
+
+}  // namespace constants
+
+#endif  // UTILS_CONSTANTS_HPP

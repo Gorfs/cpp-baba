@@ -1,13 +1,9 @@
 #include "Model/GameState.hpp"
-#include "Model/Board.hpp"
 #include "Model/EntityManager.hpp"
 
 namespace model {
 
-void GameState::checkWinCondition(Board* board_) {
-    if (!board_) return;
-
-    EntityManager& entityManager = board_->getEntityManager();
+bool GameState::hasPlayerWon(const EntityManager& entityManager) {
 
     for (Entity* player : entityManager.getPlayers()) {
         if (!player) continue;
@@ -15,11 +11,11 @@ void GameState::checkWinCondition(Board* board_) {
         std::vector<Entity*> occupants = entityManager.getEntitiesAt(pos);
         for (Entity* e : occupants) {
             if (e && e->hasProperty(constants::PropertyType::WIN)) {
-                board_->setWinStatus(true);
-                return;
+                return true;
             }
         }
     }
+    return false;
 }
 
 } // namespace model

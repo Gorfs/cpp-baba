@@ -1,71 +1,41 @@
 #include "Controller/GameController.hpp"
 
-#include <SFML/Window/Keyboard.hpp>
-
-#include "Model/Board.hpp"
-#include "Model/Entity.hpp"
-#include "Model/Position.hpp"
-#include "Utils/LevelLoader.hpp"
-#include "Utils/Helpers.hpp"
-
 namespace controller {
 
-void GameController::setControlledEntities(
-    const std::vector<model::Entity*>& entities) {
-  controlled_.clear();
-  for (size_t i = 0; i < entities.size(); ++i) {
-    model::Entity* e = entities[i];
-    if (e != nullptr) {
-      controlled_.push_back(e);
-    }
-  }
-}
-
-void GameController::addControlledEntity(model::Entity& entity) {
-  controlled_.push_back(&entity);
-}
-
-void GameController::clearControlledEntities() { controlled_.clear(); }
-
-void GameController::onKey(int keyCode) {
-  using sf::Keyboard;
-
-  if (keyCode == Keyboard::Escape || keyCode == Keyboard::P) {
-    game_state_.togglePause();  // Délègue au Model
+void GameController::onInput(Input input) {
+  // Toggle pause/escape
+  if (input == Input::Escape || input == Input::Pause) {
+    gameManager_.togglePause();
     return;
   }
 
-  if (!game_state_.isPlaying()) {
+  // Restart current level
+  if (input == Input::Restart) {
+    gameManager_.loadLevelAtIndex(gameManager_.getCurrentLevelIndex());
     return;
   }
+
+  if (!gameManager_.getGameState().isPlaying()) return;
 
   constants::Direction dir;
-
-  switch (keyCode) {
-    case Keyboard::Left:
+  switch (input) {
+    case Input::Left:
       dir = constants::Direction::Left;
       break;
-    case Keyboard::Right:
+    case Input::Right:
       dir = constants::Direction::Right;
       break;
-    case Keyboard::Up:
+    case Input::Up:
       dir = constants::Direction::Up;
       break;
-    case Keyboard::Down:
+    case Input::Down:
       dir = constants::Direction::Down;
       break;
     default:
       return;
   }
 
-  const std::vector<model::Entity*>& players = board_.getEntityManager().getPlayers();
-  board_.moveEntities(players, dir);
-}
-
-void GameController::loadLevel(const std::string& filepath,
-                               model::Board& board) {
-  board.getEntityManager().clear();
-  board = utils::LevelLoader::loadFromFile(filepath);
+  gameManager_.playerMove(dir);
 }
 
 }  // namespace controller

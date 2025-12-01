@@ -1,4 +1,5 @@
 #include "UI/GameView.hpp"
+#include "Model/GameManager.hpp"
 
 namespace ui {
 
@@ -10,10 +11,10 @@ void GameView::clear() { window_.clear(); }
 void GameView::display() { window_.display(); }
 
 void GameView::renderBackground(sf::Texture& backgroundTexture,
-                                const model::Board& board) {
+  const std::pair<int, int>& boardSize) {
   sf::RectangleShape background(sf::Vector2f(
-      board.getWidth() * constants::TILE_SIZE * constants::SCALE,
-      board.getHeight() * constants::TILE_SIZE * constants::SCALE));
+      boardSize.first * constants::TILE_SIZE * constants::SCALE,
+      boardSize.second * constants::TILE_SIZE * constants::SCALE));
 
   backgroundTexture.setRepeated(true);
   background.setTexture(&backgroundTexture);
@@ -23,11 +24,10 @@ void GameView::renderBackground(sf::Texture& backgroundTexture,
   window_.draw(background);
 }
 
-void GameView::render(const model::Board& board) {
-  // render le background
-  this->renderBackground(assets_->getBackgroundSand(), board);
+void GameView::render(const model::GameManager& gameManager) {
+  this->renderBackground(assets_->getBackgroundSand(), gameManager.getBoardSize());
   const std::vector<model::Entity*>& entities =
-      board.getEntityManager().getAllEntities();
+      gameManager.getAllEntities();
   for (size_t i = 0; i < entities.size(); i++) {
     drawEntity(entities[i]);
   }
