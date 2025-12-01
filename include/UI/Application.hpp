@@ -5,9 +5,7 @@
 #include <vector>
 
 #include "Controller/GameController.hpp"
-#include "Model/Board.hpp"
-#include "Model/GameState.hpp"
-#include "Model/LevelManager.hpp"
+#include "Model/GameManager.hpp"
 #include "UI/AssetLoader.hpp"
 #include "UI/GameView.hpp"
 #include "UI/MenuView.hpp"
@@ -24,9 +22,7 @@ class Application {
 
  private:
   sf::RenderWindow window_;
-  model::Board board_;
-  model::GameState game_state_;
-  model::LevelManager levelManager_;
+  model::GameManager gameManager_;
   controller::GameController controller_;
   ui::AssetLoader assets_;
   ui::GameView gameView_;
@@ -38,7 +34,6 @@ class Application {
 
   void drawPauseOverlay();
   void drawMainMenu();
-  void onLevelLoaded();
   void handleMenuEvent(const sf::Event& event);
 
   // Map an SFML event to controller input (keeps mapping local to UI)

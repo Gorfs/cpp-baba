@@ -1,5 +1,10 @@
 #include "Model/EntityManager.hpp"
-
+#include "Model/Board.hpp"
+#include "Model/PushSystem.hpp"
+#include "Utils/Helpers.hpp"
+#include "Utils/Logger.hpp"
+#include <stdexcept>
+#include <iostream>
 #include <functional>
 #include <iostream>
 #include <stdexcept>
@@ -8,11 +13,13 @@
 
 namespace model {
 
+EntityManager::EntityManager(Board& board) : board_(board) {}
+
 EntityManager::~EntityManager() {
   clear();
 }
 
-EntityManager::EntityManager(const EntityManager& other) {
+EntityManager::EntityManager(const EntityManager& other) : board_(other.board_) {
   for (Entity* entity : other.entities_) {
     if (entity) {
       entities_.push_back(new Entity(*entity));
@@ -61,6 +68,39 @@ std::vector<Entity*> EntityManager::getEntitiesAt(const Position& pos) const {
   return result;
 }
 
+bool EntityManager::isInBounds(const Position& pos) const {
+    return board_.isInBounds(pos);
+}
+
+bool EntityManager::moveEntity(Entity* entity, constants::Direction dir) {
+    if (!entity) return false;
+    Position current = entity->getBoardPosition();
+    Position target = utils::calculateNextPosition(current, dir);
+    if (!isInBounds(target)) return false;
+
+    std::vector<Entity*> occupants = getEntitiesAt(target);
+    bool requiresPush = false;
+    for (Entity* o : occupants) {
+        if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
+        if (o && o->isPushable()) requiresPush = true;
+    }
+    if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
+    entity->setPosition(target);
+    return true;
+}
+
+void EntityManager::moveEntities(const std::vector<Entity*>& group, constants::Direction dir) {
+    if (group.empty()) return;
+    for (Entity* e : group) {
+        Position current = e->getBoardPosition();
+        Position target = utils::calculateNextPosition(current, dir);
+        if (!isInBounds(target)) return;
+    }
+    for (Entity* e : group) {
+        if (e) this->moveEntity(e, dir);
+    }
+}
+
 bool EntityManager::positionHasEntityType(const Position& pos, constants::PropertyType type) const {
   for (Entity* e : getEntitiesAt(pos)) {
     if (e && e->hasProperty(type)) return true;
@@ -82,6 +122,7 @@ void EntityManager::update() {
     if (e) e->update();
   }
   resolveInteractions();
+  removeDeadEntities();
 }
 
 void EntityManager::updateEntityProperties() {
@@ -179,7 +220,6 @@ void EntityManager::resolveInteractions() {
   for (Entity* e1 : entities_) {
     if (!e1) continue;
 
-    // Optimization: only check against entities at the same position
     std::vector<Entity*> occupants = getEntitiesAt(e1->getBoardPosition());
     for (Entity* e2 : occupants) {
       if (!e2 || e1 == e2) continue;
@@ -200,12 +240,16 @@ void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2) {
       if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
         markForDestruction(e2);
       }
+      if (res == utils::InteractionResult::WIN) {
+        board_.setWinStatus(true);
+      }
     }
   }
 }
 
 void EntityManager::markForDestruction(Entity* e) {
   if (std::find(entitiesToDestroy_.begin(), entitiesToDestroy_.end(), e) == entitiesToDestroy_.end()) {
+    utils::log(utils::LogLevel::DEBUG, "Marking entity for destruction");
     entitiesToDestroy_.push_back(e);
   }
 }

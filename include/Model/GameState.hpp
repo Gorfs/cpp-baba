@@ -3,6 +3,7 @@
 
 #include "Utils/Constants.hpp"
 #include "Model/Board.hpp"
+#include "Model/EntityManager.hpp"
 
 namespace model {
 
@@ -20,7 +21,7 @@ public:
   bool isPaused() const { return current_state_ == constants::GameState::Paused; }
   bool isMenu() const { return current_state_ == constants::GameState::Menu; }
   bool shouldQuit() const { return current_state_ == constants::GameState::Quit; }
-  void checkWinCondition(Board* board_);
+  bool hasPlayerWon(const EntityManager& entityManger);
 
   void togglePause() {
     if (current_state_ == constants::GameState::Playing) {

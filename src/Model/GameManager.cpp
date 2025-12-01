@@ -1,27 +1,57 @@
 #include "Model/GameManager.hpp"
+#include "Utils/LevelLoader.hpp"
 
 namespace model {
 
-GameManager::GameManager(Board& board, GameState& gameState)
-    : board_(board), gameState_(gameState) {}
+GameManager::GameManager()
+        : board_(10, 10),  // initial size, will be changed by level loader
+            entityManager_(board_),
+            gameState_(),
+            levelManager_("levels/levels.json"),
+            currentLevelIndex_(0) {
+        loadLevelAtIndex(currentLevelIndex_);
+        gameState_.setState(constants::GameState::Playing);
+}
 
-void GameManager::update() {
+void GameManager::playerMove(constants::Direction dir) {
+    const std::vector<Entity*>& players = entityManager_.getPlayers();
+    entityManager_.moveEntities(players, dir);
+    entityManager_.update(); // full update to resolve interactions
     updateWinCondition();
 }
 
-void GameManager::updateWinCondition() {
-    EntityManager& entityManager = board_.getEntityManager();
+void GameManager::togglePause(){
+    gameState_.togglePause();
+}
 
-    for (Entity* player : entityManager.getPlayers()) {
-        if (!player) continue;
-        Position pos = player->getBoardPosition();
-        std::vector<Entity*> occupants = entityManager.getEntitiesAt(pos);
-        for (Entity* e : occupants) {
-            if (e && e->hasProperty(constants::PropertyType::WIN)) {
-                board_.setWinStatus(true);
-                return;
-            }
-        }
+void GameManager::updateWinCondition() {
+    if (gameState_.hasPlayerWon(entityManager_)){
+        board_.setWinStatus(true);
+        return;
+    }
+}
+
+std::vector<Entity*> GameManager::getAllEntities() const {
+    return entityManager_.getAllEntities();
+}
+
+void GameManager::loadLevelAtIndex(std::size_t idx) {
+    try {
+        entityManager_.clear();
+        levelManager_.loadLevelInto(idx, board_, entityManager_);
+        gameState_.setState(constants::GameState::Playing);
+        currentLevelIndex_ = idx;
+    } catch (...) {
+        gameState_.setState(constants::GameState::Quit);
+    }
+}
+
+void GameManager::loadNextLevel() {
+    try {
+        levelManager_.loadNextInto(board_, entityManager_);
+        currentLevelIndex_ = levelManager_.getCurrentLevelIndex();
+    } catch (...) {
+        gameState_.setState(constants::GameState::Quit);
     }
 }
 

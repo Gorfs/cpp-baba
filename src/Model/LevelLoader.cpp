@@ -64,13 +64,6 @@ Board LevelLoader::loadLevelFromJsonByIndex(const std::string& jsonString, std::
 Board LevelLoader::loadFromJsonObject(const json& j) {
   // 1. Initialise le plateau et valide ses dimensions
   Board board = initializeBoard(j);
-
-  // 2. Charge toutes les entités du JSON dans le plateau
-  loadEntitiesIntoBoard(board, j);
-
-  // 3. Applique la logique de jeu initiale (ex: règles BABA IS YOU)
-  board.getEntityManager().update();
-
   return board;
 }
 
@@ -112,7 +105,10 @@ void LevelLoader::loadEntitiesIntoBoard(Board& board, const json& j) {
     }
 
     Entity* entity = new Entity(x, y, type);
-    board.getEntityManager().addEntity(entity);
+    // Note: Board no longer owns an EntityManager in refactor.
+    // This legacy loader will not attach entities to the board; use
+    // `utils::LevelLoader` for loading entities into a Board + EntityManager.
+    delete entity;
   }
 }
 

@@ -4,6 +4,8 @@
 #include <string>
 
 #include "Model/Board.hpp"
+#include "Model/EntityManager.hpp"
+#include "Utils/LevelLoader.hpp"
 
 namespace model {
 
@@ -11,9 +13,10 @@ class LevelManager {
  public:
   LevelManager(const std::string& levelsFile);
 
-  Board loadLevel(std::size_t index);
-  Board loadNextLevel();
-  Board restartCurrentLevel();
+  // Load into given board and entity manager
+  void loadLevelInto(std::size_t index, Board& board, model::EntityManager& entityManager);
+  void loadNextInto(Board& board, model::EntityManager& entityManager);
+  void restartCurrentInto(Board& board, model::EntityManager& entityManager);
 
   std::size_t getCurrentLevelIndex() const { return currentLevelIndex_; }
   bool hasNextLevel() const;

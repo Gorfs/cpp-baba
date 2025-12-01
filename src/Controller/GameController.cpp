@@ -1,38 +1,21 @@
 #include "Controller/GameController.hpp"
 
-#include "Model/Board.hpp"
-#include "Model/Entity.hpp"
-#include "Model/Position.hpp"
-#include "Utils/Helpers.hpp"
-
 namespace controller {
 
-void GameController::setControlledEntities(
-    const std::vector<model::Entity*>& entities) {
-  controlled_.clear();
-  for (size_t i = 0; i < entities.size(); ++i) {
-    model::Entity* e = entities[i];
-    if (e != nullptr) {
-      controlled_.push_back(e);
-    }
-  }
-}
-
-void GameController::addControlledEntity(model::Entity& entity) {
-  controlled_.push_back(&entity);
-}
-
-void GameController::clearControlledEntities() { controlled_.clear(); }
-
 void GameController::onInput(Input input) {
+  // Toggle pause/escape
   if (input == Input::Escape || input == Input::Pause) {
-    game_state_.togglePause();  // Délègue au Model
+    gameManager_.togglePause();
     return;
   }
 
-  if (!game_state_.isPlaying()) {
+  // Restart current level
+  if (input == Input::Restart) {
+    gameManager_.loadLevelAtIndex(gameManager_.getCurrentLevelIndex());
     return;
   }
+
+  if (!gameManager_.getGameState().isPlaying()) return;
 
   constants::Direction dir;
   switch (input) {
@@ -52,18 +35,7 @@ void GameController::onInput(Input input) {
       return;
   }
 
-  const std::vector<model::Entity*>& players = board_.getEntityManager().getPlayers();
-  board_.moveEntities(players, dir);
-}
-
-void GameController::loadLevel(const model::Board& board) {
-  board_ = board;
-}
-
-void GameController::selectControlledEntities() {
-  clearControlledEntities();
-  const std::vector<model::Entity*>& players = board_.getEntityManager().getPlayers();
-  setControlledEntities(players);
+  gameManager_.playerMove(dir);
 }
 
 }  // namespace controller
