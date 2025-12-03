@@ -1,12 +1,14 @@
 #ifndef MODEL_GAME_MANAGER_HPP
 #define MODEL_GAME_MANAGER_HPP
 
-#include <vector>
 #include <string>
+#include <vector>
+
 #include "Model/Board.hpp"
-#include "Model/GameState.hpp"
 #include "Model/EntityManager.hpp"
+#include "Model/GameState.hpp"
 #include "Model/LevelManager.hpp"
+#include "Model/UndoManager.hpp"
 
 namespace model {
 
@@ -19,35 +21,37 @@ namespace model {
  * orchestrator for the game loop, keeping these components decoupled.
  */
 class GameManager {
-public:
-    GameManager();
-    /**
-     * @brief Processes a player move in the specified direction.
-     * @param dir The direction in which the player(s) should move.
-     * @details comme on a une mis a jour que sur le deplacement des joueurs, cette methode fait genre de update()
-     */
-    void playerMove(constants::Direction dir);
-    void togglePause();
-    std::vector<Entity*> getAllEntities() const;
-    const std::pair<int, int> getBoardSize() const { return {board_.getWidth(), board_.getHeight()}; }
-    GameState& getGameState() { return gameState_; }
-    const GameState& getGameState() const { return gameState_; }
-    bool getWinStatus() const { return board_.getWinStatus(); }
-    void setWinStatus(bool status) { board_.setWinStatus(status); }
-    
-    void loadLevelAtIndex(std::size_t idx);
-    void loadNextLevel();
-    std::size_t getCurrentLevelIndex() const { return currentLevelIndex_; }
+ public:
+  GameManager();
+  /**
+   * @brief Processes a player move in the specified direction.
+   * @param dir The direction in which the player(s) should move.
+   * @details comme on a une mis a jour que sur le deplacement des joueurs, cette methode fait genre de update()
+   */
+  void playerMove(constants::Direction dir);
+  void togglePause();
+  std::vector<Entity*> getAllEntities() const;
+  const std::pair<int, int> getBoardSize() const { return {board_.getWidth(), board_.getHeight()}; }
+  GameState& getGameState() { return gameState_; }
+  const GameState& getGameState() const { return gameState_; }
+  bool getWinStatus() const { return board_.getWinStatus(); }
+  void setWinStatus(bool status) { board_.setWinStatus(status); }
 
-private:
-    Board board_;
-    EntityManager entityManager_;
-    GameState gameState_;
-    model::LevelManager levelManager_ {"levels/levels.json"};
-    std::size_t currentLevelIndex_ = 0;
-    void updateWinCondition();
+  void loadLevelAtIndex(std::size_t idx);
+  void loadNextLevel();
+  std::size_t getCurrentLevelIndex() const { return currentLevelIndex_; }
+  bool undoLastMove();
+
+ private:
+  Board board_;
+  EntityManager entityManager_;
+  GameState gameState_;
+  model::LevelManager levelManager_{"levels/levels.json"};
+  std::size_t currentLevelIndex_ = 0;
+  UndoManager undoManager_;
+  void updateWinCondition();
 };
 
-} // namespace model
+}  // namespace model
 
-#endif // MODEL_GAME_MANAGER_HPP
+#endif  // MODEL_GAME_MANAGER_HPP

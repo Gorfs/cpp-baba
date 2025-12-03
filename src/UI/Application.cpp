@@ -145,10 +145,11 @@ controller::Input Application::mapEventToInput(const sf::Event& event) const {
       return controller::Input::Pause;
     case Key::R:
       return controller::Input::Restart;
+    case Key::Z:
+      return controller::Input::Undo;
     default:
       return controller::Input::Unknown;
   }
 }
 
 }  // namespace ui
-
