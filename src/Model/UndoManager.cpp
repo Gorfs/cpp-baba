@@ -6,7 +6,6 @@ void UndoManager::saveState(const EntityManager& em, const Board& board) {
   GameSnapshot snapshot;
   snapshot.boardWidth = board.getWidth();
   snapshot.boardHeight = board.getHeight();
-  snapshot.winStatus = board.getWinStatus();
 
   // Capturer toutes les entités
   const std::vector<Entity*>& allEntities = em.getAllEntities();
@@ -37,7 +36,6 @@ bool UndoManager::undo(EntityManager& em, Board& board) {
 
   // Restaurer le board
   board.setDimensions(snapshot.boardWidth, snapshot.boardHeight);
-  board.setWinStatus(snapshot.winStatus);
 
   // Recréer toutes les entités
   em.clear();

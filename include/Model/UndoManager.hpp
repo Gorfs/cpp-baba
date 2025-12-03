@@ -23,7 +23,6 @@ struct GameSnapshot {
   std::vector<EntityData> entities;
   int boardWidth;
   int boardHeight;
-  bool winStatus;
 };
 
 /**
