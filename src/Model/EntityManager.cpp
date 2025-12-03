@@ -172,6 +172,17 @@ void EntityManager::processIsBlock(Entity* isBlock) {
   constants::EntityType subjV = getSubjectAt(Position(pos.x(), pos.y() - 1));
   constants::PropertyType propV = getPropertyAt(Position(pos.x(), pos.y() + 1));
   tryApplyRule(subjV, propV);
+
+  // Horizontal Rule: Left (Subject) IS Right (Property)
+  constants::EntityType subjH1 = getSubjectAt(Position(pos.x() - 1, pos.y()));
+  constants::EntityType subjH2 = getSubjectAt(Position(pos.x() + 1, pos.y()));
+  tryApplyRule(subjH1, subjH2);
+
+  // Vertical Rule: Top (Subject) IS Bottom (Property)
+  constants::EntityType subjV1 = getSubjectAt(Position(pos.x(), pos.y() - 1));
+  constants::EntityType subjV2 = getSubjectAt(Position(pos.x(), pos.y() + 1));
+  tryApplyRule(subjV1, subjV2);
+
 }
 
 void EntityManager::tryApplyRule(constants::EntityType subject, constants::PropertyType property) {
