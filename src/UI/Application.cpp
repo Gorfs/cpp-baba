@@ -160,6 +160,8 @@ controller::Input Application::mapEventToInput(const sf::Event& event) const {
     switch (event.key.code) {
       case Key::LShift:
         return controller::Input::CtrlUp;
+      case Key::Z:
+        return controller::Input::Undo;
       default:
         return controller::Input::Unknown;
     }

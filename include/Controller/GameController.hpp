@@ -12,6 +12,7 @@ enum class Input { Left,
                    Pause,
                    Escape,
                    Restart,
+                   Undo,
                    CtrlDown,
                    CtrlUp,
                    Unknown };

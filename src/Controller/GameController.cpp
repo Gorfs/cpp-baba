@@ -21,6 +21,12 @@ void GameController::onInput(Input input) {
     return;
   }
 
+  // Undo last move
+  if (input == Input::Undo) {
+    gameManager_.undoLastMove();
+    return;
+  }
+
   if (!gameManager_.getGameState().isPlaying()) return;
 
   constants::Direction dir;
