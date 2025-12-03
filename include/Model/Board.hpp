@@ -22,9 +22,12 @@ class Board {
 
   int getWidth() const { return width_; }
   int getHeight() const { return height_; }
-  
-  void setDimensions(int width, int height) { width_ = width; height_ = height; }
-  
+
+  void setDimensions(int width, int height) {
+    width_ = width;
+    height_ = height;
+  }
+
   bool getWinStatus() const { return hasWonLevel_; }
   void setWinStatus(bool status) { hasWonLevel_ = status; }
 

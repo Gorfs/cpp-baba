@@ -1,0 +1,118 @@
+
+\documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{biblatex}
+\addbibresource{bibliographie.bib} % Fichier de bibliographie
+
+\geometry{margin=2.5cm}
+
+% Page de titre
+	itle{Titre du Rapport}
+\author{Nom Prénom\\Affiliation}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  Résumé en français du rapport (150-300 mots).
+\end{abstract}
+
+%\begin{abstract}
+%Abstract in English (optional).
+%\end{abstract}
+
+%\begin{flushright}
+%\textit{Remerciements (optionnel)}
+%\end{flushright}
+
+ableofcontents \listoffigures \listoftables
+
+\chapter{Introduction}
+\section{Contexte}
+% ...
+\section{Problématique}
+% ...
+\section{Objectifs et contributions}
+% ...
+\section{Structure du rapport}
+% ...
+
+\chapter{État de l'art / Travaux liés}
+\section{Approches existantes}
+% ...
+\section{Limites identifiées}
+% ...
+\section{Positionnement du travail}
+% ...
+
+\chapter{Méthodologie}
+\section{Approche générale}
+% ...
+\section{Modèle / Théorie}
+% ...
+\section{Outils et environnement}
+% ...
+\section{Protocole expérimental}
+% ...
+
+\chapter{Conception et implémentation}
+\section{Architecture système}
+% ...
+\section{Description des modules}
+% ...
+\section{Algorithmes clefs}
+% ...
+\section{Choix d'implémentation}
+% ...
+
+\chapter{Expérimentations et résultats}
+\section{Scénarios de test}
+% ...
+\section{Résultats}
+% ...
+\section{Analyse et interprétation}
+% ...
+\section{Comparaison avec l'état de l'art}
+% ...
+
+\chapter{Discussion}
+\section{Forces du travail}
+% ...
+\section{Limites et biais}
+% ...
+\section{Leçons apprises}
+% pas utile de redéfinir opérateur [] poru board car entity manager
+
+\chapter{Conclusion}
+% ...
+
+\chapter{Perspectives / Travaux futurs}
+% ...
+
+\appendix
+\chapter{Annexes}
+\section{Code source}
+% ...
+\section{Données brutes}
+% ...
+\section{Documentation utilisateur}
+% ...
+
+\printbibliography
+
+%\chapter*{Index / Glossaire (optionnel)}
+% ...
+
+\end{document}
