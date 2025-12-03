@@ -17,7 +17,8 @@ DefinitionList buildDefinitions() {
       {constants::EntityType::BUSH, TextureGroup::Tiled, {0, 0}},
 
       {constants::EntityType::TEXT_IS, TextureGroup::Text, {226, 76}},
-      {constants::EntityType::TEXT_PUSH, TextureGroup::Text, {76, 2894}},
+      {constants::EntityType::TEXT_PUSH, TextureGroup::Text, {1, 301}},
+      {constants::EntityType::TEXT_PULL, TextureGroup::Text, {76, 301}},
       {constants::EntityType::TEXT_STOP, TextureGroup::Text, {251, 2894}},
       {constants::EntityType::TEXT_YOU, TextureGroup::Text, {226, 226}},
       {constants::EntityType::TEXT_WIN, TextureGroup::Text, {276, 1123}},

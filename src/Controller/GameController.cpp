@@ -1,6 +1,7 @@
 #include "Controller/GameController.hpp"
 
 namespace controller {
+  
 
 void GameController::onInput(Input input) {
   // Toggle pause/escape
@@ -12,6 +13,11 @@ void GameController::onInput(Input input) {
   // Restart current level
   if (input == Input::Restart) {
     gameManager_.loadLevelAtIndex(gameManager_.getCurrentLevelIndex());
+    return;
+  }
+  
+  if (input == Input::CtrlDown || input == Input::CtrlUp){
+    gameManager_.setCtrlModifier(input == Input::CtrlDown);
     return;
   }
 

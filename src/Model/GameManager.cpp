@@ -1,5 +1,6 @@
 #include "Model/GameManager.hpp"
 #include "Utils/LevelLoader.hpp"
+#include "Model/PullSystem.hpp"
 
 namespace model {
 
@@ -11,14 +12,22 @@ GameManager::GameManager()
             currentLevelIndex_(0) {
         loadLevelAtIndex(currentLevelIndex_);
         gameState_.setState(constants::GameState::Playing);
+        ctrlModifier_ = false;
 }
 
 void GameManager::playerMove(constants::Direction dir) {
     const std::vector<Entity*>& players = entityManager_.getPlayers();
-    entityManager_.moveEntities(players, dir);
+    if (ctrlModifier_){
+        for (Entity* player : players){
+            model::tryPull(entityManager_, player, dir);
+        }
+    }else{
+        entityManager_.moveEntities(players, dir);
+    }
     entityManager_.update(); // full update to resolve interactions
     updateWinCondition();
 }
+
 
 void GameManager::togglePause(){
     gameState_.togglePause();
@@ -30,6 +39,12 @@ void GameManager::updateWinCondition() {
         return;
     }
 }
+
+
+void GameManager::setCtrlModifier(bool activated){
+    ctrlModifier_ = activated;
+}
+    
 
 std::vector<Entity*> GameManager::getAllEntities() const {
     return entityManager_.getAllEntities();
