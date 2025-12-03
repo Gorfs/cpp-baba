@@ -6,7 +6,7 @@
 namespace model {
 
 Position getPulledPosition(const Position& pullerPos,
-                                  constants::Direction dir) {
+                           constants::Direction dir) {
   int x = pullerPos.x();
   int y = pullerPos.y();
   switch (dir) {
@@ -47,6 +47,7 @@ bool tryPull(EntityManager& entityManager, Entity* puller,
     return false;
   }
   entityManager.moveEntities(entitiesAtPulledPosWithPull, dir);
+  return true;
 }
 
 }  // namespace model
