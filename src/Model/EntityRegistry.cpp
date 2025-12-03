@@ -27,6 +27,7 @@ DefinitionList buildDefinitions() {
       {constants::EntityType::TEXT_YOU, "TEXT_YOU"},
       {constants::EntityType::TEXT_WIN, "TEXT_WIN"},
       {constants::EntityType::TEXT_PUSH, "TEXT_PUSH"},
+      {constants::EntityType::TEXT_PULL, "TEXT_PULL"},
       {constants::EntityType::TEXT_STOP, "TEXT_STOP"},
       {constants::EntityType::TEXT_HOT, "TEXT_HOT"},
       {constants::EntityType::TEXT_MELT, "TEXT_MELT"},

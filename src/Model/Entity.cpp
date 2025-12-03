@@ -50,6 +50,7 @@ constants::PropertyType Entity::getRepresentedPropertyType() const {
     case constants::EntityType::TEXT_YOU: return constants::PropertyType::YOU;
     case constants::EntityType::TEXT_WIN: return constants::PropertyType::WIN;
     case constants::EntityType::TEXT_PUSH: return constants::PropertyType::PUSH;
+    case constants::EntityType::TEXT_PULL: return constants::PropertyType::PULL;
     case constants::EntityType::TEXT_STOP: return constants::PropertyType::STOP;
     case constants::EntityType::TEXT_HOT: return constants::PropertyType::HOT;
     case constants::EntityType::TEXT_MELT: return constants::PropertyType::MELT;

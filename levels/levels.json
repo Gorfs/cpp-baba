@@ -20,7 +20,7 @@
         {"type": "TEXT_WIN", "x": 17, "y": 2},
         {"type": "TEXT_WALL", "x": 8, "y": 12},
         {"type": "TEXT_IS", "x": 9, "y": 12},
-        {"type": "TEXT_STOP", "x": 10, "y": 12}
+        {"type": "TEXT_PULL", "x": 10, "y": 12}
       ]
     },
     {

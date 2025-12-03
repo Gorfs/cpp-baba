@@ -30,12 +30,14 @@ class GameManager {
    */
   void playerMove(constants::Direction dir);
   void togglePause();
+  void setCtrlModifier(bool activated);
   std::vector<Entity*> getAllEntities() const;
   const std::pair<int, int> getBoardSize() const { return {board_.getWidth(), board_.getHeight()}; }
   GameState& getGameState() { return gameState_; }
   const GameState& getGameState() const { return gameState_; }
   bool getWinStatus() const { return board_.getWinStatus(); }
   void setWinStatus(bool status) { board_.setWinStatus(status); }
+  bool getCtrlModifier() { return ctrlModifier_; }
 
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();
@@ -46,9 +48,10 @@ class GameManager {
   Board board_;
   EntityManager entityManager_;
   GameState gameState_;
+  UndoManager undoManager_{100};
   model::LevelManager levelManager_{"levels/levels.json"};
   std::size_t currentLevelIndex_ = 0;
-  UndoManager undoManager_;
+  bool ctrlModifier_ = false;
   void updateWinCondition();
 };
 

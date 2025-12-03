@@ -1,5 +1,6 @@
 #include "Model/GameManager.hpp"
 
+#include "Model/PullSystem.hpp"
 #include "Utils/Helpers.hpp"
 #include "Utils/LevelLoader.hpp"
 
@@ -13,6 +14,7 @@ GameManager::GameManager()
       currentLevelIndex_(0) {
   loadLevelAtIndex(currentLevelIndex_);
   gameState_.setState(constants::GameState::Playing);
+  ctrlModifier_ = false;
 }
 
 void GameManager::playerMove(constants::Direction dir) {
@@ -33,7 +35,16 @@ void GameManager::playerMove(constants::Direction dir) {
   // Sauvegarder SEULEMENT si mouvement réussi
   undoManager_.saveState(entityManager_, board_);
 
-  entityManager_.moveEntities(entities, dir);
+  if (ctrlModifier_) {
+    // Mode PULL activé
+    for (Entity* p : entities) {
+      if (p) tryPull(entityManager_, p, dir);
+    }
+  } else {
+    // Mode normal (PUSH)
+    entityManager_.moveEntities(entities, dir);
+  }
+
   entityManager_.update();
   updateWinCondition();
 }
@@ -47,6 +58,10 @@ void GameManager::updateWinCondition() {
     board_.setWinStatus(true);
     return;
   }
+}
+
+void GameManager::setCtrlModifier(bool activated) {
+  ctrlModifier_ = activated;
 }
 
 std::vector<Entity*> GameManager::getAllEntities() const {
