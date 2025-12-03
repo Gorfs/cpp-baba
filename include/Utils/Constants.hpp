@@ -34,6 +34,7 @@ enum EntityType : std::uint8_t {
   TEXT_YOU,
   TEXT_WIN,
   TEXT_PUSH,
+  TEXT_PULL,
   TEXT_STOP,
   TEXT_HOT,
   TEXT_MELT,
@@ -55,6 +56,7 @@ enum PropertyType : std::uint8_t {
   OPEN,
   FLOAT,
   DEFEAT,
+  PULL,
   PROPERTY_NONE
 };
 

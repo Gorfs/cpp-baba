@@ -12,6 +12,8 @@ enum class Input { Left,
                    Pause,
                    Escape,
                    Restart,
+                   CtrlDown,
+                   CtrlUp,
                    Unknown };
 
 class GameController {

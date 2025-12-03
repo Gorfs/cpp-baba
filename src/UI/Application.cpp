@@ -1,12 +1,14 @@
 #include "UI/Application.hpp"
 
+#include <iostream>
 #include <stdexcept>
 
 namespace ui {
 
 Application::Application()
-    : window_(sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
-              constants::APP_NAME),
+    : window_(
+          sf::VideoMode(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT, 32),
+          constants::APP_NAME),
       gameManager_(),
       controller_(gameManager_),
       assets_("assets"),
@@ -32,7 +34,8 @@ Application::Application()
 Application::~Application() { delete menuView_; }
 
 void Application::drawPauseOverlay() {
-  sf::RectangleShape overlay(sf::Vector2f(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT));
+  sf::RectangleShape overlay(
+      sf::Vector2f(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT));
   overlay.setFillColor(sf::Color(0, 0, 0, 128));
   window_.draw(overlay);
 
@@ -43,13 +46,15 @@ void Application::drawPauseOverlay() {
   pausedText.setStyle(sf::Text::Bold);
   sf::FloatRect textBounds = pausedText.getLocalBounds();
   pausedText.setOrigin(textBounds.width / 2.f, textBounds.height / 2.f);
-  pausedText.setPosition(constants::WINDOW_WIDTH / 2.f, constants::WINDOW_HEIGHT / 2.f);
+  pausedText.setPosition(constants::WINDOW_WIDTH / 2.f,
+                         constants::WINDOW_HEIGHT / 2.f);
 
   sf::Text restart("Press R to Restart Level", pauseFont_, 24);
   restart.setFillColor(sf::Color::White);
   sf::FloatRect restartBounds = restart.getLocalBounds();
   restart.setOrigin(restartBounds.width / 2.f, restartBounds.height / 2.f);
-  restart.setPosition(constants::WINDOW_WIDTH / 2.f, constants::WINDOW_HEIGHT / 2.f + 50.f);
+  restart.setPosition(constants::WINDOW_WIDTH / 2.f,
+                      constants::WINDOW_HEIGHT / 2.f + 50.f);
 
   window_.draw(pausedText);
   window_.draw(restart);
@@ -59,7 +64,8 @@ void Application::drawMainMenu() { menuView_->render(); }
 
 void Application::handleMenuEvent(const sf::Event& event) {
   menuView_->handleEvent(event);
-  if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Enter) {
+  if (event.type == sf::Event::KeyPressed &&
+      event.key.code == sf::Keyboard::Enter) {
     switch (menuView_->getSelectedItemIndex()) {
       case 0:  // Play
         try {
@@ -89,7 +95,7 @@ int Application::run() {
 
       if (gameManager_.getGameState().isMenu()) {
         handleMenuEvent(event);
-      } else if (event.type == sf::Event::KeyPressed) {
+      } else if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
         controller::Input input = mapEventToInput(event);
         if (input == controller::Input::Restart) {
           try {
@@ -128,27 +134,36 @@ int Application::run() {
 }
 
 controller::Input Application::mapEventToInput(const sf::Event& event) const {
-  if (event.type != sf::Event::KeyPressed) return controller::Input::Unknown;
   using Key = sf::Keyboard::Key;
-  switch (event.key.code) {
-    case Key::Left:
-      return controller::Input::Left;
-    case Key::Right:
-      return controller::Input::Right;
-    case Key::Up:
-      return controller::Input::Up;
-    case Key::Down:
-      return controller::Input::Down;
-    case Key::Escape:
-      return controller::Input::Escape;
-    case Key::P:
-      return controller::Input::Pause;
-    case Key::R:
-      return controller::Input::Restart;
-    default:
-      return controller::Input::Unknown;
+  if (event.type == sf::Event::KeyPressed) {
+    switch (event.key.code) {
+      case Key::Left:
+        return controller::Input::Left;
+      case Key::Right:
+        return controller::Input::Right;
+      case Key::Up:
+        return controller::Input::Up;
+      case Key::Down:
+        return controller::Input::Down;
+      case Key::Escape:
+        return controller::Input::Escape;
+      case Key::P:
+        return controller::Input::Pause;
+      case Key::R:
+        return controller::Input::Restart;
+      case Key::LShift:
+        return controller::Input::CtrlDown;
+      default:
+        return controller::Input::Unknown;
+    }
+  } else if (event.type == sf::Event::KeyReleased) {
+    switch (event.key.code) {
+      case Key::LShift:
+        return controller::Input::CtrlUp;
+      default:
+        return controller::Input::Unknown;
+    }
   }
 }
 
 }  // namespace ui
-
