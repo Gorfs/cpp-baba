@@ -16,10 +16,21 @@ enum TextureGroup {
   objects
 };
 
+
+/**
+ * @struct SpriteDefinition
+ * type : Le type d'entite correspondant
+ * textureGroup : Le groupe de texture ou se trouve le sprite
+ * spriteTopLeft : La position du sprite dans la texture (en pixels)
+ * zIndex : L'indice de profondeur du sprite
+ * Utiliser pour determiner l'ordre du dessinage des sprites
+ * Plus la valeur est basse, plus le sprite est dessiné tôt (donc en arrière-plan)
+ */
 struct SpriteDefinition {
   constants::EntityType type;
   TextureGroup textureGroup;
   std::pair<int, int> spriteTopLeft;
+  int zIndex;
 };
 
 const std::vector<SpriteDefinition>& getSpriteDefinitions();

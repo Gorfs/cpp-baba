@@ -1,5 +1,6 @@
 #include "UI/GameView.hpp"
 #include "Model/GameManager.hpp"
+#include "UI/SpriteRegistry.hpp"
 
 namespace ui {
 
@@ -28,8 +29,16 @@ void GameView::render(const model::GameManager& gameManager) {
   this->renderBackground(assets_->getBackgroundSand(), gameManager.getBoardSize());
   const std::vector<model::Entity*>& entities =
       gameManager.getAllEntities();
-  for (size_t i = 0; i < entities.size(); i++) {
-    drawEntity(entities[i]);
+  int drawnEntities = 0;
+  int numberOfEntities = static_cast<int>(entities.size());
+  for (int i = 0 ; drawnEntities < numberOfEntities ; ++i) {
+    for (const model::Entity* entity : entities) {
+      const SpriteDefinition* def = ui::findSpriteDefinition((entity->getType()));
+      if (def->zIndex == i) {
+        drawEntity(entity);
+        drawnEntities++;
+      }
+    }
   }
 }
 
@@ -44,8 +53,7 @@ void GameView::drawEntity(const model::Entity* entity) {
 
   if (assets_) {
     // Assume EntityType maps directly to AssetType
-    constants::EntityType assetType =
-        static_cast<constants::EntityType>(entity->getType());
+    constants::EntityType assetType =(entity->getType());
     sf::Sprite sprite = assets_->getSprite(assetType);
 
     (sprite).setPosition(pixel_x + constants::TILE_SIZE / 2.f,

@@ -37,7 +37,7 @@ class GameManager {
   const GameState& getGameState() const { return gameState_; }
   bool getWinStatus() const { return board_.getWinStatus(); }
   void setWinStatus(bool status) { board_.setWinStatus(status); }
-  bool getCtrlModifier() { return ctrlModifier_; }
+  bool getCtrlModifier()const { return ctrlModifier_; }
 
   void loadLevelAtIndex(std::size_t idx);
   void loadNextLevel();

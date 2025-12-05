@@ -56,4 +56,7 @@ lint:
 		  -Iinclude src include; \
 
 
+cleanRun:
+	rm -rf $(BIN) $(OUT) && $(CC) $(CFLAGS) -o $@ $^ $(LIBS) && ./$(OUT)
+
 .PHONY: all run clean
