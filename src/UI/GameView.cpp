@@ -1,17 +1,20 @@
 #include "UI/GameView.hpp"
 #include "Model/GameManager.hpp"
+#include "UI/SpriteRegistry.hpp"
+#include <algorithm>
 
 namespace ui {
 
 GameView::GameView(sf::RenderWindow& window, ui::AssetLoader* assets)
-    : window_(window), assets_(assets) {}
+  : window_(window), assets_(assets) {
+}
 
 void GameView::clear() { window_.clear(); }
 
 void GameView::display() { window_.display(); }
 
 void GameView::renderBackground(sf::Texture& backgroundTexture,
-  const std::pair<int, int>& boardSize) {
+                                const std::pair<int, int>& boardSize) {
   sf::RectangleShape background(sf::Vector2f(
       boardSize.first * constants::TILE_SIZE * constants::SCALE,
       boardSize.second * constants::TILE_SIZE * constants::SCALE));
@@ -24,13 +27,22 @@ void GameView::renderBackground(sf::Texture& backgroundTexture,
   window_.draw(background);
 }
 
+bool compareZIndex(const model::Entity* a, const model::Entity* b) {
+  const SpriteDefinition* defA = ui::findSpriteDefinition((a->getType()));
+  const SpriteDefinition* defB = ui::findSpriteDefinition((b->getType()));
+  return defA->zIndex < defB->zIndex;
+}
+
 void GameView::render(const model::GameManager& gameManager) {
   this->renderBackground(assets_->getBackgroundSand(), gameManager.getBoardSize());
-  const std::vector<model::Entity*>& entities =
-      gameManager.getAllEntities();
-  for (size_t i = 0; i < entities.size(); i++) {
-    drawEntity(entities[i]);
+  const std::vector<model::Entity*>& entities = gameManager.getAllEntities();
+  // copy entities
+  std::vector<model::Entity*> sortableEntities = entities;
+  std::sort(sortableEntities.begin(), sortableEntities.end(), compareZIndex);
+  for (const model::Entity* entity : sortableEntities) {
+    drawEntity(entity);
   }
+
 }
 
 void GameView::drawEntity(const model::Entity* entity) {
@@ -44,8 +56,7 @@ void GameView::drawEntity(const model::Entity* entity) {
 
   if (assets_) {
     // Assume EntityType maps directly to AssetType
-    constants::EntityType assetType =
-        static_cast<constants::EntityType>(entity->getType());
+    constants::EntityType assetType = (entity->getType());
     sf::Sprite sprite = assets_->getSprite(assetType);
 
     (sprite).setPosition(pixel_x + constants::TILE_SIZE / 2.f,
@@ -68,4 +79,4 @@ void GameView::drawEntity(const model::Entity* entity) {
   }
 }
 
-}  // namespace ui
+} // namespace ui
