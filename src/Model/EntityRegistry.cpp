@@ -35,6 +35,11 @@ DefinitionList buildDefinitions() {
       {constants::EntityType::TEXT_OPEN, "TEXT_OPEN"},
       {constants::EntityType::TEXT_FLOAT, "TEXT_FLOAT"},
       {constants::EntityType::TEXT_DEFEAT, "TEXT_DEFEAT"},
+      {constants::EntityType::TEXT_OPEN, "TEXT_OPEN"},
+      {constants::EntityType::TEXT_LOCK, "TEXT_LOCK"},
+      {constants::EntityType::TEXT_KEY, "TEXT_KEY"},
+      {constants::EntityType::KEY, "KEY"},
+      {constants::EntityType::GATE, "GATE"},
   };
 }
 

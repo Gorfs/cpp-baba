@@ -40,7 +40,8 @@ constants::EntityType Entity::getRepresentedEntityType() const {
     case constants::EntityType::TEXT_LAVA: return constants::EntityType::LAVA;
     case constants::EntityType::TEXT_SKULL: return constants::EntityType::SKULL;
     case constants::EntityType::TEXT_WATER: return constants::EntityType::WATER;
-    case constants::EntityType::TEXT_GRASS: return constants::EntityType::BUSH; // Assuming GRASS maps to BUSH or similar if exists, or just GRASS if added
+    case constants::EntityType::TEXT_KEY : return constants::EntityType::KEY;
+
     default: return constants::EntityType::ENTITY_NONE;
   }
 }
@@ -52,12 +53,14 @@ constants::PropertyType Entity::getRepresentedPropertyType() const {
     case constants::EntityType::TEXT_PUSH: return constants::PropertyType::PUSH;
     case constants::EntityType::TEXT_PULL: return constants::PropertyType::PULL;
     case constants::EntityType::TEXT_STOP: return constants::PropertyType::STOP;
+    case constants::EntityType::TEXT_OPEN : return constants::PropertyType::OPEN;
     case constants::EntityType::TEXT_HOT: return constants::PropertyType::HOT;
     case constants::EntityType::TEXT_MELT: return constants::PropertyType::MELT;
     case constants::EntityType::TEXT_SINK: return constants::PropertyType::SINK;
-    case constants::EntityType::TEXT_OPEN: return constants::PropertyType::OPEN;
     case constants::EntityType::TEXT_FLOAT: return constants::PropertyType::FLOAT;
     case constants::EntityType::TEXT_DEFEAT: return constants::PropertyType::DEFEAT;
+
+    case constants::EntityType::TEXT_LOCK: return constants::PropertyType::LOCK;
     default: return constants::PropertyType::PROPERTY_NONE;
   }
 }

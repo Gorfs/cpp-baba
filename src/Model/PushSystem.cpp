@@ -41,7 +41,14 @@ bool PushSystem::canChainPush(const EntityManager& entityManager, const Position
       if (e && e->isPlayerControlled()){
         return canChainPush(entityManager, next, dir);
       }  
-      if (e && e->blocksMovement()) return false;
+      if (e && e->blocksMovement()) {
+        if (e->hasProperty(constants::LOCK)) {
+          for (Entity* entity : pushables) {
+            if (entity->hasProperty(constants::PropertyType::OPEN)) return true;
+          }
+        }
+        return false;
+      }
     }
     current = next;
   }

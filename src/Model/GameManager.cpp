@@ -19,7 +19,6 @@ GameManager::GameManager()
 
 void GameManager::playerMove(constants::Direction dir) {
   const std::vector<Entity*>& entities = entityManager_.getPlayers();
-
   bool canMove = false;
   for (Entity* p : entities) {
     if (!p) continue;

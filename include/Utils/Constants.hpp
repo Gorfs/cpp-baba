@@ -18,7 +18,7 @@ enum EntityType : std::uint8_t {
   WATER,
   BUSH,
   KEY,
-  DOOR_LOCKED,
+  GATE,
   // les blocks qui determines les regles
   TEXT_BABA,
   TEXT_WALL,
@@ -28,6 +28,8 @@ enum EntityType : std::uint8_t {
   TEXT_WATER,
   TEXT_SKULL,
   TEXT_GRASS,
+  TEXT_LOCK,
+  TEXT_KEY,
   // le block pour assigner les proprietes
   TEXT_IS,
   // les blocks avec les proprietes
@@ -56,6 +58,7 @@ enum PropertyType : std::uint8_t {
   OPEN,
   FLOAT,
   DEFEAT,
+  LOCK,
   PULL,
   PROPERTY_NONE
 };
