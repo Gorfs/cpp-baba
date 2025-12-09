@@ -128,7 +128,7 @@ class Entity {
   // Helper queries derived from components
   bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
   bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
-  bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP); }
+  bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP) || hasProperty(constants::PropertyType::LOCK); }
   bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
   constants::EntityType getEntityType() const { return type_; }
   void setEntityType(constants::EntityType type); 

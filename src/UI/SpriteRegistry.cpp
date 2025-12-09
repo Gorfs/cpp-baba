@@ -37,6 +37,11 @@ DefinitionList buildDefinitions() {
       {constants::EntityType::TEXT_WATER, TextureGroup::Tiled, {451, 2348},1},
       {constants::EntityType::TEXT_SKULL, TextureGroup::objects, {151, 997},1},
       {constants::EntityType::TEXT_GRASS, TextureGroup::Text, {0, 0},1},
+      {constants::EntityType::TEXT_LOCK, TextureGroup::Static , {751, 376},1},
+      {constants::EntityType::TEXT_KEY, TextureGroup::Static, {76, 376},1},
+      {constants::EntityType::TEXT_OPEN, TextureGroup::Text, {326, 3730},1},
+      {constants::EntityType::GATE, TextureGroup::Static, {776, 376},1},
+      {constants::EntityType::KEY, TextureGroup::Static, {101, 376},1},
   };
 }
 

@@ -39,6 +39,15 @@ InteractionResult determineInteraction(constants::PropertyType p1, constants::Pr
     return InteractionResult::WIN;
   }
 
+  if ((p1 == PropertyType::LOCK && p2 == PropertyType::OPEN) || (p1 == PropertyType::LOCK && p2 == PropertyType::OPEN)) {
+    return InteractionResult::KILL_BOTH;
+  }
+
+  if ((p1 == PropertyType::DEFEAT && p2 == PropertyType::YOU) ||
+      (p2 == PropertyType::DEFEAT && p1 == PropertyType::YOU)) {
+    return InteractionResult::KILL_SECOND;
+  }
+
   return InteractionResult::NOTHING;
 }
 

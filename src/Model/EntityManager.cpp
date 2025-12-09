@@ -81,7 +81,20 @@ bool EntityManager::moveEntity(Entity* entity, constants::Direction dir) {
     std::vector<Entity*> occupants = getEntitiesAt(target);
     bool requiresPush = false;
     for (Entity* o : occupants) {
-        if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
+        if (o && o->hasProperty(constants::PropertyType::STOP) && !o->isPlayerControlled()) {
+            return false;
+        }
+        if (o && o->hasProperty(constants::PropertyType::LOCK)) {
+            bool hasOpen = false;
+            for (Entity* e : getEntitiesAt(current)) {
+                if (e && e->hasProperty(constants::PropertyType::OPEN)) {
+                    hasOpen = true;
+                    break;
+                }
+            }
+            if (!hasOpen) return false;
+        }
+        // if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
         if (o && o->isPushable()) requiresPush = true;
     }
     if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
