@@ -60,7 +60,7 @@ void Application::drawPauseOverlay() {
   window_.draw(restart);
 }
 
-void Application::drawMainMenu() { menuView_->render(); }
+void Application::drawMainMenu() const { menuView_->render(); }
 
 void Application::handleMenuEvent(const sf::Event& event) {
   menuView_->handleEvent(event);
@@ -166,6 +166,7 @@ controller::Input Application::mapEventToInput(const sf::Event& event) const {
         return controller::Input::Unknown;
     }
   }
+  return controller::Input::Unknown;
 }
 
 }  // namespace ui

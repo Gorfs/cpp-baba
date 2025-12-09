@@ -1,4 +1,4 @@
-#include "Model/LevelManager.hpp"
+#include "../../../include/Model/manager/LevelManager.hpp"
 
 #include <stdexcept>
 #include <fstream>
@@ -26,7 +26,7 @@ void LevelManager::loadLevelInto(std::size_t index, Board& board, model::EntityM
     throw std::runtime_error("Invalid levels file format (missing 'levels' array): " + levelsFile_);
   }
 
-  const auto& levelsArr = j["levels"];
+  const nlohmann::basic_json<>& levelsArr = j["levels"];
   if (index >= levelsArr.size()) {
     throw std::out_of_range("Level index out of range: " + std::to_string(index));
   }

@@ -3,8 +3,8 @@
 
 #include <string>
 
-#include "Model/Board.hpp"
-#include "Model/EntityManager.hpp"
+#include "Model/store/Board.hpp"
+#include "EntityManager.hpp"
 #include "Utils/LevelLoader.hpp"
 
 namespace model {

@@ -86,7 +86,7 @@
         {"type": "TEXT_FLAG", "x": 15, "y": 2},
         {"type": "TEXT_IS", "x": 16, "y": 2},
         {"type": "TEXT_WIN", "x": 17, "y": 2},
-        {"type": "TEXT_ROCK", "x": 2, "y": 12},
+        {"type": "TEXT_WATER", "x": 2, "y": 12},
         {"type": "TEXT_IS", "x": 3, "y": 12},
         {"type": "TEXT_PUSH", "x": 4, "y": 12},
         {"type": "TEXT_WATER", "x": 8, "y": 12},

@@ -1,31 +1,61 @@
 #include "Model/PushSystem.hpp"
-#include "Model/EntityManager.hpp"
+#include "Model/manager/EntityManager.hpp"
 
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
+#include "Model/rules/RuleEngine.hpp"
 #include <iostream>
 
 namespace model {
 
+// During push, we only care about hard blocking (e.g., STOP/LOCK via canEnter)
+// and not about lethal interactions like SINK/HOT/DEFEAT. Death is resolved
+// later in EntityManager::resolveInteractions.
+static bool resolveTileEntry(EntityManager &entityManager,
+                             Entity *mover,
+                             const Position &from,
+                             const Position &to) {
+  rules::InteractionContext ctx;
+  ctx.posA = from;
+  ctx.posB = to;
+  ctx.moverHasOpen = mover->hasProperty(constants::PropertyType::OPEN);
+  ctx.entityManager = &entityManager;
+
+  rules::RuleEngine &engine = rules::getGlobalRuleEngine();
+
+  std::vector<Entity *> occupants = entityManager.getEntitiesAt(to);
+  for (std::size_t i = 0; i < occupants.size(); ++i) {
+    Entity *e = occupants[i];
+    if (e == 0) continue;
+
+    const std::vector<constants::PropertyType> &eProps = e->getProperties();
+    for (std::size_t ip = 0; ip < eProps.size(); ++ip) {
+      // Only use canEnter to decide if tile blocks movement; lethal effects
+      // (SINK, HOT, etc.) are handled in the post-move interaction phase.
+      if (!engine.canEnter(eProps[ip], ctx)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 bool PushSystem::tryPush(EntityManager& entityManager, Entity* pusher, constants::Direction dir) {
   if (!pusher) return false;
-  Position target = utils::calculateNextPosition(pusher->getBoardPosition(), dir);
+  Position from = pusher->getBoardPosition();
+  Position target = utils::calculateNextPosition(from, dir);
   if (!entityManager.isInBounds(target)) return false;
-  
-  if (entityManager.collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH).empty()) return true;  // nothing to push
-  
+  if (!resolveTileEntry(entityManager, pusher, from, target)) return false;
+
+  std::vector<Entity*> pushables = entityManager.collectEntitiesWithComponentAt(target, constants::PropertyType::PUSH);
+  if (pushables.empty()) {
+    return true;
+  }
+
   if (!canChainPush(entityManager, target, dir)) return false;
 
-  std::vector<std::vector<Entity*>> segments;
-  Position currentPosition = target;
-  while (true) {
-    std::vector<Entity*> segment = entityManager.collectEntitiesWithComponentAt(currentPosition, constants::PropertyType::PUSH);
-    if (segment.empty()) break;
-    if (entityManager.positionHasEntityType(currentPosition, constants::PropertyType::YOU)) break;
-    segments.push_back(segment);
-    currentPosition = utils::calculateNextPosition(currentPosition, dir);
-  }
-  entityManager.moveEntity(segments[0][0], dir);
+  entityManager.moveEntity(pushables[0], dir);
   return true;
 }
 
@@ -33,23 +63,22 @@ bool PushSystem::canChainPush(const EntityManager& entityManager, const Position
   Position current = firstPos;
   while (true) {
     std::vector<Entity*> pushables = entityManager.collectEntitiesWithComponentAt(current, constants::PropertyType::PUSH);
-    if (pushables.empty()) return true;  // end of chain -> space beyond is free
+    if (pushables.empty()) return true;
     Position next = utils::calculateNextPosition(current, dir);
     if (!entityManager.isInBounds(next)) return false;
-    // If any STOP (non-player) entity at next position -> cannot push
-    for (Entity* e : entityManager.getEntitiesAt(next)) {
-      if (e && e->isPlayerControlled()){
+
+    std::vector<Entity*> occupants = entityManager.getEntitiesAt(next);
+    std::size_t i;
+    for (i = 0; i < occupants.size(); ++i) {
+      Entity *e = occupants[i];
+      if (e != 0 && e->hasProperty(constants::PropertyType::YOU)) {
         return canChainPush(entityManager, next, dir);
-      }  
-      if (e && e->blocksMovement()) {
-        if (e->hasProperty(constants::LOCK)) {
-          for (Entity* entity : pushables) {
-            if (entity->hasProperty(constants::PropertyType::OPEN)) return true;
-          }
-        }
+      }
+      if (e != 0 && e->hasProperty(constants::PropertyType::STOP)) {
         return false;
       }
     }
+
     current = next;
   }
 }

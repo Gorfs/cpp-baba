@@ -2,8 +2,8 @@
 #define MODEL_GAMESTATE_HPP
 
 #include "Utils/Constants.hpp"
-#include "Model/Board.hpp"
-#include "Model/EntityManager.hpp"
+#include "store/Board.hpp"
+#include "manager/EntityManager.hpp"
 
 namespace model {
 
