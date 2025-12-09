@@ -86,50 +86,17 @@ class Entity {
    */
   void setPosition(const Position& pos) { _board_position = pos; }
 
-  /**
-   * @brief Adds a component to the entity.
-   *
-   * @param p the PropertyType to add (passed by value)
-   * @return True if the component was successfully added, false otherwise.
-   */
-  bool addProperty(constants::PropertyType p); 
-  /**
-   * @brief Removes a component from the entity.
-   * @param p the PropertyType to remove (passed by value)
-   * @return True if the component was successfully removed, false otherwise.
-   */
-  bool removeProperty(constants::PropertyType p);
-  
-  /**
-   * @brief Retrieves the list of components associated with this entity.
-   *
-   * @return Constant reference to the vector of PropertyType components.
-   */
-  const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
 
-  /**
-   * @brief Clears all rule-based properties from the entity.
-   * Intrinsic properties (like PUSH for TEXT objects) are restored.
-   */
+  bool addProperty(constants::PropertyType p); 
+  bool removeProperty(constants::PropertyType p);
+  const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
   void resetProperties();
 
-  /**
-   * @brief If this entity is a TEXT block representing a noun (e.g. TEXT_BABA), returns the corresponding EntityType (BABA).
-   * Returns NONE (or equivalent) if not a noun text block.
-   */
   constants::EntityType getRepresentedEntityType() const;
-
-  /**
-   * @brief If this entity is a TEXT block representing a property (e.g. TEXT_YOU), returns the corresponding PropertyType (YOU).
-   * Returns NONE (or equivalent) if not a property text block.
-   */
   constants::PropertyType getRepresentedPropertyType() const;
 
   // Helper queries derived from components
   bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
-  bool isPlayerControlled() const { return hasProperty(constants::PropertyType::YOU); }
-  bool blocksMovement() const { return hasProperty(constants::PropertyType::STOP) || hasProperty(constants::PropertyType::LOCK); }
-  bool isPushable() const { return hasProperty(constants::PropertyType::PUSH); }
   constants::EntityType getEntityType() const { return type_; }
   void setEntityType(constants::EntityType type); 
 

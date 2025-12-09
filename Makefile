@@ -13,10 +13,12 @@ OUT = app
 SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \
-		  $(wildcard $(SRC)/Controller/*.cpp) \
-		  $(wildcard $(SRC)/Config/*.cpp) \
-		  $(wildcard $(SRC)/View/*.cpp) \
-		  $(wildcard $(SRC)/Utils/*.cpp)
+          $(wildcard $(SRC)/Controller/*.cpp) \
+          $(wildcard $(SRC)/Config/*.cpp) \
+          $(wildcard $(SRC)/View/*.cpp) \
+          $(wildcard $(SRC)/Utils/*.cpp) \
+          $(wildcard $(SRC)/Rules/*.cpp)
+
 OBJECTS = $(patsubst $(SRC)/%.cpp,$(BIN)/%.o,$(SOURCES))
 OBJECTS := $(filter-out $(BIN)/Model/Components.o,$(OBJECTS))
 

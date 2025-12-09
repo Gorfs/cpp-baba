@@ -129,7 +129,7 @@ Board LevelLoader::loadFromJsonLevelsArray(const json& j, std::size_t idx) {
   if (!j.contains("levels") || !j["levels"].is_array()) {
     throw std::runtime_error("JSON does not contain a 'levels' array.");
   }
-  const auto& levels = j["levels"];
+  const nlohmann::basic_json<>& levels = j["levels"];
   if (idx >= levels.size()) {
     throw std::runtime_error("Level index out of bounds.");
   }

@@ -9,7 +9,7 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "Utils/Helpers.hpp"
+#include "Rules/RuleEngine.hpp"
 
 namespace model {
 
@@ -78,26 +78,36 @@ bool EntityManager::moveEntity(Entity* entity, constants::Direction dir) {
     Position target = utils::calculateNextPosition(current, dir);
     if (!isInBounds(target)) return false;
 
+    // Use the rule engine to decide if any property on the target tile blocks entry.
+    rules::RuleEngine &engine = rules::getGlobalRuleEngine();
+    rules::InteractionContext ctx;
+    ctx.posA = current;
+    ctx.posB = target;
+    ctx.moverHasOpen = entity->hasProperty(constants::PropertyType::OPEN);
+
     std::vector<Entity*> occupants = getEntitiesAt(target);
     bool requiresPush = false;
-    for (Entity* o : occupants) {
-        if (o && o->hasProperty(constants::PropertyType::STOP) && !o->isPlayerControlled()) {
-            return false;
-        }
-        if (o && o->hasProperty(constants::PropertyType::LOCK)) {
-            bool hasOpen = false;
-            for (Entity* e : getEntitiesAt(current)) {
-                if (e && e->hasProperty(constants::PropertyType::OPEN)) {
-                    hasOpen = true;
-                    break;
-                }
+
+    for (std::size_t i = 0; i < occupants.size(); ++i) {
+        Entity* o = occupants[i];
+        if (!o) continue;
+
+        const std::vector<constants::PropertyType> &props = o->getProperties();
+        for (std::size_t j = 0; j < props.size(); ++j) {
+            // If any property on the target tile disallows entry, movement is blocked.
+            if (!engine.canEnter(props[j], ctx)) {
+                return false;
             }
-            if (!hasOpen) return false;
         }
-        // if (o && o->blocksMovement() && !o->isPlayerControlled()) return false;
-        if (o && o->isPushable()) requiresPush = true;
+
+        // Detect PUSH via properties; actual push resolution is handled by PushSystem.
+        if (o->hasProperty(constants::PropertyType::PUSH)) {
+            requiresPush = true;
+        }
     }
+
     if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
+
     entity->setPosition(target);
     return true;
 }
@@ -241,30 +251,39 @@ constants::PropertyType EntityManager::getPropertyAt(const Position& pos) const 
 }
 
 void EntityManager::resolveInteractions() {
+  rules::RuleEngine &engine = rules::getGlobalRuleEngine();
+
   for (Entity* e1 : entities_) {
     if (!e1) continue;
 
     std::vector<Entity*> occupants = getEntitiesAt(e1->getBoardPosition());
     for (Entity* e2 : occupants) {
       if (!e2 || e1 == e2) continue;
-      checkInteractionBetween(e1, e2);
+      checkInteractionBetween(e1, e2, engine);
     }
   }
   removeDeadEntities();
 }
 
-void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2) {
-  for (constants::PropertyType p1 : e1->getProperties()) {
-    for (constants::PropertyType p2 : e2->getProperties()) {
-      utils::InteractionResult res = utils::determineInteraction(p1, p2);
+void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2, rules::RuleEngine &engine) {
+  const std::vector<constants::PropertyType> &props1 = e1->getProperties();
+  const std::vector<constants::PropertyType> &props2 = e2->getProperties();
 
-      if (res == utils::InteractionResult::KILL_FIRST || res == utils::InteractionResult::KILL_BOTH) {
+  rules::InteractionContext ctx;
+  ctx.posA = e1->getBoardPosition();
+  ctx.posB = e2->getBoardPosition();
+
+  for (std::size_t i = 0; i < props1.size(); ++i) {
+    for (std::size_t j = 0; j < props2.size(); ++j) {
+      rules::InteractionResult res = engine.resolve(props1[i], props2[j], ctx);
+
+      if (res == rules::INTERACTION_KILL_FIRST || res == rules::INTERACTION_KILL_BOTH) {
         markForDestruction(e1);
       }
-      if (res == utils::InteractionResult::KILL_SECOND || res == utils::InteractionResult::KILL_BOTH) {
+      if (res == rules::INTERACTION_KILL_SECOND || res == rules::INTERACTION_KILL_BOTH) {
         markForDestruction(e2);
       }
-      if (res == utils::InteractionResult::WIN) {
+      if (res == rules::INTERACTION_WIN) {
         board_.setWinStatus(true);
       }
     }

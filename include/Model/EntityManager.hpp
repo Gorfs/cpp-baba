@@ -6,6 +6,7 @@
 #include "Model/Position.hpp"
 #include "Model/Board.hpp"
 #include "Utils/Constants.hpp"
+#include "Rules/RuleEngine.hpp"
 
 namespace model {
 
@@ -37,6 +38,10 @@ public:
     bool moveEntity(Entity* entity, constants::Direction dir);
     void moveEntities(const std::vector<Entity*>& group, constants::Direction dir);
 
+    Board &getBoard() { return board_; }
+
+    void markForDestruction(Entity* e);
+
 private:
     Board& board_;
     std::vector<Entity*> entities_;
@@ -44,8 +49,7 @@ private:
     std::vector<Entity*> entitiesToDestroy_;
 
     void resolveInteractions();
-    void checkInteractionBetween(Entity* e1, Entity* e2);
-    void markForDestruction(Entity* e);
+    void checkInteractionBetween(Entity* e1, Entity* e2, rules::RuleEngine &engine);
     void removeDeadEntities();
 
     // Rule processing helpers
