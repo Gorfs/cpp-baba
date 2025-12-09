@@ -1,5 +1,5 @@
 #include "UI/GameView.hpp"
-#include "../../include/Model/manager/GameManager.hpp"
+#include "Model/manager/GameManager.hpp"
 #include "UI/SpriteRegistry.hpp"
 #include <algorithm>
 

@@ -1,7 +1,7 @@
 #ifndef RULES_PROPERTY_BEHAVIOR_HPP
 #define RULES_PROPERTY_BEHAVIOR_HPP
 
-#include "../store/Position.hpp"
+#include "Model/store/Position.hpp"
 #include "Utils/Constants.hpp"
 
 

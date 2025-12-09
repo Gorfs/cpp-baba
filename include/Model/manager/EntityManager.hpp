@@ -2,11 +2,11 @@
 #define MODEL_ENTITY_MANAGER_HPP
 
 #include <vector>
-#include "../store/Entity.hpp"
-#include "../store/Position.hpp"
-#include "../store/Board.hpp"
+#include "Model/store/Entity.hpp"
+#include "Model/store/Position.hpp"
+#include "Model/store/Board.hpp"
 #include "Utils/Constants.hpp"
-#include "../rules/RuleEngine.hpp"
+#include "Model/rules/RuleEngine.hpp"
 
 namespace model {
 

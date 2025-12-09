@@ -5,8 +5,8 @@
 #include <vector>
 #include <nlohmann/json.hpp>
 
-#include "../../include/Model/store/Board.hpp"
-#include "../../include/Model/store/Entity.hpp"
+#include "Model/store/Board.hpp"
+#include "Model/store/Entity.hpp"
 #include "Model/store/EntityRegistry.hpp"
 
 using json = nlohmann::json;

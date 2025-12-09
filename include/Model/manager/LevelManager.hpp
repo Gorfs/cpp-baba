@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "../store/Board.hpp"
+#include "Model/store/Board.hpp"
 #include "EntityManager.hpp"
 #include "Utils/LevelLoader.hpp"
 

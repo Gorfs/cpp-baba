@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../store/Board.hpp"
+#include "Model/store/Board.hpp"
 #include "EntityManager.hpp"
 #include "Model/GameState.hpp"
 #include "LevelManager.hpp"

@@ -1,9 +1,9 @@
 #include "Model/PushSystem.hpp"
-#include "../../include/Model/manager/EntityManager.hpp"
+#include "Model/manager/EntityManager.hpp"
 
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
-#include "../../include/Model/rules/RuleEngine.hpp"
+#include "Model/rules/RuleEngine.hpp"
 #include <iostream>
 
 namespace model {

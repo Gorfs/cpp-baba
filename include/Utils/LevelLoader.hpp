@@ -3,8 +3,8 @@
 
 #include <string>
 
-#include "../Model/store/Board.hpp"
-#include "../Model/manager/EntityManager.hpp"
+#include "Model/store/Board.hpp"
+#include "Model/manager/EntityManager.hpp"
 
 namespace utils {
 
