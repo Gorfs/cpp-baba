@@ -1,9 +1,9 @@
 #include "Model/PushSystem.hpp"
-#include "Model/EntityManager.hpp"
+#include "../../include/Model/manager/EntityManager.hpp"
 
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
-#include "Rules/RuleEngine.hpp"
+#include "../../include/Model/rules/RuleEngine.hpp"
 #include <iostream>
 
 namespace model {
@@ -19,6 +19,7 @@ static bool resolveTileEntry(EntityManager &entityManager,
   ctx.posA = from;
   ctx.posB = to;
   ctx.moverHasOpen = mover->hasProperty(constants::PropertyType::OPEN);
+  ctx.entityManager = &entityManager;
 
   rules::RuleEngine &engine = rules::getGlobalRuleEngine();
 

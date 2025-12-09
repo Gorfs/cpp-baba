@@ -1,6 +1,6 @@
-#include "Model/Board.hpp"
+#include "../../../include/Model/store/Board.hpp"
 
-#include "Model/Position.hpp"
+#include "../../../include/Model/store/Position.hpp"
 
 namespace model {
 

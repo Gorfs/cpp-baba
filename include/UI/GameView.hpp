@@ -3,10 +3,10 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "Model/Board.hpp"
-#include "Model/Entity.hpp"
+#include "../Model/store/Board.hpp"
+#include "../Model/store/Entity.hpp"
 #include "UI/AssetLoader.hpp"
-#include "Model/GameManager.hpp"
+#include "../Model/manager/GameManager.hpp"
 
 namespace ui {
 

@@ -1,8 +1,8 @@
 #ifndef MODEL_BOARD_HPP
 #define MODEL_BOARD_HPP
 
-#include "Model/Entity.hpp"
-#include "Model/Position.hpp"
+#include "Entity.hpp"
+#include "Position.hpp"
 
 namespace model {
 

@@ -1,6 +1,6 @@
 #ifndef UTILS_HELPERS_HPP
 #define UTILS_HELPERS_HPP
-#include "Model/Position.hpp"
+#include "../Model/store/Position.hpp"
 #include "Utils/Constants.hpp"
 
 namespace utils{

@@ -4,10 +4,10 @@
 #include <string>
 #include <vector>
 
-#include "Model/Board.hpp"
-#include "Model/EntityManager.hpp"
+#include "../store/Board.hpp"
+#include "EntityManager.hpp"
 #include "Model/GameState.hpp"
-#include "Model/LevelManager.hpp"
+#include "LevelManager.hpp"
 #include "Model/UndoManager.hpp"
 
 namespace model {

@@ -1,5 +1,5 @@
 #include "Model/GameState.hpp"
-#include "Model/EntityManager.hpp"
+#include "../../include/Model/manager/EntityManager.hpp"
 
 namespace model {
 

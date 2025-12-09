@@ -1,4 +1,4 @@
-#include "Model/GameManager.hpp"
+#include "../../../include/Model/manager/GameManager.hpp"
 
 #include "Model/PullSystem.hpp"
 #include "Utils/Helpers.hpp"

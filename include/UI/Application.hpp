@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "Controller/GameController.hpp"
-#include "Model/GameManager.hpp"
+#include "../Model/manager/GameManager.hpp"
 #include "UI/AssetLoader.hpp"
 #include "UI/GameView.hpp"
 #include "UI/MenuView.hpp"
@@ -32,7 +32,7 @@ private:
   bool pauseFontLoaded_;
 
   void drawPauseOverlay();
-  void drawMainMenu();
+  void drawMainMenu() const;
   void handleMenuEvent(const sf::Event &event);
 
   // Map an SFML event to controller input (keeps mapping local to UI)

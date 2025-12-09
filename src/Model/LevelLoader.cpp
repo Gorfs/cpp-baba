@@ -5,9 +5,9 @@
 #include <nlohmann/json.hpp>
 #include <vector>
 
-#include "Model/Board.hpp"
-#include "Model/Entity.hpp"
-#include "Model/EntityRegistry.hpp"
+#include "../../include/Model/store/Board.hpp"
+#include "../../include/Model/store/Entity.hpp"
+#include "Model/store/EntityRegistry.hpp"
 #include "Utils/Constants.hpp"
 #include "Utils/Logger.hpp"
 

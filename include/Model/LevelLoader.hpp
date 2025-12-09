@@ -4,7 +4,7 @@
 #include <nlohmann/json.hpp>
 #include <string>
 
-#include "Model/Board.hpp"
+#include "store/Board.hpp"
 
 namespace model {
 

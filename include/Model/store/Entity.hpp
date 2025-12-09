@@ -4,7 +4,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "Model/Position.hpp"
+#include "Position.hpp"
 #include "Utils/Constants.hpp"
 
 namespace model {

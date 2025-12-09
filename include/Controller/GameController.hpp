@@ -1,7 +1,7 @@
 #ifndef CONTROLLER_GAMECONTROLLER_HPP
 #define CONTROLLER_GAMECONTROLLER_HPP
 
-#include "Model/GameManager.hpp"
+#include "../Model/manager/GameManager.hpp"
 
 namespace controller {
 

@@ -1,15 +1,11 @@
-#include "Model/EntityManager.hpp"
-#include "Model/Board.hpp"
+#include "Model/store/Board.hpp"
+#include "Model/rules/RuleEngine.hpp"
+#include "Model/manager/EntityManager.hpp"
 #include "Model/PushSystem.hpp"
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
-#include <stdexcept>
 #include <iostream>
-#include <functional>
-#include <iostream>
-#include <stdexcept>
 
-#include "Rules/RuleEngine.hpp"
 
 namespace model {
 
@@ -84,6 +80,7 @@ bool EntityManager::moveEntity(Entity* entity, constants::Direction dir) {
     ctx.posA = current;
     ctx.posB = target;
     ctx.moverHasOpen = entity->hasProperty(constants::PropertyType::OPEN);
+    ctx.entityManager = this;
 
     std::vector<Entity*> occupants = getEntitiesAt(target);
     bool requiresPush = false;
