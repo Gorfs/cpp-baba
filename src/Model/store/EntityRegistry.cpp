@@ -1,5 +1,4 @@
 #include "Model/store/EntityRegistry.hpp"
-#include "include/Model/store/EntityRegistry.hpp"
 
 namespace model {
 namespace {
