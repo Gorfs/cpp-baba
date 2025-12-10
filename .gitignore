@@ -5,3 +5,6 @@ app
 compile_flags.txt
 include/.DS_Store
 src/.DS_Store
+*.out
+*.aux
+*.log

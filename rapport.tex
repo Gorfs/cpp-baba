@@ -1,0 +1,137 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+\title{Rapport de Projet -- Jeu Baba Is You}
+\author{Matheo L.}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+Ce rapport présente le développement du jeu \textit{Baba Is You}, en détaillant les fonctionnalités réalisées, les choix architecturaux, les problèmes rencontrés, et l'état des extensions envisagées.
+
+\section{Fonctionnalités traitées}
+\begin{itemize}[label=--]
+  \item Moteur de jeu avec gestion des règles dynamiques.
+  \item Interface graphique basique pour l'affichage du plateau.
+  \item Système de déplacement et d'interaction des entités.
+  \item Chargement de niveaux à partir de fichiers.
+\end{itemize}
+
+\section{Aspects significatifs}
+\begin{itemize}[label=--]
+  \item Architecture modulaire facilitant l'ajout de nouvelles règles.
+  \item Utilisation d'un système d'événements pour la gestion des interactions.
+  \item Séparation claire entre logique de jeu et affichage.
+\end{itemize}
+
+\section{Problèmes connus}
+\begin{itemize}[label=--]
+  \item Quelques bugs d'affichage lors de la modification rapide des règles.
+  \item Gestion incomplète des collisions complexes.
+  \item Optimisation du rendu non finalisée.
+\end{itemize}
+
+\section{Extensions non implémentées}
+\begin{itemize}[label=--]
+  \item Mode multijoueur.
+  \item Création et édition de niveaux via l'interface.
+  \item Système de sauvegarde avancé.
+\end{itemize}
+
+\section{Architecture -- Diagramme UML}
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{uml-diagram.png}
+  \caption{Diagramme UML simplifié de l'architecture du jeu}
+\end{figure}
+
+\vspace{1em}
+Le diagramme ci-dessus présente les principales classes et leurs relations. Il permet de comprendre la structure générale du projet.
+
+\section{Conclusion}
+Le projet couvre les fonctionnalités essentielles du jeu. L'architecture permet une évolution future, malgré quelques limitations et extensions non réalisées.
+
+
+flux de données :
+
+Input → InputMapper → Controller → Model (change état)
+                                      ↓
+                                  notifyObservers()
+                                      ↓
+                        Application::onGameStateChanged()
+                                      ↓
+                              getRenderData() (DTO)
+                                      ↓
+                          Renderer → GameView → SFML
+
+
+Utilisateur appuie sur ↑
+         │
+    InputMapper
+         │ (SFML Event → Input::Up)
+         ↓
+   GameController
+         │ (Input → Direction::Up)
+         ↓
+    GameManager
+         │ playerMove(Up)
+         │ - moveEntities() ou tryPull()
+         │ - update()
+         │ - notifyObservers() ←──────┐
+         │                             │
+         ↓                             │
+    Application                        │
+         │ onGameStateChanged()        │
+         │ (notification reçue)        │
+         ↓                             │
+    render()                           │
+         │ getRenderData() ────────────┘
+         │ (récupère le DTO)
+         ↓
+    Renderer.renderGame(DTO)
+         │
+         ↓
+    GameView.render(DTO)
+         │ (affiche avec SFML)
+         ↓
+    Écran mis à jour ✅
+
+observer :
+
+Model (GameManager)           Application (Observer)
+     │                               │
+     │  1. playerMove(dir)          │
+     ├──────────────────────────────►│
+     │  2. notifyObservers()        │
+     ├──────────────────────────────►│
+     │  3. onGameStateChanged()     │
+     │                               │
+     │                          (re-render)
+
+
+
+DTO :
+
+GameManager                    GameView
+     │                              │
+     │  getRenderData()             │
+     ├─────────────────────────────►│
+     │  GameRenderData {            │
+     │    entities: [{               │
+     │      type: BABA,              │
+     │      position: (2,7)          │
+     │    }],                        │
+     │    boardWidth: 20,            │
+     │    boardHeight: 15            │
+     │  }                            │
+     └─────────────────────────────►│
+
+\end{document}
