@@ -3,8 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include "Model/manager/GameManager.hpp"
-#include "UI/GameView.hpp"
-#include "UI/MenuView.hpp"
+#include "UI/View/GameView.hpp"
+#include "UI/View/MenuView.hpp"
 
 namespace ui {
 

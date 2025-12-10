@@ -1,5 +1,5 @@
-#include "UI/AssetLoader.hpp"
-#include "UI/SpriteRegistry.hpp"
+#include "UI/Assets/AssetLoader.hpp"
+#include "UI/Assets/SpriteRegistry.hpp"
 #include "Utils/Constants.hpp"
 #include "Utils/Logger.hpp"
 #include <stdexcept>

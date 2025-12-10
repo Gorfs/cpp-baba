@@ -1,4 +1,4 @@
-#include "UI/MenuView.hpp"
+#include "UI/View/MenuView.hpp"
 
 #include "Utils/Constants.hpp"
 
@@ -6,7 +6,6 @@ namespace ui {
 
 MenuView::MenuView(sf::RenderWindow& window, sf::Font& font)
     : window_(window), font_(font), selectedItemIndex_(0) {
-  // Do not initialize text objects here - wait for init()
 }
 
 void MenuView::init() {

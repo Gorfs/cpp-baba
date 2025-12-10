@@ -1,6 +1,6 @@
-#include "UI/GameView.hpp"
+#include "UI/View/GameView.hpp"
 #include "Model/manager/GameManager.hpp"
-#include "UI/SpriteRegistry.hpp"
+#include "UI/Assets/SpriteRegistry.hpp"
 #include <algorithm>
 
 namespace ui {

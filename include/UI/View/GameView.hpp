@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "Model/store/Entity.hpp"
-#include "UI/AssetLoader.hpp"
+#include "UI/Assets/AssetLoader.hpp"
 #include "Model/manager/GameManager.hpp"
 
 namespace ui {

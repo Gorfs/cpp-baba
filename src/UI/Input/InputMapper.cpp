@@ -1,4 +1,4 @@
-#include "UI/InputMapper.hpp"
+#include "UI/Input/InputMapper.hpp"
 
 namespace ui {
 

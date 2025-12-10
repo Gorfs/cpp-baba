@@ -5,11 +5,11 @@
 
 #include "Controller/GameController.hpp"
 #include "../Model/manager/GameManager.hpp"
-#include "UI/AssetLoader.hpp"
-#include "UI/GameView.hpp"
-#include "UI/MenuView.hpp"
-#include "UI/Renderer.hpp"
-#include "UI/InputMapper.hpp"
+#include "UI/Assets/AssetLoader.hpp"
+#include "UI/View/GameView.hpp"
+#include "UI/View/MenuView.hpp"
+#include "UI/View/Renderer.hpp"
+#include "UI/Input/InputMapper.hpp"
 
 namespace ui {
 

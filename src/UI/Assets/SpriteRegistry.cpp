@@ -1,4 +1,4 @@
-#include "UI/SpriteRegistry.hpp"
+#include "UI/Assets/SpriteRegistry.hpp"
 
 namespace ui {
 namespace {
