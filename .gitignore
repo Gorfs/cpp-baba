@@ -8,3 +8,4 @@ src/.DS_Store
 *.out
 *.aux
 *.log
+*.toc

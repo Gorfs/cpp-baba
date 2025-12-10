@@ -1,78 +1,116 @@
 \documentclass[a4paper,12pt]{article}
 \usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
 \usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes}
+
 \geometry{margin=2.5cm}
 
-\title{Rapport de Projet -- Jeu Baba Is You}
+\title{\textbf{Rapport de Projet}\\\large Jeu Baba Is You}
 \author{Matheo L.}
 \date{\today}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=cyan,
+}
 
 \begin{document}
 
 \maketitle
+\tableofcontents
+\newpage
 
 \section{Introduction}
-Ce rapport présente le développement du jeu \textit{Baba Is You}, en détaillant les fonctionnalités réalisées, les choix architecturaux, les problèmes rencontrés, et l'état des extensions envisagées.
+Ce rapport présente le développement du jeu \textit{You is Baba}, en détaillant les fonctionnalités réalisées, les choix architecturaux, les problèmes rencontrés et l'état des extensions envisagées.
+
+Nous utilisons le langage C++ avec la bibliothèque SFML pour l'interface graphique. Nous avons également utilisé des bibliothèques externes pour la gestion des niveaux en JSON, le formatage du code ainsi que les tests.
 
 \section{Fonctionnalités traitées}
-\begin{itemize}[label=--]
-  \item Moteur de jeu avec gestion des règles dynamiques.
-  \item Interface graphique basique pour l'affichage du plateau.
-  \item Système de déplacement et d'interaction des entités.
-  \item Chargement de niveaux à partir de fichiers.
+\begin{itemize}
+  \item Moteur de jeu avec gestion des règles dynamiques
+  \item Interface graphique basique pour l'affichage du plateau
+  \item Système de déplacement et d'interaction des entités
+  \item Chargement de niveaux à partir de fichiers
+  \item Gestion des états du jeu (menu, pause, jeu actif)
+  \item Autres fonctionnalités mineures
 \end{itemize}
 
 \section{Aspects significatifs}
-\begin{itemize}[label=--]
-  \item Architecture modulaire facilitant l'ajout de nouvelles règles.
-  \item Utilisation d'un système d'événements pour la gestion des interactions.
-  \item Séparation claire entre logique de jeu et affichage.
+\begin{itemize}
+  \item \textbf{Architecture modulaire} facilitant l'ajout de nouvelles règles, grâce au pattern \textit{Strategy}
+  \item \textbf{Implémentation du pattern Observer} pour la mise à jour de l'interface graphique
+  \item \textbf{Système d'événements} pour la gestion des interactions, permettant une séparation claire entre logique de jeu et affichage
 \end{itemize}
 
-\section{Problèmes connus}
-\begin{itemize}[label=--]
-  \item Quelques bugs d'affichage lors de la modification rapide des règles.
-  \item Gestion incomplète des collisions complexes.
-  \item Optimisation du rendu non finalisée.
+\section{Problèmes rencontrés}
+Nous avons rencontré de nombreux problèmes durant le développement, qu'ils soient mineurs ou majeurs. En voici quelques-uns:
+
+\begin{itemize}
+  \item \textbf{Architecture initiale}: Nous avons longuement hésité sur l'architecture du projet, et plus précisément sur la manière de gérer les entités et les règles du jeu. Après plusieurs itérations, nous avons opté pour une approche basée sur des composants, ce qui a permis une plus grande flexibilité.
+  \item \textbf{Synchronisation}: La coordination entre le modèle et la vue a nécessité l'implémentation du pattern Observer.
+  \item \textbf{Gestion mémoire}: L'utilisation de pointeurs intelligents en C++ a demandé une attention particulière.
 \end{itemize}
 
 \section{Extensions non implémentées}
-\begin{itemize}[label=--]
-  \item Mode multijoueur.
-  \item Création et édition de niveaux via l'interface.
-  \item Système de sauvegarde avancé.
+\begin{itemize}
+  \item Création et édition de niveaux via l'interface
+  \item Système de sauvegarde avancé
+  \item Effets sonores et musique de fond
+  \item Améliorations graphiques et animations
 \end{itemize}
 
-\section{Architecture -- Diagramme UML}
+\section{Architecture \textendash{} Diagramme UML}
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.8\textwidth]{uml-diagram.png}
-  \caption{Diagramme UML simplifié de l'architecture du jeu}
+  \includegraphics[width=0.9\textwidth]{uml-diagram.png}
+  \caption{Diagramme UML simplifié de l'architecture du jeu}\label{fig:uml}
 \end{figure}
 
-\vspace{1em}
-Le diagramme ci-dessus présente les principales classes et leurs relations. Il permet de comprendre la structure générale du projet.
+Le diagramme ci-dessus (Figure~\ref{fig:uml}) présente les principales classes et leurs relations. Il permet de comprendre la structure générale du projet.
 
-\section{Conclusion}
-Le projet couvre les fonctionnalités essentielles du jeu. L'architecture permet une évolution future, malgré quelques limitations et extensions non réalisées.
+\section{Flux de données}
+Le flux de données dans l'application suit le schéma MVC (Modèle-Vue-Contrôleur).
 
+\subsection{Schéma général}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1.5cm,
+  box/.style={rectangle, draw, minimum width=3cm, minimum height=1cm, align=center},
+  arrow/.style={-Stealth, thick}
+]
+  \node[box] (input) {Input};
+  \node[box, below of=input] (mapper) {InputMapper};
+  \node[box, below of=mapper] (controller) {Controller};
+  \node[box, below of=controller] (model) {Model\\(change état)};
+  \node[box, right of=model, xshift=3cm] (notify) {notifyObservers()};
+  \node[box, below of=notify] (app) {Application::\\onGameStateChanged()};
+  \node[box, below of=app] (dto) {getRenderData()\\(DTO)};
+  \node[box, below of=dto] (renderer) {Renderer};
+  \node[box, below of=renderer] (view) {GameView};
+  \node[box, below of=view] (sfml) {SFML};
 
-flux de données :
+  \draw[arrow] (input) -- (mapper);
+  \draw[arrow] (mapper) -- (controller);
+  \draw[arrow] (controller) -- (model);
+  \draw[arrow] (model) -- (notify);
+  \draw[arrow] (notify) -- (app);
+  \draw[arrow] (app) -- (dto);
+  \draw[arrow] (dto) -- (renderer);
+  \draw[arrow] (renderer) -- (view);
+  \draw[arrow] (view) -- (sfml);
+\end{tikzpicture}
+\end{center}
 
-Input → InputMapper → Controller → Model (change état)
-                                      ↓
-                                  notifyObservers()
-                                      ↓
-                        Application::onGameStateChanged()
-                                      ↓
-                              getRenderData() (DTO)
-                                      ↓
-                          Renderer → GameView → SFML
-
-
+\subsection{Flux détaillé d'une interaction utilisateur}
+\begin{verbatim}
 Utilisateur appuie sur ↑
          │
     InputMapper
@@ -102,28 +140,28 @@ Utilisateur appuie sur ↑
     GameView.render(DTO)
          │ (affiche avec SFML)
          ↓
-    Écran mis à jour ✅
+    Écran mis à jour
+\end{verbatim}
 
-observer :
-
+\subsection{Pattern Observer}
+\begin{verbatim}
 Model (GameManager)           Application (Observer)
      │                               │
      │  1. playerMove(dir)          │
-     ├──────────────────────────────►│
+     ├──────────────────────────────>│
      │  2. notifyObservers()        │
-     ├──────────────────────────────►│
+     ├──────────────────────────────>│
      │  3. onGameStateChanged()     │
      │                               │
-     │                          (re-render)
+     │                          (rerender)
+\end{verbatim}
 
-
-
-DTO :
-
+\subsection{Data Transfer Object (DTO)}
+\begin{verbatim}
 GameManager                    GameView
      │                              │
      │  getRenderData()             │
-     ├─────────────────────────────►│
+     ├─────────────────────────────>│
      │  GameRenderData {            │
      │    entities: [{               │
      │      type: BABA,              │
@@ -132,6 +170,12 @@ GameManager                    GameView
      │    boardWidth: 20,            │
      │    boardHeight: 15            │
      │  }                            │
-     └─────────────────────────────►│
+     └─────────────────────────────>│
+\end{verbatim}
+
+\section{Conclusion}
+Le projet couvre les fonctionnalités essentielles du jeu \textit{Baba Is You}. L'architecture mise en place, basée sur les patterns \textit{Strategy} et \textit{Observer}, permet une évolution future facilitée. Malgré quelques limitations et extensions non réalisées, le système est robuste et maintenable.
+
+Les choix architecturaux effectués ont permis une séparation claire des responsabilités et une grande flexibilité pour l'ajout de nouvelles fonctionnalités.
 
 \end{document}
