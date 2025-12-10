@@ -5,6 +5,7 @@
 
 #include "Controller/GameController.hpp"
 #include "../Model/manager/GameManager.hpp"
+#include "../Model/IGameObserver.hpp"
 #include "UI/Assets/AssetLoader.hpp"
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
@@ -13,13 +14,16 @@
 
 namespace ui {
 
-class Application {
+class Application : public model::IGameObserver {
 public:
   Application();
   ~Application();
   int run();
   Application(const Application &) = delete;
   Application &operator=(const Application &) = delete;
+
+  // IGameObserver implementation
+  void onGameStateChanged() override;
 
 private:
   sf::RenderWindow window_;

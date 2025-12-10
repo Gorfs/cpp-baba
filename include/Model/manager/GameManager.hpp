@@ -9,6 +9,10 @@
 #include "Model/GameState.hpp"
 #include "LevelManager.hpp"
 #include "Model/UndoManager.hpp"
+#include "Model/IGameObserver.hpp"
+#include "Model/GameRenderData.hpp"
+#include "Model/IGameObserver.hpp"
+#include "Model/GameRenderData.hpp"
 
 namespace model {
 
@@ -44,6 +48,13 @@ class GameManager {
   std::size_t getCurrentLevelIndex() const { return currentLevelIndex_; }
   bool undoLastMove();
 
+  // Observer pattern
+  void addObserver(IGameObserver* observer);
+  void removeObserver(IGameObserver* observer);
+  
+  // Data for rendering (DTO)
+  GameRenderData getRenderData() const;
+
  private:
   Board board_;
   EntityManager entityManager_;
@@ -52,7 +63,10 @@ class GameManager {
   model::LevelManager levelManager_{"levels/levels.json"};
   std::size_t currentLevelIndex_ = 0;
   bool ctrlModifier_ = false;
+  std::vector<IGameObserver*> observers_;
+  
   void updateWinCondition();
+  void notifyObservers();
 };
 
 }  // namespace model

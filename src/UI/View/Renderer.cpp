@@ -14,13 +14,13 @@ void Renderer::renderMenu() {
 
 void Renderer::renderGame(const model::GameManager& gameManager) {
   window_.clear();
-  gameView_.render(gameManager);
+  gameView_.render(gameManager.getRenderData());
   window_.display();
 }
 
 void Renderer::renderPausedGame(const model::GameManager& gameManager) {
   window_.clear();
-  gameView_.render(gameManager);
+  gameView_.render(gameManager.getRenderData());
   drawPauseOverlay();
   window_.display();
 }

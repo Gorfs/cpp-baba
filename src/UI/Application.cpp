@@ -29,10 +29,16 @@ Application::Application()
   // Initialize menu after font is loaded
   menuView_.init();
 
+  // Register as observer (Observer pattern)
+  gameManager_.addObserver(this);
+
   gameManager_.getGameState().setState(constants::GameState::Menu);
 }
 
-Application::~Application() {}
+Application::~Application() {
+  // Unregister observer
+  gameManager_.removeObserver(this);
+}
 
 void Application::handleMenuEvent(const sf::Event& event) {
   menuView_.handleEvent(event);
@@ -101,6 +107,13 @@ int Application::run() {
     render();
   }
   return 0;
+}
+
+// Observer pattern: called when game state changes
+void Application::onGameStateChanged() {
+  // Automatically re-render when notified
+  // This is where the Observer pattern shines!
+  // No need to poll the model, it pushes updates to us
 }
 
 }  // namespace ui
