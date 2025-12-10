@@ -111,66 +111,66 @@ Le flux de données dans l'application suit le schéma MVC (Modèle-Vue-Contrôl
 
 \subsection{Flux détaillé d'une interaction utilisateur}
 \begin{verbatim}
-Utilisateur appuie sur ↑
-         │
+Utilisateur appuie sur fleche haut
+         |
     InputMapper
-         │ (SFML Event → Input::Up)
-         ↓
+         | (SFML Event -> Input::Up)
+         v
    GameController
-         │ (Input → Direction::Up)
-         ↓
+         | (Input -> Direction::Up)
+         v
     GameManager
-         │ playerMove(Up)
-         │ - moveEntities() ou tryPull()
-         │ - update()
-         │ - notifyObservers() ←──────┐
-         │                             │
-         ↓                             │
-    Application                        │
-         │ onGameStateChanged()        │
-         │ (notification reçue)        │
-         ↓                             │
-    render()                           │
-         │ getRenderData() ────────────┘
-         │ (récupère le DTO)
-         ↓
+         | playerMove(Up)
+         | - moveEntities() ou tryPull()
+         | - update()
+         | - notifyObservers() <----------+
+         |                                 |
+         v                                 |
+    Application                            |
+         | onGameStateChanged()            |
+         | (notification recue)            |
+         v                                 |
+    render()                               |
+         | getRenderData() ----------------+
+         | (recupere le DTO)
+         v
     Renderer.renderGame(DTO)
-         │
-         ↓
+         |
+         v
     GameView.render(DTO)
-         │ (affiche avec SFML)
-         ↓
-    Écran mis à jour
+         | (affiche avec SFML)
+         v
+    Ecran mis a jour
 \end{verbatim}
 
 \subsection{Pattern Observer}
 \begin{verbatim}
 Model (GameManager)           Application (Observer)
-     │                               │
-     │  1. playerMove(dir)          │
-     ├──────────────────────────────>│
-     │  2. notifyObservers()        │
-     ├──────────────────────────────>│
-     │  3. onGameStateChanged()     │
-     │                               │
-     │                          (rerender)
+     |                               |
+     |  1. playerMove(dir)          |
+     +------------------------------>|
+     |  2. notifyObservers()        |
+     +------------------------------>|
+     |  3. onGameStateChanged()     |
+     |                               |
+     |                          (re-render)
 \end{verbatim}
 
 \subsection{Data Transfer Object (DTO)}
 \begin{verbatim}
 GameManager                    GameView
-     │                              │
-     │  getRenderData()             │
-     ├─────────────────────────────>│
-     │  GameRenderData {            │
-     │    entities: [{               │
-     │      type: BABA,              │
-     │      position: (2,7)          │
-     │    }],                        │
-     │    boardWidth: 20,            │
-     │    boardHeight: 15            │
-     │  }                            │
-     └─────────────────────────────>│
+     |                              |
+     |  getRenderData()             |
+     +----------------------------->|
+     |  GameRenderData {            |
+     |    entities: [{               |
+     |      type: BABA,              |
+     |      position: (2,7)          |
+     |    }],                        |
+     |    boardWidth: 20,            |
+     |    boardHeight: 15            |
+     |  }                            |
+     +----------------------------->|
 \end{verbatim}
 
 \section{Conclusion}
