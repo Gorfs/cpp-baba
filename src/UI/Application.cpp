@@ -1,4 +1,6 @@
 #include "UI/Application.hpp"
+#include "Utils/Constants.hpp"
+#include "Utils/Logger.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -19,11 +21,11 @@ Application::Application()
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
-    throw std::runtime_error("Failed to load assets.");
+    utils::log(utils::LogLevel::ERROR, "Failed to load assets.");
   }
 
   if (!pauseFont_.loadFromFile("assets/arial.ttf")) {
-    throw std::runtime_error("Failed to load font.");
+    utils::log(utils::LogLevel::ERROR, "Failed to load font.");
   }
 
   // Initialize menu after font is loaded
@@ -94,9 +96,9 @@ void Application::render() {
   if (gameManager_.getGameState().isMenu()) {
     renderer_.renderMenu();
   } else if (gameManager_.getGameState().isPaused()) {
-    renderer_.renderPausedGame(gameManager_);
+    renderer_.renderPausedGame(gameManager_.getRenderData());
   } else {
-    renderer_.renderGame(gameManager_);
+    renderer_.renderGame(gameManager_.getRenderData());
   }
 }
 
@@ -111,9 +113,6 @@ int Application::run() {
 
 // Observer pattern: called when game state changes
 void Application::onGameStateChanged() {
-  // Automatically re-render when notified
-  // This is where the Observer pattern shines!
-  // No need to poll the model, it pushes updates to us
 }
 
 }  // namespace ui

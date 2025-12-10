@@ -2,7 +2,7 @@
 #define UI_RENDERER_HPP
 
 #include <SFML/Graphics.hpp>
-#include "Model/manager/GameManager.hpp"
+#include "Model/GameRenderData.hpp"
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
 
@@ -18,8 +18,8 @@ class Renderer {
   Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, sf::Font& pauseFont);
 
   void renderMenu();
-  void renderGame(const model::GameManager& gameManager);
-  void renderPausedGame(const model::GameManager& gameManager);
+  void renderGame(const model::GameRenderData& renderData);
+  void renderPausedGame(const model::GameRenderData& renderData);
 
  private:
   sf::RenderWindow& window_;

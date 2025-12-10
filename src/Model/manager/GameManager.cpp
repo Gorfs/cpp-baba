@@ -129,10 +129,10 @@ GameRenderData GameManager::getRenderData() const {
   GameRenderData data;
   data.boardWidth = board_.getWidth();
   data.boardHeight = board_.getHeight();
-  
+
   const std::vector<Entity*>& entities = entityManager_.getAllEntities();
   data.entities.reserve(entities.size());
-  
+
   for (const Entity* entity : entities) {
     if (entity) {
       EntityRenderInfo info;
@@ -141,7 +141,7 @@ GameRenderData GameManager::getRenderData() const {
       data.entities.push_back(info);
     }
   }
-  
+
   return data;
 }
 

@@ -20,7 +20,7 @@ struct EntityRenderInfo {
 /**
  * @struct GameRenderData
  * @brief Data Transfer Object (DTO) for rendering
- * 
+ *
  * This DTO contains only the data needed for rendering,
  * decoupling the View from the Model (MVC principle).
  */

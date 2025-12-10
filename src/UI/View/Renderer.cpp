@@ -12,15 +12,15 @@ void Renderer::renderMenu() {
   window_.display();
 }
 
-void Renderer::renderGame(const model::GameManager& gameManager) {
+void Renderer::renderGame(const model::GameRenderData& renderData) {
   window_.clear();
-  gameView_.render(gameManager.getRenderData());
+  gameView_.render(renderData);
   window_.display();
 }
 
-void Renderer::renderPausedGame(const model::GameManager& gameManager) {
+void Renderer::renderPausedGame(const model::GameRenderData& renderData) {
   window_.clear();
-  gameView_.render(gameManager.getRenderData());
+  gameView_.render(renderData);
   drawPauseOverlay();
   window_.display();
 }

@@ -6,7 +6,7 @@ namespace model {
 /**
  * @interface IGameObserver
  * @brief Observer interface for game state changes
- * 
+ *
  * Classes implementing this interface will be notified
  * when the game state changes (Observer pattern).
  */

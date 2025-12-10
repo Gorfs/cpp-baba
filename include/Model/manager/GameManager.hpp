@@ -51,7 +51,7 @@ class GameManager {
   // Observer pattern
   void addObserver(IGameObserver* observer);
   void removeObserver(IGameObserver* observer);
-  
+
   // Data for rendering (DTO)
   GameRenderData getRenderData() const;
 
@@ -64,7 +64,7 @@ class GameManager {
   std::size_t currentLevelIndex_ = 0;
   bool ctrlModifier_ = false;
   std::vector<IGameObserver*> observers_;
-  
+
   void updateWinCondition();
   void notifyObservers();
 };

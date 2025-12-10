@@ -31,13 +31,13 @@ bool compareZIndex(const model::EntityRenderInfo& a, const model::EntityRenderIn
 
 void GameView::render(const model::GameRenderData& renderData) {
   // Render background
-  this->renderBackground(assets_->getBackgroundSand(), 
+  this->renderBackground(assets_->getBackgroundSand(),
                         {renderData.boardWidth, renderData.boardHeight});
-  
+
   // Sort entities by zIndex
   std::vector<model::EntityRenderInfo> sortableEntities = renderData.entities;
   std::sort(sortableEntities.begin(), sortableEntities.end(), compareZIndex);
-  
+
   // Draw entities
   for (const model::EntityRenderInfo& entityInfo : sortableEntities) {
     drawEntity(entityInfo);
