@@ -15,10 +15,6 @@ class GameView {
 
   void render(const model::GameManager& gameManager);
 
-  void clear();
-
-  void display();
-
   void renderBackground(sf::Texture& backgroundTexture,
                         const std::pair<int, int>& boardSize);
 

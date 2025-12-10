@@ -9,10 +9,6 @@ GameView::GameView(sf::RenderWindow& window, ui::AssetLoader* assets)
   : window_(window), assets_(assets) {
 }
 
-void GameView::clear() { window_.clear(); }
-
-void GameView::display() { window_.display(); }
-
 void GameView::renderBackground(sf::Texture& backgroundTexture,
                                 const std::pair<int, int>& boardSize) {
   sf::RectangleShape background(sf::Vector2f(

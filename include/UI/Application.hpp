@@ -8,6 +8,8 @@
 #include "UI/AssetLoader.hpp"
 #include "UI/GameView.hpp"
 #include "UI/MenuView.hpp"
+#include "UI/Renderer.hpp"
+#include "UI/InputMapper.hpp"
 
 namespace ui {
 
@@ -24,19 +26,15 @@ private:
   model::GameManager gameManager_;
   controller::GameController controller_;
   ui::AssetLoader assets_;
+  sf::Font pauseFont_;  // Must be before menuView_ and renderer_
   ui::GameView gameView_;
+  ui::MenuView menuView_;
+  ui::Renderer renderer_;
 
-  // menuView_ doit être déclaré AVANT pauseFont_ pour être détruit APRÈS
-  ui::MenuView *menuView_;
-  sf::Font pauseFont_;
-  bool pauseFontLoaded_;
-
-  void drawPauseOverlay();
-  void drawMainMenu() const;
+  void handleEvents();
   void handleMenuEvent(const sf::Event &event);
-
-  // Map an SFML event to controller input (keeps mapping local to UI)
-  controller::Input mapEventToInput(const sf::Event &event) const;
+  void update();
+  void render();
 };
 
 } // namespace ui
