@@ -5,13 +5,16 @@
 
 #include "Controller/GameController.hpp"
 #include "../Model/manager/GameManager.hpp"
-#include "UI/AssetLoader.hpp"
-#include "UI/GameView.hpp"
-#include "UI/MenuView.hpp"
+#include "../Model/IGameObserver.hpp"
+#include "UI/Assets/AssetLoader.hpp"
+#include "UI/View/GameView.hpp"
+#include "UI/View/MenuView.hpp"
+#include "UI/View/Renderer.hpp"
+#include "UI/Input/InputMapper.hpp"
 
 namespace ui {
 
-class Application {
+class Application : public model::IGameObserver {
 public:
   Application();
   ~Application();
@@ -19,24 +22,23 @@ public:
   Application(const Application &) = delete;
   Application &operator=(const Application &) = delete;
 
+  // IGameObserver implementation
+  void onGameStateChanged() override;
+
 private:
   sf::RenderWindow window_;
   model::GameManager gameManager_;
   controller::GameController controller_;
   ui::AssetLoader assets_;
+  sf::Font pauseFont_;  // Must be before menuView_ and renderer_
   ui::GameView gameView_;
+  ui::MenuView menuView_;
+  ui::Renderer renderer_;
 
-  // menuView_ doit être déclaré AVANT pauseFont_ pour être détruit APRÈS
-  ui::MenuView *menuView_;
-  sf::Font pauseFont_;
-  bool pauseFontLoaded_;
-
-  void drawPauseOverlay();
-  void drawMainMenu() const;
+  void handleEvents();
   void handleMenuEvent(const sf::Event &event);
-
-  // Map an SFML event to controller input (keeps mapping local to UI)
-  controller::Input mapEventToInput(const sf::Event &event) const;
+  void update();
+  void render();
 };
 
 } // namespace ui

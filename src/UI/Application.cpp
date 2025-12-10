@@ -1,4 +1,6 @@
 #include "UI/Application.hpp"
+#include "Utils/Constants.hpp"
+#include "Utils/Logger.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -12,61 +14,39 @@ Application::Application()
       gameManager_(),
       controller_(gameManager_),
       assets_("assets"),
+      pauseFont_(),
       gameView_(window_, &assets_),
-      menuView_(nullptr),
-      pauseFontLoaded_(false) {
+      menuView_(window_, pauseFont_),
+      renderer_(window_, gameView_, menuView_, pauseFont_) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
-    throw std::runtime_error("Failed to load assets.");
+    utils::log(utils::LogLevel::ERROR, "Failed to load assets.");
   }
 
-  pauseFontLoaded_ = pauseFont_.loadFromFile("assets/arial.ttf");
-  if (!pauseFontLoaded_) {
-    throw std::runtime_error("Failed to load font.");
+  if (!pauseFont_.loadFromFile("assets/arial.ttf")) {
+    utils::log(utils::LogLevel::ERROR, "Failed to load font.");
   }
 
-  // Create menu after font is loaded
-  menuView_ = new MenuView(window_, pauseFont_);
+  // Initialize menu after font is loaded
+  menuView_.init();
+
+  // Register as observer (Observer pattern)
+  gameManager_.addObserver(this);
+
   gameManager_.getGameState().setState(constants::GameState::Menu);
 }
 
-Application::~Application() { delete menuView_; }
-
-void Application::drawPauseOverlay() {
-  sf::RectangleShape overlay(
-      sf::Vector2f(constants::WINDOW_WIDTH, constants::WINDOW_HEIGHT));
-  overlay.setFillColor(sf::Color(0, 0, 0, 128));
-  window_.draw(overlay);
-
-  if (!pauseFontLoaded_) return;
-
-  sf::Text pausedText("PAUSED", pauseFont_, 48);
-  pausedText.setFillColor(sf::Color::White);
-  pausedText.setStyle(sf::Text::Bold);
-  sf::FloatRect textBounds = pausedText.getLocalBounds();
-  pausedText.setOrigin(textBounds.width / 2.f, textBounds.height / 2.f);
-  pausedText.setPosition(constants::WINDOW_WIDTH / 2.f,
-                         constants::WINDOW_HEIGHT / 2.f);
-
-  sf::Text restart("Press R to Restart Level", pauseFont_, 24);
-  restart.setFillColor(sf::Color::White);
-  sf::FloatRect restartBounds = restart.getLocalBounds();
-  restart.setOrigin(restartBounds.width / 2.f, restartBounds.height / 2.f);
-  restart.setPosition(constants::WINDOW_WIDTH / 2.f,
-                      constants::WINDOW_HEIGHT / 2.f + 50.f);
-
-  window_.draw(pausedText);
-  window_.draw(restart);
+Application::~Application() {
+  // Unregister observer
+  gameManager_.removeObserver(this);
 }
 
-void Application::drawMainMenu() const { menuView_->render(); }
-
 void Application::handleMenuEvent(const sf::Event& event) {
-  menuView_->handleEvent(event);
+  menuView_.handleEvent(event);
   if (event.type == sf::Event::KeyPressed &&
       event.key.code == sf::Keyboard::Enter) {
-    switch (menuView_->getSelectedItemIndex()) {
+    switch (menuView_.getSelectedItemIndex()) {
       case 0:  // Play
         try {
           gameManager_.loadLevelAtIndex(0);
@@ -85,88 +65,55 @@ void Application::handleMenuEvent(const sf::Event& event) {
   }
 }
 
-int Application::run() {
-  while (window_.isOpen() && !gameManager_.getGameState().shouldQuit()) {
-    sf::Event event;
-    while (window_.pollEvent(event)) {
-      if (event.type == sf::Event::Closed) {
-        gameManager_.getGameState().setState(constants::GameState::Quit);
-      }
-
-      if (gameManager_.getGameState().isMenu()) {
-        handleMenuEvent(event);
-      } else if (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) {
-        controller::Input input = mapEventToInput(event);
-        if (input == controller::Input::Restart) {
-          try {
-            // reload the current level
-            gameManager_.loadLevelAtIndex(gameManager_.getCurrentLevelIndex());
-          } catch (const std::exception& e) {
-            gameManager_.getGameState().setState(constants::GameState::Quit);
-          }
-        } else if (input != controller::Input::Unknown) {
-          controller_.onInput(input);
-        }
-      }
+void Application::handleEvents() {
+  sf::Event event;
+  while (window_.pollEvent(event)) {
+    if (event.type == sf::Event::Closed) {
+      gameManager_.getGameState().setState(constants::GameState::Quit);
     }
 
     if (gameManager_.getGameState().isMenu()) {
-      drawMainMenu();
-    } else {
-      if (gameManager_.getGameState().isPlaying()) {
-        if (gameManager_.getWinStatus()) {
-          gameManager_.setWinStatus(false);
-          gameManager_.loadNextLevel();
-        }
+      handleMenuEvent(event);
+    } else if (event.type == sf::Event::KeyPressed ||
+               event.type == sf::Event::KeyReleased) {
+      controller::Input input = InputMapper::fromSFMLEvent(event);
+      if (input != controller::Input::Unknown) {
+        controller_.onInput(input);
       }
-
-      gameView_.clear();
-      gameView_.render(gameManager_);
-
-      if (gameManager_.getGameState().isPaused()) {
-        drawPauseOverlay();
-      }
-
-      gameView_.display();
     }
+  }
+}
+
+void Application::update() {
+  // Check win condition and load next level
+  if (gameManager_.getGameState().isPlaying() && gameManager_.getWinStatus()) {
+    gameManager_.setWinStatus(false);
+    gameManager_.loadNextLevel();
+  }
+}
+
+void Application::render() {
+  if (gameManager_.getGameState().isMenu()) {
+    renderer_.renderMenu();
+  } else if (gameManager_.getGameState().isPaused()) {
+    renderer_.renderPausedGame(gameManager_.getRenderData());
+  } else {
+    renderer_.renderGame(gameManager_.getRenderData());
+  }
+}
+
+int Application::run() {
+  while (window_.isOpen() && !gameManager_.getGameState().shouldQuit()) {
+    handleEvents();
+    update();
+    render();
   }
   return 0;
 }
 
-controller::Input Application::mapEventToInput(const sf::Event& event) const {
-  using Key = sf::Keyboard::Key;
-  if (event.type == sf::Event::KeyPressed) {
-    switch (event.key.code) {
-      case Key::Left:
-        return controller::Input::Left;
-      case Key::Right:
-        return controller::Input::Right;
-      case Key::Up:
-        return controller::Input::Up;
-      case Key::Down:
-        return controller::Input::Down;
-      case Key::Escape:
-        return controller::Input::Escape;
-      case Key::P:
-        return controller::Input::Pause;
-      case Key::R:
-        return controller::Input::Restart;
-      case Key::LShift:
-        return controller::Input::CtrlDown;
-      default:
-        return controller::Input::Unknown;
-    }
-  } else if (event.type == sf::Event::KeyReleased) {
-    switch (event.key.code) {
-      case Key::LShift:
-        return controller::Input::CtrlUp;
-      case Key::Z:
-        return controller::Input::Undo;
-      default:
-        return controller::Input::Unknown;
-    }
-  }
-  return controller::Input::Unknown;
+// Observer pattern: called when game state changes
+void Application::onGameStateChanged() {
 }
 
 }  // namespace ui
+

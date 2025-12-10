@@ -1,4 +1,4 @@
-#include "UI/MenuView.hpp"
+#include "UI/View/MenuView.hpp"
 
 #include "Utils/Constants.hpp"
 
@@ -6,6 +6,9 @@ namespace ui {
 
 MenuView::MenuView(sf::RenderWindow& window, sf::Font& font)
     : window_(window), font_(font), selectedItemIndex_(0) {
+}
+
+void MenuView::init() {
   title_.setFont(font_);
   title_.setString(constants::APP_NAME);
   title_.setCharacterSize(constants::TITLE_FONT_SIZE);
@@ -31,8 +34,7 @@ MenuView::MenuView(sf::RenderWindow& window, sf::Font& font)
   }
 }
 
-void MenuView::render() {
-  window_.clear();
+void MenuView::draw() {
   window_.draw(title_);
   for (size_t i = 0; i < items_.size(); ++i) {
     if (static_cast<int>(i) == selectedItemIndex_) {
@@ -42,7 +44,6 @@ void MenuView::render() {
     }
     window_.draw(items_[i]);
   }
-  window_.display();
 }
 
 void MenuView::handleEvent(const sf::Event& event) {

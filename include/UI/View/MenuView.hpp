@@ -10,7 +10,8 @@ class MenuView {
  public:
   MenuView(sf::RenderWindow& window, sf::Font& font);
 
-  void render();
+  void init();  // Initialize after font is loaded
+  void draw();
   void handleEvent(const sf::Event& event);
   int getSelectedItemIndex() const;
   void resetSelection();

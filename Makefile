@@ -12,6 +12,9 @@ OUT = app
 
 SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
+          $(wildcard $(SRC)/UI/View/*.cpp) \
+          $(wildcard $(SRC)/UI/Input/*.cpp) \
+          $(wildcard $(SRC)/UI/Assets/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \
           $(wildcard $(SRC)/Model/rules/*.cpp) \
           $(wildcard $(SRC)/Model/store/*.cpp) \
@@ -49,7 +52,7 @@ run: all
 	./$(OUT)
 
 clean:
-	rm -rf $(BIN) $(OUT) 
+	rm -rf $(BIN) $(OUT)
 
 lint:
 		echo "- clang-tidy not found, falling back to cppcheck"; \
