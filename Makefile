@@ -97,11 +97,6 @@ test: $(TEST_BIN)/$(TEST_EXEC)
 	@echo "=== Running Test Suite ==="
 	@./$(TEST_BIN)/$(TEST_EXEC)
 
-# Run tests with verbose output
-test-verbose: $(TEST_BIN)/$(TEST_EXEC)
-	@echo "=== Running Test Suite (Verbose) ==="
-	@./$(TEST_BIN)/$(TEST_EXEC) -s
-
 # Clean test binaries
 clean-test:
 	@rm -rf $(TEST_BIN)
