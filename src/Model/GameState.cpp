@@ -4,17 +4,24 @@
 namespace model {
 
 bool GameState::hasPlayerWon(const EntityManager& entityManager) {
+    const std::vector<Entity*>& allEntities = entityManager.getAllEntities();
 
-    for (Entity* player : entityManager.getPlayers()) {
-        if (!player) continue;
-        Position pos = player->getBoardPosition();
+    for (Entity* entity : allEntities) {
+        if (!entity || !entity->hasProperty(constants::PropertyType::YOU)) {
+            continue;
+        }
+
+        // This entity has YOU property - check if it's on a WIN tile
+        Position pos = entity->getBoardPosition();
         std::vector<Entity*> occupants = entityManager.getEntitiesAt(pos);
-        for (Entity* e : occupants) {
-            if (e && e->hasProperty(constants::PropertyType::WIN)) {
+
+        for (Entity* occupant : occupants) {
+            if (occupant && occupant->hasProperty(constants::PropertyType::WIN)) {
                 return true;
             }
         }
     }
+
     return false;
 }
 
