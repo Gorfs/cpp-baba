@@ -25,11 +25,6 @@ TEST_CASE("Board construction", "[Board]") {
         REQUIRE(board.getWidth() == 100);
         REQUIRE(board.getHeight() == 100);
     }
-
-    SECTION("Initial win status is false") {
-        model::Board board(5, 5);
-        REQUIRE_FALSE(board.getWinStatus());
-    }
 }
 
 TEST_CASE("Board bounds checking with Position objects", "[Board]") {
@@ -143,59 +138,29 @@ TEST_CASE("Board dimension updates", "[Board]") {
     }
 }
 
-TEST_CASE("Board win status", "[Board]") {
-    model::Board board(5, 5);
-
-    SECTION("Win status defaults to false") {
-        REQUIRE_FALSE(board.getWinStatus());
-    }
-
-    SECTION("Can set win status to true") {
-        board.setWinStatus(true);
-        REQUIRE(board.getWinStatus());
-    }
-
-    SECTION("Can toggle win status") {
-        board.setWinStatus(true);
-        REQUIRE(board.getWinStatus());
-        board.setWinStatus(false);
-        REQUIRE_FALSE(board.getWinStatus());
-    }
-
-    SECTION("Win status persists across dimension changes") {
-        board.setWinStatus(true);
-        board.setDimensions(10, 10);
-        REQUIRE(board.getWinStatus());
-    }
-}
+// Win status tests removed - win status is now managed by GameState, not Board
 
 TEST_CASE("Board copy semantics", "[Board]") {
     SECTION("Copy constructor creates independent copy") {
         model::Board board1(5, 5);
-        board1.setWinStatus(true);
 
         model::Board board2(board1);
         REQUIRE(board2.getWidth() == 5);
         REQUIRE(board2.getHeight() == 5);
-        REQUIRE(board2.getWinStatus() == true);
 
         // Verify independence
         board2.setDimensions(10, 10);
-        board2.setWinStatus(false);
         REQUIRE(board1.getWidth() == 5);
-        REQUIRE(board1.getWinStatus() == true);
     }
 
     SECTION("Assignment operator works correctly") {
         model::Board board1(8, 6);
-        board1.setWinStatus(true);
 
         model::Board board2(3, 3);
         board2 = board1;
 
         REQUIRE(board2.getWidth() == 8);
         REQUIRE(board2.getHeight() == 6);
-        REQUIRE(board2.getWinStatus() == true);
     }
 }
 

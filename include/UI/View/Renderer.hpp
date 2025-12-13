@@ -5,6 +5,7 @@
 #include "Model/GameRenderData.hpp"
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
+#include "UI/View/VictoryView.hpp"
 
 namespace ui {
 
@@ -39,9 +40,10 @@ class Renderer {
    * @param window SFML window.
    * @param gameView View for gameplay rendering.
    * @param menuView View for menu rendering.
+   * @param victoryView View for victory screen rendering.
    * @param pauseFont Font for pause overlay text.
    */
-  Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, sf::Font& pauseFont);
+  Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, sf::Font& pauseFont);
 
   /**
    * @brief Renders menu screen.
@@ -63,10 +65,17 @@ class Renderer {
    */
   void renderPausedGame(const model::GameRenderData& renderData);
 
+  /**
+   * @brief Renders victory screen.
+   * Clears, draws VictoryView, displays.
+   */
+  void renderVictory();
+
  private:
   sf::RenderWindow& window_;  ///< Render target
   GameView& gameView_;        ///< Gameplay view
   MenuView& menuView_;        ///< Menu view
+  VictoryView& victoryView_;  ///< Victory screen view
   sf::Font& pauseFont_;       ///< Font for pause overlay
 
   /**

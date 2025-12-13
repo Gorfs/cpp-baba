@@ -9,6 +9,7 @@
 #include "UI/Assets/AssetLoader.hpp"
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
+#include "UI/View/VictoryView.hpp"
 #include "UI/View/Renderer.hpp"
 #include "UI/Input/InputMapper.hpp"
 
@@ -109,6 +110,7 @@ private:
   sf::Font pauseFont_;                   ///< Font for pause overlay (must precede views)
   ui::GameView gameView_;                ///< Gameplay rendering (View)
   ui::MenuView menuView_;                ///< Menu rendering (View)
+  ui::VictoryView victoryView_;          ///< Victory screen rendering (View)
   ui::Renderer renderer_;                ///< Render coordinator
 
   /**
@@ -121,6 +123,12 @@ private:
    * @param event SFML event to process.
    */
   void handleMenuEvent(const sf::Event &event);
+
+  /**
+   * @brief Handles victory screen events (navigation, selection).
+   * @param event SFML event to process.
+   */
+  void handleVictoryEvent(const sf::Event &event);
 
   /**
    * @brief Updates game logic (win condition check, level progression).

@@ -1,7 +1,7 @@
 #include "Model/store/Board.hpp"
 #include "Model/rules/RuleEngine.hpp"
 #include "Model/manager/EntityManager.hpp"
-#include "Model/PushSystem.hpp"
+#include "Model/systems/PushSystem.hpp"
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
 #include <iostream>
@@ -280,9 +280,7 @@ void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2, rules::RuleE
       if (res == rules::INTERACTION_KILL_SECOND || res == rules::INTERACTION_KILL_BOTH) {
         markForDestruction(e2);
       }
-      if (res == rules::INTERACTION_WIN) {
-        board_.setWinStatus(true);
-      }
+      // Win status is now managed by GameState via GameManager::updateWinCondition()
     }
   }
 }

@@ -13,6 +13,7 @@ OUT = app
 SOURCES = $(wildcard $(SRC)/*.cpp) \
           $(wildcard $(SRC)/UI/*.cpp) \
           $(wildcard $(SRC)/UI/View/*.cpp) \
+					$(wildcard $(SRC)/Model/systems/*.cpp) \
           $(wildcard $(SRC)/UI/Input/*.cpp) \
           $(wildcard $(SRC)/UI/Assets/*.cpp) \
           $(wildcard $(SRC)/Model/*.cpp) \

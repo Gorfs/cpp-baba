@@ -17,7 +17,8 @@ Application::Application()
       pauseFont_(),
       gameView_(window_, &assets_),
       menuView_(window_, pauseFont_),
-      renderer_(window_, gameView_, menuView_, pauseFont_) {
+      victoryView_(window_, pauseFont_),
+      renderer_(window_, gameView_, menuView_, victoryView_, pauseFont_) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -30,11 +31,12 @@ Application::Application()
 
   // Initialize menu after font is loaded
   menuView_.init();
+  victoryView_.init();
 
   // Register as observer (Observer pattern)
   gameManager_.addObserver(this);
 
-  gameManager_.getGameState().setState(constants::GameState::Menu);
+  gameManager_.setState(constants::GameState::Menu);
 }
 
 Application::~Application() {
@@ -50,16 +52,32 @@ void Application::handleMenuEvent(const sf::Event& event) {
       case 0:  // Play
         try {
           gameManager_.loadLevelAtIndex(0);
-          gameManager_.getGameState().setState(constants::GameState::Playing);
+          gameManager_.setState(constants::GameState::Playing);
         } catch (const std::exception& e) {
-          gameManager_.getGameState().setState(constants::GameState::Quit);
+          gameManager_.setState(constants::GameState::Quit);
         }
         break;
       case 1:  // Options
         // TODO: options in the future
         break;
       case 2:  // Quit
-        gameManager_.getGameState().setState(constants::GameState::Quit);
+        gameManager_.setState(constants::GameState::Quit);
+        break;
+    }
+  }
+}
+
+void Application::handleVictoryEvent(const sf::Event& event) {
+  victoryView_.handleEvent(event);
+  if (event.type == sf::Event::KeyPressed &&
+      event.key.code == sf::Keyboard::Enter) {
+    switch (victoryView_.getSelectedItemIndex()) {
+      case 0:  // Return to Menu
+        victoryView_.resetSelection();
+        gameManager_.setState(constants::GameState::Menu);
+        break;
+      case 1:  // Quit
+        gameManager_.setState(constants::GameState::Quit);
         break;
     }
   }
@@ -69,11 +87,13 @@ void Application::handleEvents() {
   sf::Event event;
   while (window_.pollEvent(event)) {
     if (event.type == sf::Event::Closed) {
-      gameManager_.getGameState().setState(constants::GameState::Quit);
+      gameManager_.setState(constants::GameState::Quit);
     }
 
-    if (gameManager_.getGameState().isMenu()) {
+    if (gameManager_.isMenu()) {
       handleMenuEvent(event);
+    } else if (gameManager_.getState() == constants::GameState::Victory) {
+      handleVictoryEvent(event);
     } else if (event.type == sf::Event::KeyPressed ||
                event.type == sf::Event::KeyReleased) {
       controller::Input input = InputMapper::fromSFMLEvent(event);
@@ -86,16 +106,18 @@ void Application::handleEvents() {
 
 void Application::update() {
   // Check win condition and load next level
-  if (gameManager_.getGameState().isPlaying() && gameManager_.getWinStatus()) {
-    gameManager_.setWinStatus(false);
+  if (gameManager_.isPlaying() && gameManager_.getWinStatus()) {
+    gameManager_.resetWinStatus();
     gameManager_.loadNextLevel();
   }
 }
 
 void Application::render() {
-  if (gameManager_.getGameState().isMenu()) {
+  if (gameManager_.isMenu()) {
     renderer_.renderMenu();
-  } else if (gameManager_.getGameState().isPaused()) {
+  } else if (gameManager_.getState() == constants::GameState::Victory) {
+    renderer_.renderVictory();
+  } else if (gameManager_.isPaused()) {
     renderer_.renderPausedGame(gameManager_.getRenderData());
   } else {
     renderer_.renderGame(gameManager_.getRenderData());
@@ -103,7 +125,7 @@ void Application::render() {
 }
 
 int Application::run() {
-  while (window_.isOpen() && !gameManager_.getGameState().shouldQuit()) {
+  while (window_.isOpen() && !gameManager_.shouldQuit()) {
     handleEvents();
     update();
     render();

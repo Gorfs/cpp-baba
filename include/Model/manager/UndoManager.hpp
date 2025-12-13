@@ -3,8 +3,8 @@
 
 #include <vector>
 
-#include "store/Board.hpp"
-#include "manager/EntityManager.hpp"
+#include "Model/store/Board.hpp"
+#include "EntityManager.hpp"
 #include "Utils/Constants.hpp"
 
 namespace model {

@@ -1,9 +1,7 @@
-#include "../../../include/Model/manager/GameManager.hpp"
+#include "Model/manager/GameManager.hpp"
 
 #include <algorithm>
-#include "Model/PullSystem.hpp"
 #include "Utils/Helpers.hpp"
-#include "Utils/LevelLoader.hpp"
 
 namespace model {
 
@@ -11,59 +9,45 @@ GameManager::GameManager()
     : board_(10, 10),  // initial size, will be changed by level loader
       entityManager_(board_),
       gameState_(),
+      undoManager_(100),
       levelManager_("levels/levels.json"),
-      currentLevelIndex_(0) {
-  loadLevelAtIndex(currentLevelIndex_);
-  gameState_.setState(constants::GameState::Playing);
-  ctrlModifier_ = false;
+      moveHandler_() {
+  loadLevelAtIndex(0);
 }
 
 void GameManager::playerMove(constants::Direction dir) {
-  const std::vector<Entity*>& entities = entityManager_.getPlayers();
-  bool canMove = false;
-  for (Entity* p : entities) {
-    if (!p) continue;
-    Position target = utils::calculateNextPosition(p->getBoardPosition(), dir);
-    if (entityManager_.isInBounds(target)) {
-      canMove = true;
-      break;
-    }
+  // Vérifier si le mouvement est possible
+  if (!moveHandler_.canMove(entityManager_, dir)) {
+    return;
   }
 
-  if (!canMove) return;  // Pas de sauvegarde si mouvement impossible
-
-  // Sauvegarder SEULEMENT si mouvement réussi
+  // Sauvegarder l'état avant le mouvement (pour undo)
   undoManager_.saveState(entityManager_, board_);
 
-  if (ctrlModifier_) {
-    // Mode PULL activé
-    for (Entity* p : entities) {
-      if (p) tryPull(entityManager_, p, dir);
-    }
-  } else {
-    // Mode normal (PUSH)
-    entityManager_.moveEntities(entities, dir);
-  }
+  // Exécuter le mouvement (délégué à MoveHandler)
+  moveHandler_.executeMove(entityManager_, dir, gameState_.isCtrlPressed());
 
+  // Mettre à jour les entités
   entityManager_.update();
+
+  // Vérifier la condition de victoire
   updateWinCondition();
-  notifyObservers();  // Notify observers after state change
+
+  // Notifier les observers
+  notifyObservers();
 }
 
 void GameManager::togglePause() {
   gameState_.togglePause();
-  notifyObservers();  // Notify on pause/unpause
+  notifyObservers();
 }
 
 void GameManager::updateWinCondition() {
-  if (gameState_.hasPlayerWon(entityManager_)) {
-    board_.setWinStatus(true);
-    return;
-  }
+  gameState_.checkWinCondition(entityManager_);
 }
 
 void GameManager::setCtrlModifier(bool activated) {
-  ctrlModifier_ = activated;
+  gameState_.setCtrlModifier(activated);
 }
 
 std::vector<Entity*> GameManager::getAllEntities() const {
@@ -72,11 +56,11 @@ std::vector<Entity*> GameManager::getAllEntities() const {
 
 void GameManager::loadLevelAtIndex(std::size_t idx) {
   try {
-    entityManager_.clear();
     levelManager_.loadLevelInto(idx, board_, entityManager_);
-    gameState_.setState(constants::GameState::Playing);
-    currentLevelIndex_ = idx;
-    notifyObservers();  // Notify on level load
+    gameState_.setCurrentLevelIndex(idx);
+    gameState_.resetForNewLevel();
+    undoManager_.clear();
+    notifyObservers();
   } catch (...) {
     gameState_.setState(constants::GameState::Quit);
   }
@@ -84,25 +68,33 @@ void GameManager::loadLevelAtIndex(std::size_t idx) {
 
 void GameManager::loadNextLevel() {
   try {
+    // Check if there is a next level
+    if (!levelManager_.hasNextLevel()) {
+      // No more levels - player won the game!
+      gameState_.setState(constants::GameState::Victory);
+      notifyObservers();
+      return;
+    }
+
     levelManager_.loadNextInto(board_, entityManager_);
-    currentLevelIndex_ = levelManager_.getCurrentLevelIndex();
-    notifyObservers();  // Notify on next level
+    gameState_.setCurrentLevelIndex(levelManager_.getCurrentLevelIndex());
+    gameState_.resetForNewLevel();
+    undoManager_.clear();
+    notifyObservers();
   } catch (...) {
     gameState_.setState(constants::GameState::Quit);
   }
-
-  undoManager_.clear();
 }
 
 bool GameManager::undoLastMove() {
   bool success = undoManager_.undo(entityManager_, board_);
   if (success) {
-    notifyObservers();  // Notify on undo
+    notifyObservers();
   }
   return success;
 }
 
-// Observer pattern implementation
+// ===== Observer pattern =====
 void GameManager::addObserver(IGameObserver* observer) {
   if (observer) {
     observers_.push_back(observer);
@@ -124,7 +116,7 @@ void GameManager::notifyObservers() {
   }
 }
 
-// DTO for rendering
+// ===== DTO pour le rendu =====
 GameRenderData GameManager::getRenderData() const {
   GameRenderData data;
   data.boardWidth = board_.getWidth();

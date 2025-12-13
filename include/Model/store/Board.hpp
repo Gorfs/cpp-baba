@@ -77,20 +77,9 @@ class Board {
    */
   void setDimensions(int width, int height) { width_ = width; height_ = height; }
 
-  /**
-   * @brief Returns whether the level win condition is met.
-   */
-  bool getWinStatus() const { return hasWonLevel_; }
-
-  /**
-   * @brief Sets win status (called by GameManager).
-   */
-  void setWinStatus(bool status) { hasWonLevel_ = status; }
-
  private:
   int width_;               ///< Number of columns
   int height_;              ///< Number of rows
-  bool hasWonLevel_ = false;  ///< Win condition state
 };
 
 }  // namespace model

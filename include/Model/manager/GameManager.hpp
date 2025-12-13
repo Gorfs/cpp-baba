@@ -8,9 +8,8 @@
 #include "EntityManager.hpp"
 #include "Model/GameState.hpp"
 #include "LevelManager.hpp"
-#include "Model/UndoManager.hpp"
-#include "Model/IGameObserver.hpp"
-#include "Model/GameRenderData.hpp"
+#include "Model/manager/UndoManager.hpp"
+#include "Model/systems/MoveHandler.hpp"
 #include "Model/IGameObserver.hpp"
 #include "Model/GameRenderData.hpp"
 
@@ -18,179 +17,117 @@ namespace model {
 
 /**
  * @class GameManager
- * @brief Top-level game coordinator implementing the Observer pattern.
+ * @brief Coordinateur principal du jeu (façade).
  *
- * GameManager orchestrates all game subsystems:
- * - Board (grid dimensions, win state)
- * - EntityManager (entity lifecycle, movement, rules)
- * - GameState (menu, playing, paused, quit)
- * - LevelManager (level loading/progression)
- * - UndoManager (move history for undo functionality)
- *
- * ## Responsibilities:
- * - Process player moves (via playerMove)
- * - Manage game state transitions (pause, unpause, quit)
- * - Load/restart levels
- * - Coordinate undo operations
- * - Notify observers of state changes (Observer pattern)
- * - Generate rendering data (DTO for View layer)
+ * GameManager orchestre les sous-systèmes mais délègue les responsabilités:
+ * - GameState: tout l'état du jeu (pause, victoire, niveau, ctrl)
+ * - MoveHandler: logique de mouvement des joueurs
+ * - EntityManager: gestion des entités
+ * - LevelManager: chargement des niveaux
+ * - UndoManager: historique pour undo
  *
  * ## Observer Pattern:
- * - Maintains list of IGameObserver* subscribers.
- * - Notifies on: player move, pause toggle, level load.
- * - Observers must register/unregister properly to avoid dangling pointers.
- *
- * ## Undo Mechanism:
- * - Saves EntityManager + Board snapshots before each successful move.
- * - Limited history (default 100 moves).
- * - Undo restores previous snapshot and triggers full update().
- *
- * ## Ownership:
- * - Owns Board, EntityManager, GameState, LevelManager, UndoManager (by value).
- * - Stores non-owning pointers to observers (callers manage lifetime).
- *
- * ## Threading:
- * - NOT thread-safe. All methods must be called from same thread.
- *
- * ## Performance:
- * - playerMove() includes snapshot save (deep copy of all entities).
- * - May be expensive with many entities; consider limiting undo history.
+ * - Notifie les observers quand l'état change
  */
 class GameManager {
  public:
   /**
-   * @brief Initializes GameManager with default board and loads first level.
+   * @brief Initializes GameManager and loads first level.
    */
   GameManager();
 
   /**
    * @brief Processes a player move in the specified direction.
    * @param dir Direction to move (Left/Right/Up/Down).
-   *
-   * Execution flow:
-   * 1. Attempt to move all entities with YOU property
-   * 2. If any move succeeds, save undo snapshot
-   * 3. Handle PULL mechanic if Ctrl modifier active
-   * 4. Run full entity update (rules + interactions)
-   * 5. Check win condition
-   * 6. Notify observers
-   *
-   * @note Saves state ONLY if movement succeeds (performance optimization).
-   * @note Expensive operation due to snapshot creation.
    */
   void playerMove(constants::Direction dir);
 
-  /**
-   * @brief Toggles between Playing and Paused states.
-   * @note No effect if in Menu or Quit state.
-   */
+  /** @brief Toggles between Playing and Paused states. */
   void togglePause();
 
-  /**
-   * @brief Sets Ctrl modifier state (for PULL mechanic).
-   * @param activated true if Ctrl is pressed.
-   */
+  /** @brief Sets Ctrl modifier state (for PULL mechanic). */
   void setCtrlModifier(bool activated);
 
-  /**
-   * @brief Returns all entities in the game.
-   * @return Vector of non-owning Entity pointers.
-   */
+  /** @brief Returns all entities in the game. */
   std::vector<Entity*> getAllEntities() const;
 
-  /**
-   * @brief Returns board dimensions.
-   * @return Pair of (width, height).
-   */
-  const std::pair<int, int> getBoardSize() const { return {board_.getWidth(), board_.getHeight()}; }
+  /** @brief Returns board dimensions. */
+  const std::pair<int, int> getBoardSize() const {
+    return {board_.getWidth(), board_.getHeight()};
+  }
 
-  /**
-   * @brief Access to game state manager.
-   */
-  GameState& getGameState() { return gameState_; }
+  // ===== Méthodes déléguées pour éviter violations Law of Demeter =====
+
+  /** @brief Checks if in Playing state. */
+  bool isPlaying() const { return gameState_.isPlaying(); }
+
+  /** @brief Checks if in Paused state. */
+  bool isPaused() const { return gameState_.isPaused(); }
+
+  /** @brief Checks if in Menu state. */
+  bool isMenu() const { return gameState_.isMenu(); }
+
+  /** @brief Checks if should quit. */
+  bool shouldQuit() const { return gameState_.shouldQuit(); }
+
+  /** @brief Gets current game state. */
+  constants::GameState getState() const { return gameState_.getState(); }
+
+  /** @brief Sets game state. */
+  void setState(constants::GameState state) {
+    gameState_.setState(state);
+    notifyObservers();
+  }
+
+  /** @brief Access to game state (read-only). */
   const GameState& getGameState() const { return gameState_; }
 
-  /**
-   * @brief Returns whether the win condition is met.
-   * @return true if any YOU entity is on a WIN entity.
-   */
-  bool getWinStatus() const { return board_.getWinStatus(); }
+  /** @brief Returns whether the win condition is met. */
+  bool getWinStatus() const { return gameState_.hasWon(); }
 
-  /**
-   * @brief Sets win status (used internally).
-   */
-  void setWinStatus(bool status) { board_.setWinStatus(status); }
+  /** @brief Resets win status. */
+  void resetWinStatus() { gameState_.setWinStatus(false); }
 
-  /**
-   * @brief Returns Ctrl modifier state.
-   */
-  bool getCtrlModifier()const { return ctrlModifier_; }
+  /** @brief Returns Ctrl modifier state. */
+  bool getCtrlModifier() const { return gameState_.isCtrlPressed(); }
 
-  /**
-   * @brief Loads a specific level by index.
-   * @param idx Level index (0-based).
-   * @throws std::out_of_range if index invalid.
-   * @note Clears undo history.
-   */
+  /** @brief Loads a specific level by index. */
   void loadLevelAtIndex(std::size_t idx);
 
-  /**
-   * @brief Loads the next level in sequence.
-   * @note Clears undo history.
-   */
+  /** @brief Loads the next level in sequence. */
   void loadNextLevel();
 
-  /**
-   * @brief Returns current level index.
-   */
-  std::size_t getCurrentLevelIndex() const { return currentLevelIndex_; }
+  /** @brief Returns current level index. */
+  std::size_t getCurrentLevelIndex() const {
+    return gameState_.getCurrentLevelIndex();
+  }
 
-  /**
-   * @brief Reverts to previous game state (undo last move).
-   * @return true if undo succeeded, false if history empty.
-   * @note Expensive: restores full entity snapshot.
-   */
+  /** @brief Reverts to previous game state (undo last move). */
   bool undoLastMove();
 
-  // ========== Observer Pattern ==========
-  /**
-   * @brief Registers an observer for game state notifications.
-   * @param observer Non-owning pointer. Caller manages lifetime.
-   * @warning Observer must call removeObserver() before destruction.
-   */
+  // ===== Observer Pattern =====
   void addObserver(IGameObserver* observer);
-
-  /**
-   * @brief Unregisters an observer.
-   * @param observer Pointer to remove from notification list.
-   */
   void removeObserver(IGameObserver* observer);
 
-  /**
-   * @brief Generates rendering data (DTO for View layer).
-   * @return GameRenderData containing entity positions and board size.
-   * @note Decouples View from Model internals.
-   */
+  /** @brief Generates rendering data (DTO for View layer). */
   GameRenderData getRenderData() const;
 
  private:
-  Board board_;                                      ///< Game grid (dimensions, win status)
-  EntityManager entityManager_;                      ///< Entity lifecycle and movement
-  GameState gameState_;                              ///< Current state (menu/playing/paused)
-  UndoManager undoManager_{100};                     ///< Move history (100 move limit)
-  model::LevelManager levelManager_{"levels/levels.json"};  ///< Level loading
-  std::size_t currentLevelIndex_ = 0;                ///< Active level index
-  bool ctrlModifier_ = false;                        ///< Ctrl key state (for PULL)
-  std::vector<IGameObserver*> observers_;            ///< Registered observers (non-owning)
+  // === Composants du jeu ===
+  Board board_;                    ///< Grille de jeu
+  EntityManager entityManager_;    ///< Gestion des entités
+  GameState gameState_;            ///< État centralisé du jeu
+  UndoManager undoManager_;        ///< Historique pour undo
+  LevelManager levelManager_;      ///< Chargement des niveaux
+  MoveHandler moveHandler_;        ///< Logique de mouvement
 
-  /**
-   * @brief Checks if player is on WIN tile and updates board state.
-   */
+  // === Observers ===
+  std::vector<IGameObserver*> observers_;
+
+  /** @brief Updates win condition based on entity positions. */
   void updateWinCondition();
 
-  /**
-   * @brief Calls onGameStateChanged() on all registered observers.
-   */
+  /** @brief Notifies all registered observers. */
   void notifyObservers();
 };
 
