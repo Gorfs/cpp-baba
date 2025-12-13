@@ -143,30 +143,24 @@ TEST_CASE("Board dimension updates", "[Board]") {
 TEST_CASE("Board copy semantics", "[Board]") {
     SECTION("Copy constructor creates independent copy") {
         model::Board board1(5, 5);
-        board1.setWinStatus(true);
 
         model::Board board2(board1);
         REQUIRE(board2.getWidth() == 5);
         REQUIRE(board2.getHeight() == 5);
-        REQUIRE(board2.getWinStatus() == true);
 
         // Verify independence
         board2.setDimensions(10, 10);
-        board2.setWinStatus(false);
         REQUIRE(board1.getWidth() == 5);
-        REQUIRE(board1.getWinStatus() == true);
     }
 
     SECTION("Assignment operator works correctly") {
         model::Board board1(8, 6);
-        board1.setWinStatus(true);
 
         model::Board board2(3, 3);
         board2 = board1;
 
         REQUIRE(board2.getWidth() == 8);
         REQUIRE(board2.getHeight() == 6);
-        REQUIRE(board2.getWinStatus() == true);
     }
 }
 
