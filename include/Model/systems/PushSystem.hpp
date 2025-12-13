@@ -1,9 +1,9 @@
 #ifndef MODEL_PUSHSYSTEM_HPP
 #define MODEL_PUSHSYSTEM_HPP
 
-#include "store/Entity.hpp"
-#include "store/Position.hpp"
-#include "manager/EntityManager.hpp"
+#include "Model/store/Entity.hpp"
+#include "Model/store/Position.hpp"
+#include "Model/manager/EntityManager.hpp"
 #include "Utils/Constants.hpp"
 
 namespace model {

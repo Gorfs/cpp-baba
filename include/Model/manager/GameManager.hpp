@@ -8,8 +8,8 @@
 #include "EntityManager.hpp"
 #include "Model/GameState.hpp"
 #include "LevelManager.hpp"
-#include "Model/UndoManager.hpp"
-#include "Model/MoveHandler.hpp"
+#include "Model/manager/UndoManager.hpp"
+#include "Model/systems/MoveHandler.hpp"
 #include "Model/IGameObserver.hpp"
 #include "Model/GameRenderData.hpp"
 

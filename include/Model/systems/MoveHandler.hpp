@@ -2,7 +2,7 @@
 #define MODEL_MOVEHANDLER_HPP
 
 #include "Utils/Constants.hpp"
-#include "manager/EntityManager.hpp"
+#include "Model/manager/EntityManager.hpp"
 
 namespace model {
 

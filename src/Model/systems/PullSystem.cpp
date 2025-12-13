@@ -1,7 +1,6 @@
-#include "Model/PullSystem.hpp"
+#include "Model/systems/PullSystem.hpp"
 
 #include "Model/store/Position.hpp"
-#include "Model/PullSystem.hpp"
 
 namespace model {
 

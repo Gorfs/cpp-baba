@@ -1,5 +1,5 @@
-#include "Model/MoveHandler.hpp"
-#include "Model/PullSystem.hpp"
+#include "Model/systems/MoveHandler.hpp"
+#include "Model/systems/PullSystem.hpp"
 #include "Utils/Helpers.hpp"
 
 namespace model {
