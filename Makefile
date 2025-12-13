@@ -53,6 +53,7 @@ run: all
 
 clean:
 	rm -rf $(BIN) $(OUT)
+	@rm -rf bin/tests
 
 lint:
 		echo "- clang-tidy not found, falling back to cppcheck"; \
@@ -66,4 +67,36 @@ lint:
 cleanRun:
 	rm -rf $(BIN) $(OUT) && $(CC) $(CFLAGS) -o $@ $^ $(LIBS) && ./$(OUT)
 
-.PHONY: all run clean
+.PHONY: all run clean test test-verbose clean-test
+
+# Test configuration
+TEST_DIR = tests
+TEST_BIN = bin/tests
+TEST_EXEC = test_runner
+
+# Build minimal object files needed for tests (no main.o, no UI)
+TEST_OBJECTS = bin/Model/store/Board.o \
+               bin/Model/store/Entity.o \
+               bin/Model/store/EntityRegistry.o \
+               bin/Model/GameState.o \
+               bin/Model/manager/EntityManager.o \
+               bin/Model/rules/RuleEngine.o \
+               bin/Model/rules/Behaviors.o \
+               bin/Model/PushSystem.o \
+               bin/Utils/Helper.o \
+               bin/Utils/Logger.o
+
+# Create test binary
+$(TEST_BIN)/$(TEST_EXEC): $(TEST_DIR)/test_*.cpp $(TEST_OBJECTS)
+	@mkdir -p $(TEST_BIN)
+	@echo "Building test suite with $(words $(wildcard $(TEST_DIR)/test_*.cpp)) test files..."
+	$(CC) $(CFLAGS) -Iexternal/catch2 -o $@ $(TEST_DIR)/test_*.cpp $(TEST_OBJECTS)
+
+# Run all tests
+test: $(TEST_BIN)/$(TEST_EXEC)
+	@echo "=== Running Test Suite ==="
+	@./$(TEST_BIN)/$(TEST_EXEC)
+
+# Clean test binaries
+clean-test:
+	@rm -rf $(TEST_BIN)

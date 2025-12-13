@@ -10,23 +10,68 @@ namespace ui {
 
 /**
  * @class Renderer
- * @brief Centralizes all rendering logic
- * Manages the render cycle: clear, draw, display
+ * @brief Coordinates rendering pipeline for different game states.
+ *
+ * Renderer acts as a Facade pattern, simplifying rendering by:
+ * - Delegating to appropriate View based on game state
+ * - Handling SFML window lifecycle (clear, display)
+ * - Drawing state-specific overlays (pause screen)
+ *
+ * ## Rendering Modes:
+ * - **Menu**: MenuView rendering
+ * - **Playing**: GameView rendering
+ * - **Paused**: GameView + semi-transparent pause overlay
+ *
+ * ## Render Cycle:
+ * 1. window.clear() - Clear previous frame
+ * 2. View rendering - Draw game/menu content
+ * 3. Overlay (if paused) - Draw pause text
+ * 4. window.display() - Swap buffers
+ *
+ * ## Dependencies:
+ * - Non-owning references to window, views, and font
+ * - All references must remain valid
  */
 class Renderer {
  public:
+  /**
+   * @brief Constructs Renderer with required dependencies.
+   * @param window SFML window.
+   * @param gameView View for gameplay rendering.
+   * @param menuView View for menu rendering.
+   * @param pauseFont Font for pause overlay text.
+   */
   Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, sf::Font& pauseFont);
 
+  /**
+   * @brief Renders menu screen.
+   * Clears, draws MenuView, displays.
+   */
   void renderMenu();
+
+  /**
+   * @brief Renders active gameplay.
+   * @param renderData Entity and board data from Model.
+   * Clears, draws GameView, displays.
+   */
   void renderGame(const model::GameRenderData& renderData);
+
+  /**
+   * @brief Renders paused gameplay with overlay.
+   * @param renderData Entity and board data.
+   * Clears, draws GameView, draws pause overlay, displays.
+   */
   void renderPausedGame(const model::GameRenderData& renderData);
 
  private:
-  sf::RenderWindow& window_;
-  GameView& gameView_;
-  MenuView& menuView_;
-  sf::Font& pauseFont_;
+  sf::RenderWindow& window_;  ///< Render target
+  GameView& gameView_;        ///< Gameplay view
+  MenuView& menuView_;        ///< Menu view
+  sf::Font& pauseFont_;       ///< Font for pause overlay
 
+  /**
+   * @brief Draws semi-transparent pause overlay with text.
+   */
   void drawPauseOverlay();
 };
 

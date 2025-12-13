@@ -10,6 +10,43 @@
 
 namespace ui {
 
+/**
+ * @class AssetLoader
+ * @brief Loads and manages game textures and sprite mappings.
+ *
+ * AssetLoader handles:
+ * - Loading texture atlases from disk
+ * - Extracting individual sprites from atlases
+ * - Configuring sprite properties (origin, scale)
+ * - Providing sprite lookup by EntityType
+ *
+ * ## Texture Organization:
+ * - **characterObjects.png**: BABA and animated entities
+ * - **tiledObjects.png**: Wall, floor tiles
+ * - **staticObjects.png**: Props, decorations
+ * - **textObjects.png**: All TEXT_* entities (TEXT_BABA, TEXT_IS, etc.)
+ * - **objects.png**: Miscellaneous objects
+ * - **backgrounds**: Grass, sand tiled backgrounds
+ *
+ * ## Sprite Registry:
+ * - sprites_ vector indexed by EntityType enum
+ * - Each sprite pre-configured with texture rect, scale, origin
+ * - Fast O(1) lookup by entity type
+ *
+ * ## Initialization:
+ * 1. Call loadAssets() once at startup
+ * 2. Use getSprite() for rendering
+ *
+ * ## Memory:
+ * - Owns texture objects (SFML manages GPU resources)
+ * - Sprites store pointers to textures (must outlive sprites)
+ *
+ * ## Error Handling:
+ * - Logs errors but continues loading (graceful degradation)
+ * - Missing textures cause visual artifacts, not crashes
+ *
+ * @warning AssetLoader must outlive all sprites it provides.
+ */
 class AssetLoader {
  public:
   explicit AssetLoader(std::string assetsDir = "assets")

@@ -11,11 +11,45 @@ namespace model {
 
 /**
  * @class Entity
- * @brief Represents a game entity located on the board.
+ * @brief Represents a game entity with position, type, and dynamic properties.
  *
- * The Entity class defines a basic object that exists on the game board.
- * Each entity has a position, a type, and may hold several components
- * that define its behavior or properties (ECS-like architecture).
+ * Entity is the core game object implementing an Entity-Component-System (ECS)
+ * inspired design. Each entity has:
+ * - A fixed **type** (BABA, WALL, ROCK, TEXT_BABA, etc.)
+ * - A **position** on the board
+ * - A dynamic list of **properties** (YOU, WIN, PUSH, STOP, etc.)
+ *
+ * ## Property System:
+ * Properties are assigned dynamically based on game rules (e.g., "BABA IS YOU"
+ * gives all BABA entities the YOU property). Properties determine behavior:
+ * - YOU: Player-controllable
+ * - WIN: Causes win when overlapped by YOU entity
+ * - PUSH/PULL: Movement mechanics
+ * - STOP: Blocks movement
+ * - SINK/HOT/MELT/DEFEAT: Interaction behaviors
+ *
+ * ## Ownership:
+ * - Owned by EntityManager as raw pointer (Entity*).
+ * - Callers should not delete Entity objects directly.
+ *
+ * ## Copy Semantics:
+ * - No copy constructor/assignment defined (uses default).
+ * - Shallow copy of properties vector (fine for undo snapshots).
+ * - Position copied by value.
+ *
+ * ## Memory:
+ * - Lightweight: position (2 ints) + type (1 byte) + properties vector.
+ * - Properties vector typically has 0-3 elements.
+ *
+ * ## Usage Example:
+ * @code
+ * Entity* baba = new Entity(2, 7, constants::EntityType::BABA);
+ * baba->addProperty(constants::PropertyType::YOU);
+ * baba->addProperty(constants::PropertyType::PUSH);
+ * if (baba->hasProperty(constants::PropertyType::YOU)) {
+ *   // Move player
+ * }
+ * @endcode
  */
 class Entity {
  public:
@@ -48,7 +82,7 @@ class Entity {
     }
     return *this;
   }
-  
+
   bool operator==(const Entity& other) const {
     return (_board_position == other._board_position) && (type_ == other.type_);
   }
@@ -78,7 +112,7 @@ class Entity {
    * @return Constant reference to the Position object.
    */
   const Position& getBoardPosition() const { return _board_position; }
-  
+
   /**
    * @brief Sets the entity's current board position.
    * @param pos The new position to set.
@@ -87,7 +121,7 @@ class Entity {
   void setPosition(const Position& pos) { _board_position = pos; }
 
 
-  bool addProperty(constants::PropertyType p); 
+  bool addProperty(constants::PropertyType p);
   bool removeProperty(constants::PropertyType p);
   const std::vector<constants::PropertyType>& getProperties() const { return properties_; }
   void resetProperties();
@@ -98,7 +132,7 @@ class Entity {
   // Helper queries derived from components
   bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
   constants::EntityType getEntityType() const { return type_; }
-  void setEntityType(constants::EntityType type); 
+  void setEntityType(constants::EntityType type);
 
  private:
   /**

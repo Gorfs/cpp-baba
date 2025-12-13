@@ -11,23 +11,65 @@ namespace model {
 
 /**
  * @struct GameSnapshot
- * @brief Captures the complete state of the game at a moment in time.
+ * @brief Complete game state snapshot for undo functionality.
+ *
+ * Captures all information needed to restore a previous game state:
+ * - All entity types, positions, and properties
+ * - Board dimensions
+ *
+ * ## Memory:
+ * - Lightweight per entity: ~40 bytes (type, position, properties vector)
+ * - Total size depends on entity count (typically 20-100 entities per level)
+ * - Example: 50 entities × 40 bytes = ~2KB per snapshot
  */
 struct GameSnapshot {
+  /**
+   * @struct EntityData
+   * @brief Serializable entity state (no pointers).
+   */
   struct EntityData {
-    constants::EntityType type;
-    Position position;
-    std::vector<constants::PropertyType> properties;
+    constants::EntityType type;                        ///< Entity type
+    Position position;                                 ///< Grid position
+    std::vector<constants::PropertyType> properties;   ///< Active properties
   };
 
-  std::vector<EntityData> entities;
-  int boardWidth;
-  int boardHeight;
+  std::vector<EntityData> entities;  ///< All entity states
+  int boardWidth;                    ///< Board width at snapshot time
+  int boardHeight;                   ///< Board height at snapshot time
 };
 
 /**
  * @class UndoManager
- * @brief Manages a history of game states to enable undo functionality.
+ * @brief Manages move history for undo/redo functionality.
+ *
+ * UndoManager implements the Memento pattern, storing complete game state
+ * snapshots to enable reverting to previous states.
+ *
+ * ## Features:
+ * - Saves full game state before each move
+ * - Limited history (configurable, default 100 moves)
+ * - Oldest snapshots discarded when limit reached (FIFO)
+ *
+ * ## Memory Management:
+ * - Stores snapshots by value (deep copy of all entity data)
+ * - No raw pointers (serializable format)
+ * - Memory usage: ~2KB per snapshot × history limit
+ *   (100 move limit ≈ 200KB)
+ *
+ * ## Performance:
+ * - saveState(): O(n) where n = entity count (deep copy)
+ * - undo(): O(n) for entity recreation + EntityManager::update()
+ * - Expensive for large entity counts; consider limiting history
+ *
+ * ## Usage:
+ * @code
+ * UndoManager undo(50);  // 50 move history
+ * undo.saveState(entityManager, board);  // Before move
+ * // ... player move ...
+ * if (mistake) {
+ *   undo.undo(entityManager, board);  // Revert
+ * }
+ * @endcode
  */
 class UndoManager {
  public:
@@ -60,8 +102,8 @@ class UndoManager {
   bool canUndo() const { return !history_.empty(); }
 
  private:
-  std::vector<GameSnapshot> history_;
-  size_t maxHistory_;
+  std::vector<GameSnapshot> history_;  ///< Stored snapshots (FIFO when full)
+  size_t maxHistory_;                  ///< Maximum snapshots to keep
 };
 
 }  // namespace model
