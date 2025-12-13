@@ -62,7 +62,7 @@ class Entity {
    */
   explicit Entity(int x = 0, int y = 0,
                   constants::EntityType type = constants::EntityType::BABA)
-      : _board_position(x, y), type_(type) {}
+      : _board_position(x, y), type_(type), _facing_direction(constants::Direction::Right) {}
 
   /**
    * @brief Virtual destructor.
@@ -133,12 +133,15 @@ class Entity {
   bool hasProperty(constants::PropertyType p) const { return std::find(properties_.begin(), properties_.end(), p) != properties_.end(); }
   constants::EntityType getEntityType() const { return type_; }
   void setEntityType(constants::EntityType type);
+  constants::Direction getFacingDirection() const ;
+  void setFacingDirection(constants::Direction dir) ;
 
  private:
   /**
    * @brief The position of the entity on the game board.
    */
   Position _board_position;
+  constants::Direction _facing_direction;
 
   /**
    * @brief The type of the entity (e.g., WALL, PLAYER, ITEM...).

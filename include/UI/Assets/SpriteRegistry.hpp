@@ -31,6 +31,18 @@ struct SpriteDefinition {
   TextureGroup textureGroup;
   std::pair<int, int> spriteTopLeft;
   int zIndex;
+  bool isDirectional = false;
+  bool isAnimated = false;
+
+  SpriteDefinition(constants::EntityType t, TextureGroup g,
+                   std::pair<int, int> p, int z, bool dir = false,
+                   bool anim = false)
+      : type(t),
+        textureGroup(g),
+        spriteTopLeft(p),
+        zIndex(z),
+        isDirectional(dir),
+        isAnimated(anim) {}
 };
 
 const std::vector<SpriteDefinition>& getSpriteDefinitions();

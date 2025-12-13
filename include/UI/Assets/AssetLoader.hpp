@@ -55,9 +55,10 @@ class AssetLoader {
   // load all Sprites
   bool loadAssets();
 
-  const sf::Sprite& getSprite(constants::EntityType type) const {
-    return sprites_[static_cast<int>(type)];
-  }
+  // Get sprite by type, optionally specifying direction and animation frame
+  sf::Sprite& getSprite(constants::EntityType type,
+                        constants::Direction dir = constants::Direction::Down,
+                        int animationFrame = 0);
 
   sf::Texture& getBackgroundGrass() { return grassBackgroundImage_; }
   sf::Texture& getBackgroundSand() { return sandBackgroundImage_; }
@@ -78,7 +79,8 @@ class AssetLoader {
   sf::Texture objectsTexture_;    // holds objects.png
                                   //
 
-  std::vector<sf::Sprite> sprites_;
+  // Outer vector indexed by EntityType, inner vector contains the sprites (directional/animated flattened)
+  std::vector<std::vector<sf::Sprite>> sprites_;
 
   // Charges les textures depuis le system fichier et les stock en memoire
   const bool loadTextures();
