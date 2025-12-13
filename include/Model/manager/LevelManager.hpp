@@ -90,9 +90,14 @@ class LevelManager {
   /**
    * @brief Checks if there is a next level available.
    * @return true if currentIndex + 1 < total levels.
-   * @note Best-effort check; may not be 100% accurate.
    */
   bool hasNextLevel() const;
+
+  /**
+   * @brief Returns the total number of levels in the file.
+   * @return Number of levels, or 0 if file cannot be read.
+   */
+  std::size_t getTotalLevelCount() const;
 
  private:
   std::string levelsFile_;         ///< Path to JSON levels file

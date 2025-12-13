@@ -1,4 +1,4 @@
-#include "../../../include/Model/manager/GameManager.hpp"
+#include "Model/manager/GameManager.hpp"
 
 #include <algorithm>
 #include "Utils/Helpers.hpp"
@@ -56,7 +56,6 @@ std::vector<Entity*> GameManager::getAllEntities() const {
 
 void GameManager::loadLevelAtIndex(std::size_t idx) {
   try {
-    entityManager_.clear();
     levelManager_.loadLevelInto(idx, board_, entityManager_);
     gameState_.setCurrentLevelIndex(idx);
     gameState_.resetForNewLevel();
@@ -69,6 +68,14 @@ void GameManager::loadLevelAtIndex(std::size_t idx) {
 
 void GameManager::loadNextLevel() {
   try {
+    // Check if there is a next level
+    if (!levelManager_.hasNextLevel()) {
+      // No more levels - player won the game!
+      gameState_.setState(constants::GameState::Victory);
+      notifyObservers();
+      return;
+    }
+
     levelManager_.loadNextInto(board_, entityManager_);
     gameState_.setCurrentLevelIndex(levelManager_.getCurrentLevelIndex());
     gameState_.resetForNewLevel();

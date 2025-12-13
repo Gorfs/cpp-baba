@@ -1,4 +1,4 @@
-#include "../../../include/Model/manager/LevelManager.hpp"
+#include "Model/manager/LevelManager.hpp"
 
 #include <stdexcept>
 #include <fstream>
@@ -52,16 +52,43 @@ void LevelManager::restartCurrentInto(Board& board, model::EntityManager& entity
 
 bool LevelManager::hasNextLevel() const {
   try {
-    // Attempt to load next index to test existence; utils::LevelLoader may throw
-    // but since utils LevelLoader requires board/entityManager, we open file and parse instead
-    // For simplicity, attempt a load into temporary structures
-    Board tmpBoard(1,1);
-    model::EntityManager tmpManager(tmpBoard);
-    utils::LevelLoader::loadFromFile(levelsFile_, tmpBoard, tmpManager);
-    // If loadFromFile didn't throw, we conservatively return true (best-effort)
-    return true;
+    std::ifstream file(levelsFile_);
+    if (!file.is_open()) {
+      return false;
+    }
+
+    json j;
+    file >> j;
+
+    if (!j.contains("levels") || !j["levels"].is_array()) {
+      return false;
+    }
+
+    const json& levelsArr = j["levels"];
+    // Check if next level exists
+    return (currentLevelIndex_ + 1) < levelsArr.size();
   } catch (...) {
     return false;
+  }
+}
+
+std::size_t LevelManager::getTotalLevelCount() const {
+  try {
+    std::ifstream file(levelsFile_);
+    if (!file.is_open()) {
+      return 0;
+    }
+
+    json j;
+    file >> j;
+
+    if (!j.contains("levels") || !j["levels"].is_array()) {
+      return 0;
+    }
+
+    return j["levels"].size();
+  } catch (...) {
+    return 0;
   }
 }
 

@@ -66,6 +66,7 @@ enum PropertyType : std::uint8_t {
 enum class GameState : std::uint8_t { Menu,
                                       Playing,
                                       Paused,
+                                      Victory,
                                       Quit };
 
 enum class Direction : std::uint8_t { Left,

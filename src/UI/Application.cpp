@@ -17,7 +17,8 @@ Application::Application()
       pauseFont_(),
       gameView_(window_, &assets_),
       menuView_(window_, pauseFont_),
-      renderer_(window_, gameView_, menuView_, pauseFont_) {
+      victoryView_(window_, pauseFont_),
+      renderer_(window_, gameView_, menuView_, victoryView_, pauseFont_) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -30,6 +31,7 @@ Application::Application()
 
   // Initialize menu after font is loaded
   menuView_.init();
+  victoryView_.init();
 
   // Register as observer (Observer pattern)
   gameManager_.addObserver(this);
@@ -65,6 +67,22 @@ void Application::handleMenuEvent(const sf::Event& event) {
   }
 }
 
+void Application::handleVictoryEvent(const sf::Event& event) {
+  victoryView_.handleEvent(event);
+  if (event.type == sf::Event::KeyPressed &&
+      event.key.code == sf::Keyboard::Enter) {
+    switch (victoryView_.getSelectedItemIndex()) {
+      case 0:  // Return to Menu
+        victoryView_.resetSelection();
+        gameManager_.setState(constants::GameState::Menu);
+        break;
+      case 1:  // Quit
+        gameManager_.setState(constants::GameState::Quit);
+        break;
+    }
+  }
+}
+
 void Application::handleEvents() {
   sf::Event event;
   while (window_.pollEvent(event)) {
@@ -74,6 +92,8 @@ void Application::handleEvents() {
 
     if (gameManager_.isMenu()) {
       handleMenuEvent(event);
+    } else if (gameManager_.getState() == constants::GameState::Victory) {
+      handleVictoryEvent(event);
     } else if (event.type == sf::Event::KeyPressed ||
                event.type == sf::Event::KeyReleased) {
       controller::Input input = InputMapper::fromSFMLEvent(event);
@@ -95,6 +115,8 @@ void Application::update() {
 void Application::render() {
   if (gameManager_.isMenu()) {
     renderer_.renderMenu();
+  } else if (gameManager_.getState() == constants::GameState::Victory) {
+    renderer_.renderVictory();
   } else if (gameManager_.isPaused()) {
     renderer_.renderPausedGame(gameManager_.getRenderData());
   } else {

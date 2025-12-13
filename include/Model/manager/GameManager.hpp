@@ -70,6 +70,9 @@ class GameManager {
   /** @brief Checks if should quit. */
   bool shouldQuit() const { return gameState_.shouldQuit(); }
 
+  /** @brief Gets current game state. */
+  constants::GameState getState() const { return gameState_.getState(); }
+
   /** @brief Sets game state. */
   void setState(constants::GameState state) {
     gameState_.setState(state);

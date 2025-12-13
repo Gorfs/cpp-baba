@@ -57,6 +57,9 @@ class GameState {
   /** @brief Checks if in Quit state. */
   bool shouldQuit() const { return currentState_ == constants::GameState::Quit; }
 
+  /** @brief Gets current state enum value. */
+  constants::GameState getState() const { return currentState_; }
+
   /** @brief Toggles between Playing and Paused states. */
   void togglePause() {
     if (currentState_ == constants::GameState::Playing) {
