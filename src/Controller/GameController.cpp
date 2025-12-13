@@ -2,7 +2,7 @@
 #include <iostream>
 
 namespace controller {
-  
+
 
 void GameController::onInput(Input input) {
   // Toggle pause/escape
@@ -16,7 +16,7 @@ void GameController::onInput(Input input) {
     gameManager_.loadLevelAtIndex(gameManager_.getCurrentLevelIndex());
     return;
   }
-  
+
   if (input == Input::CtrlDown || input == Input::CtrlUp){
     gameManager_.setCtrlModifier(input == Input::CtrlDown);
     return;
@@ -28,7 +28,7 @@ void GameController::onInput(Input input) {
     return;
   }
 
-  if (!gameManager_.getGameState().isPlaying()) return;
+  if (!gameManager_.isPlaying()) return;
 
   constants::Direction dir;
   switch (input) {

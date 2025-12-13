@@ -127,7 +127,7 @@ TEST_CASE("GameState win condition - basic scenarios", "[GameState]") {
     model::EntityManager entityManager(board);
 
     SECTION("No win when no entities exist") {
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("No win when only YOU entity exists (no WIN)") {
@@ -136,7 +136,7 @@ TEST_CASE("GameState win condition - basic scenarios", "[GameState]") {
         entityManager.addEntity(baba);
         entityManager.update();
 
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("No win when only WIN entity exists (no YOU)") {
@@ -145,7 +145,7 @@ TEST_CASE("GameState win condition - basic scenarios", "[GameState]") {
         entityManager.addEntity(flag);
         entityManager.update();
 
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("No win when YOU and WIN are at different positions") {
@@ -159,7 +159,7 @@ TEST_CASE("GameState win condition - basic scenarios", "[GameState]") {
 
         entityManager.update();
 
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 }
 
@@ -177,7 +177,7 @@ TEST_CASE("GameState win condition - winning scenarios", "[GameState]") {
         flag->addProperty(constants::PropertyType::WIN);
         entityManager.addEntity(flag);
 
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("Win with multiple YOU entities, one on WIN") {
@@ -193,7 +193,7 @@ TEST_CASE("GameState win condition - winning scenarios", "[GameState]") {
         flag->addProperty(constants::PropertyType::WIN);
         entityManager.addEntity(flag);
 
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("Win with multiple WIN entities, YOU on one") {
@@ -209,7 +209,7 @@ TEST_CASE("GameState win condition - winning scenarios", "[GameState]") {
         flag2->addProperty(constants::PropertyType::WIN);
         entityManager.addEntity(flag2);
 
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
     }
 }
 
@@ -229,7 +229,7 @@ TEST_CASE("GameState win condition - edge cases", "[GameState]") {
 
         entityManager.update();
 
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("No win when WIN entity has no WIN property") {
@@ -243,7 +243,7 @@ TEST_CASE("GameState win condition - edge cases", "[GameState]") {
 
         entityManager.update();
 
-        REQUIRE_FALSE(gameState.hasPlayerWon(entityManager));
+        REQUIRE_FALSE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("Win at board boundaries") {
@@ -255,7 +255,7 @@ TEST_CASE("GameState win condition - edge cases", "[GameState]") {
         flag->addProperty(constants::PropertyType::WIN);
         entityManager.addEntity(flag);
 
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
     }
 
     SECTION("Win with multiple entities on same tile") {
@@ -270,7 +270,7 @@ TEST_CASE("GameState win condition - edge cases", "[GameState]") {
         model::Entity* wall = new model::Entity(5, 5, constants::EntityType::WALL);
         entityManager.addEntity(wall);
 
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
     }
 }
 
@@ -336,7 +336,7 @@ TEST_CASE("GameState with win condition during gameplay", "[GameState]") {
         entityManager.addEntity(flag);
 
         // Win condition met but state remains Playing
-        REQUIRE(gameState.hasPlayerWon(entityManager));
+        REQUIRE(gameState.checkWinCondition(entityManager));
         REQUIRE(gameState.isPlaying());
     }
 }

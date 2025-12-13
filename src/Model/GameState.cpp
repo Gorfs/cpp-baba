@@ -3,7 +3,7 @@
 
 namespace model {
 
-bool GameState::hasPlayerWon(const EntityManager& entityManager) {
+bool GameState::checkWinCondition(const EntityManager& entityManager) {
     const std::vector<Entity*>& allEntities = entityManager.getAllEntities();
 
     for (Entity* entity : allEntities) {
@@ -17,6 +17,7 @@ bool GameState::hasPlayerWon(const EntityManager& entityManager) {
 
         for (Entity* occupant : occupants) {
             if (occupant && occupant->hasProperty(constants::PropertyType::WIN)) {
+                hasWon_ = true;
                 return true;
             }
         }

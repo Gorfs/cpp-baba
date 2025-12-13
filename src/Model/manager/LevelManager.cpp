@@ -33,10 +33,9 @@ void LevelManager::loadLevelInto(std::size_t index, Board& board, model::EntityM
 
   const json& levelObj = levelsArr[index];
 
-  // Before loading, clear existing entities and reset board state so the
-  // new level replaces the old one entirely.
+  // Before loading, clear existing entities so the new level replaces the old one entirely.
   entityManager.clear();
-  board.setWinStatus(false);
+  // Note: Win status is now managed by GameState, reset in GameManager::loadLevelAtIndex()
 
   // Pass only the single-level JSON to the loader
   utils::LevelLoader::loadFromJson(levelObj.dump(), board, entityManager);

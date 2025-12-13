@@ -25,11 +25,6 @@ TEST_CASE("Board construction", "[Board]") {
         REQUIRE(board.getWidth() == 100);
         REQUIRE(board.getHeight() == 100);
     }
-
-    SECTION("Initial win status is false") {
-        model::Board board(5, 5);
-        REQUIRE_FALSE(board.getWinStatus());
-    }
 }
 
 TEST_CASE("Board bounds checking with Position objects", "[Board]") {
@@ -143,31 +138,7 @@ TEST_CASE("Board dimension updates", "[Board]") {
     }
 }
 
-TEST_CASE("Board win status", "[Board]") {
-    model::Board board(5, 5);
-
-    SECTION("Win status defaults to false") {
-        REQUIRE_FALSE(board.getWinStatus());
-    }
-
-    SECTION("Can set win status to true") {
-        board.setWinStatus(true);
-        REQUIRE(board.getWinStatus());
-    }
-
-    SECTION("Can toggle win status") {
-        board.setWinStatus(true);
-        REQUIRE(board.getWinStatus());
-        board.setWinStatus(false);
-        REQUIRE_FALSE(board.getWinStatus());
-    }
-
-    SECTION("Win status persists across dimension changes") {
-        board.setWinStatus(true);
-        board.setDimensions(10, 10);
-        REQUIRE(board.getWinStatus());
-    }
-}
+// Win status tests removed - win status is now managed by GameState, not Board
 
 TEST_CASE("Board copy semantics", "[Board]") {
     SECTION("Copy constructor creates independent copy") {
