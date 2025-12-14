@@ -8,12 +8,12 @@ using DefinitionList = std::vector<SpriteDefinition>;
 DefinitionList buildDefinitions() {
   return DefinitionList{
       {constants::EntityType::BABA, TextureGroup::Characters, {26, 1}, 2, true, true},
-      {constants::EntityType::WALL, TextureGroup::Tiled, {476, 1501},1},
-      {constants::EntityType::ROCK, TextureGroup::Static, {226, 601},1},
-      {constants::EntityType::FLAG, TextureGroup::Static, {101, 226},1},
-      {constants::EntityType::LAVA, TextureGroup::Tiled, {476, 2123},1},
-      {constants::EntityType::SKULL, TextureGroup::objects, {251, 997},1},
-      {constants::EntityType::WATER, TextureGroup::Tiled, {476, 1576},1},
+      {constants::EntityType::WALL, TextureGroup::Tiled, {476, 1501},1, false, true},
+      {constants::EntityType::ROCK, TextureGroup::Static, {226, 601},1, false, true},
+      {constants::EntityType::FLAG, TextureGroup::Static, {101, 226},1, false, true},
+      {constants::EntityType::LAVA, TextureGroup::Tiled, {476, 2123},1, false, false}, // bizarement dans les assets la lave n'est pas animee
+      {constants::EntityType::SKULL, TextureGroup::objects, {251, 997},1, false, true},
+      {constants::EntityType::WATER, TextureGroup::Tiled, {476, 1576},1, false, true},
       {constants::EntityType::BUSH, TextureGroup::Tiled, {0, 0},1},
 
       {constants::EntityType::TEXT_IS, TextureGroup::Text, {226, 76},1, false, true},
@@ -33,14 +33,14 @@ DefinitionList buildDefinitions() {
       {constants::EntityType::TEXT_WALL, TextureGroup::Tiled, {426, 1501},1,false, true},
       {constants::EntityType::TEXT_LAVA, TextureGroup::Tiled , {426, 2123},1, false, true},
       {constants::EntityType::TEXT_ROCK, TextureGroup::Static, {476, 1307},1, false, true},
-      {constants::EntityType::TEXT_FLAG, TextureGroup::Static , {251, 1307},1},
-      {constants::EntityType::TEXT_WATER, TextureGroup::Tiled, {451, 2348},1},
-      {constants::EntityType::TEXT_SKULL, TextureGroup::objects, {151, 997},1},
+      {constants::EntityType::TEXT_FLAG, TextureGroup::Static , {251, 1307},1, false, true},
+      {constants::EntityType::TEXT_WATER, TextureGroup::Tiled, {451, 2348},1, false, true},
+      {constants::EntityType::TEXT_SKULL, TextureGroup::objects, {151, 997},1, false, true},
       {constants::EntityType::TEXT_GRASS, TextureGroup::Text, {0, 0},1},
-      {constants::EntityType::TEXT_LOCK, TextureGroup::Static , {751, 376},1},
-      {constants::EntityType::TEXT_KEY, TextureGroup::Static, {76, 376},1},
-      {constants::EntityType::GATE, TextureGroup::Static, {776, 376},1},
-      {constants::EntityType::KEY, TextureGroup::Static, {101, 376},1},
+      {constants::EntityType::TEXT_LOCK, TextureGroup::Static , {751, 376},1, true, false},
+      {constants::EntityType::TEXT_KEY, TextureGroup::Static, {76, 376},1, false, true},
+      {constants::EntityType::GATE, TextureGroup::Static, {776, 376},1, false, true},
+      {constants::EntityType::KEY, TextureGroup::Static, {101, 376},1, false, true},
   };
 }
 
