@@ -27,14 +27,14 @@ controller::Input InputMapper::fromSFMLEvent(const sf::Event& event) {
         return controller::Input::Restart;
       case Key::Z:
         return controller::Input::Undo;
-      case Key::LControl:
-      case Key::RControl:
+      case Key::LShift: // j'utilise le shift car le ctrl est pris par le system pour les raccourcis macOS donc je peux pas l'utiliser lol
+      case Key::RShift:
         return controller::Input::CtrlDown;
       default:
         break;
     }
   } else if (event.type == sf::Event::KeyReleased) {
-    if (event.key.code == Key::LControl || event.key.code == Key::RControl) {
+    if (event.key.code == Key::LShift || event.key.code == Key::RShift) {
       return controller::Input::CtrlUp;
     }
   }

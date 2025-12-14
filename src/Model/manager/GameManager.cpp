@@ -18,6 +18,12 @@ GameManager::GameManager()
 void GameManager::playerMove(constants::Direction dir) {
   // Vérifier si le mouvement est possible
   if (!moveHandler_.canMove(entityManager_, dir)) {
+    // Even if movement is blocked, we should update facing direction for players
+    const std::vector<Entity*>& players = entityManager_.getPlayers();
+    for (Entity* p : players) {
+      if (p) p->setFacingDirection(dir);
+    }
+    notifyObservers();
     return;
   }
 
@@ -130,6 +136,7 @@ GameRenderData GameManager::getRenderData() const {
       EntityRenderInfo info;
       info.type = entity->getType();
       info.position = entity->getBoardPosition();
+      info.facingDirection = entity->getFacingDirection();
       data.entities.push_back(info);
     }
   }

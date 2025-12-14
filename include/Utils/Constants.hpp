@@ -82,26 +82,14 @@ static const int WINDOW_WIDTH = 1000;
 static const int WINDOW_HEIGHT = 800;
 static const int TITLE_FONT_SIZE = 64;
 
+static const int NUMBER_OF_ANIMATIONS_PER_CYCLE = 3;
+
 static const std::vector<std::string> MENU_ITEMS = {"Play", "Options", "Quit"};
 
 // Sprite sheet top-left coordinates (pixel) for slicing
 // Use internal linkage (static) in header to avoid duplicate symbols without
 //
-// extern/inline characterObjects.png
-static const std::pair<int, int> BABA_SPRITE_RECT_START{26, 1};
-static const std::pair<int, int> WALL_SPRITE_RECT_START{476, 1501};
-static const std::pair<int, int> LAVA_SPRITE_RECT_START{476, 2123};
-static const std::pair<int, int> WATER_SPRITE_RECT_START{476, 1576};
-// staticObjects.png (placeholder until confirmed)
-static const std::pair<int, int> FLAG_SPRITE_RECT_START{101, 226};
 
-static const std::pair<int, int> TEXT_IS_SPRITE_RECT_START{276, 76};
-static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2894};
-// static const std::pair<int, int> TEXT_PUSH_SPRITE_RECT_START{76, 2084};
-static const std::pair<int, int> TEXT_STOP_SPRITE_RECT_START{251, 2894};
-static const std::pair<int, int> TEXT_WALL_SPRITE_RECT_START{426, 1501};
-static const std::pair<int, int> TEXT_BABA_SPRITE_RECT_START{1, 1};     // Placeholder
-static const std::pair<int, int> TEXT_YOU_SPRITE_RECT_START{226, 226};  // Placeholder
 
 }  // namespace constants
 

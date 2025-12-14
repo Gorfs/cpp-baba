@@ -52,7 +52,17 @@ void GameView::drawEntity(const model::EntityRenderInfo& entityInfo) {
       static_cast<float>(pos.y() * constants::TILE_SIZE * constants::SCALE);
 
   if (assets_) {
-    sf::Sprite sprite = assets_->getSprite(entityInfo.type);
+    // Use a static counter to cycle animations
+    // In a real game loop, this should be updated based on delta time
+    static int frameCounter = 0;
+    static sf::Clock animationClock;
+
+    if (animationClock.getElapsedTime().asMilliseconds() > 200) { // 200 ms par frame
+        frameCounter++;
+        animationClock.restart();
+    }
+
+    sf::Sprite sprite = assets_->getSprite(entityInfo.type, entityInfo.facingDirection, frameCounter);
     sprite.setPosition(pixel_x + constants::TILE_SIZE / 2.f,
                        pixel_y + constants::TILE_SIZE / 2.f);
     window_.draw(sprite);

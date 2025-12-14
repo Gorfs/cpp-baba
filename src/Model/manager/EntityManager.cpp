@@ -106,6 +106,7 @@ bool EntityManager::moveEntity(Entity* entity, constants::Direction dir) {
     if (requiresPush && !PushSystem::tryPush(*this, entity, dir)) return false;
 
     entity->setPosition(target);
+    entity->setFacingDirection(dir);
     return true;
 }
 

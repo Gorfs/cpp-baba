@@ -17,6 +17,10 @@ void Entity::setEntityType(constants::EntityType newType){
   type_ = newType ;
 }
 
+constants::Direction Entity::getFacingDirection() const{ return _facing_direction; }
+
+void Entity::setFacingDirection(constants::Direction dir){ _facing_direction = dir; }
+
 bool Entity::removeProperty(constants::PropertyType p) {
   for(size_t i = 0; i < properties_.size(); i++) {
     if (properties_[i] == p) {

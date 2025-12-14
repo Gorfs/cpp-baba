@@ -14,6 +14,7 @@ namespace model {
  */
 struct EntityRenderInfo {
   constants::EntityType type;
+  constants::Direction facingDirection;
   Position position;
 };
 

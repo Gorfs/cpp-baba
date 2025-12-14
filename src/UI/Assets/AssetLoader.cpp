@@ -36,6 +36,7 @@ const bool AssetLoader::loadTextures() {
 
 bool AssetLoader::loadAssets() {
   // Ensure vector is large enough for all entity types
+  sprites_.clear();
   sprites_.resize(static_cast<int>(constants::EntityType::ENTITY_NONE) + 1);
 
   if (!loadTextures()) return false;
@@ -61,11 +62,68 @@ bool AssetLoader::loadAssets() {
     }
 
     if (texture) {
-      setupSprite(sprites_[def.type], *texture, rectFromStart(def.spriteTopLeft));
+      int numDirections = def.isDirectional ? 4 : 1;
+      int numAnimations = def.isAnimated ? constants::NUMBER_OF_ANIMATIONS_PER_CYCLE : 1;
+      int totalSprites = numDirections * numAnimations;
+
+      // Reserve space for all sprites of this entity
+      sprites_[def.type].reserve(totalSprites);
+
+      // [Dir0_Anim0, Dir0_Anim1, Dir0_Anim2, Dir0_Anim3, Dir1_Anim0, ...]
+      for (int d = 0; d < numDirections; ++d) {
+        for (int a = 0; a < numAnimations; ++a) {
+          sf::Sprite sprite;
+
+          int xOffset = def.spriteTopLeft.first +
+                        (d * 4) * (constants::TILE_SIZE + 1);
+          int yOffset = def.spriteTopLeft.second + (a * (constants::TILE_SIZE + 1));
+
+          setupSprite(sprite, *texture, rectFromStart({xOffset, yOffset}));
+          sprites_[def.type].push_back(sprite);
+        }
+      }
     }
   }
 
   return true;
+}
+
+sf::Sprite& AssetLoader::getSprite(constants::EntityType type, constants::Direction dir, int animationFrame) {
+  int typeIdx = static_cast<int>(type);
+
+  if (typeIdx >= sprites_.size() || sprites_[typeIdx].empty()) {
+    static sf::Sprite empty;
+    return empty;
+  }
+
+  const SpriteDefinition* def = ui::findSpriteDefinition(type);
+  if (!def) {
+    return sprites_[typeIdx][0];
+  }
+
+  int dirIdx = 0;
+  if (def->isDirectional) {
+    switch (dir) {
+      case constants::Direction::Right: dirIdx = 0; break;
+      case constants::Direction::Up:    dirIdx = 1; break;
+      case constants::Direction::Left:  dirIdx = 2; break;
+      case constants::Direction::Down:  dirIdx = 3; break;
+    }
+  }
+
+  int animIdx = 0;
+  if (def->isAnimated) {
+    animIdx = animationFrame % constants::NUMBER_OF_ANIMATIONS_PER_CYCLE;
+  }
+
+  int numAnimations = def->isAnimated ? constants::NUMBER_OF_ANIMATIONS_PER_CYCLE : 1;
+  int index = dirIdx * numAnimations + animIdx;
+
+  if (index >= 0 && index < sprites_[typeIdx].size()) {
+    return sprites_[typeIdx][index];
+  }
+
+  return sprites_[typeIdx][0];
 }
 
 sf::IntRect AssetLoader::rectFromStart(const std::pair<int, int> &start) const {
@@ -73,8 +131,7 @@ sf::IntRect AssetLoader::rectFromStart(const std::pair<int, int> &start) const {
                      constants::TILE_SIZE);
 }
 
-void AssetLoader::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
-                              const sf::IntRect &rect) const {
+void AssetLoader::setupSprite(sf::Sprite &sprite, sf::Texture &texture, const sf::IntRect &rect) const {
   const float middle_Of_cell = constants::TILE_SIZE / 2.f;
   sprite.setTexture(texture);
   sprite.setTextureRect(rect);
