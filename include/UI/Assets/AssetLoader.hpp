@@ -68,7 +68,6 @@ class AssetLoader {
 
  private:
   std::string assetsDir_;
-
   sf::Texture grassBackgroundImage_;
   sf::Texture sandBackgroundImage_;
 

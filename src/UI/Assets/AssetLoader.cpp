@@ -63,7 +63,7 @@ bool AssetLoader::loadAssets() {
 
     if (texture) {
       int numDirections = def.isDirectional ? 4 : 1;
-      int numAnimations = def.isAnimated ? 3 : 1;
+      int numAnimations = def.isAnimated ? constants::NUMBER_OF_ANIMATIONS_PER_CYCLE : 1;
       int totalSprites = numDirections * numAnimations;
 
       // Reserve space for all sprites of this entity
@@ -75,7 +75,7 @@ bool AssetLoader::loadAssets() {
           sf::Sprite sprite;
 
           int xOffset = def.spriteTopLeft.first +
-                        (d * 3 ) * (constants::TILE_SIZE + 1);
+                        (d * 4) * (constants::TILE_SIZE + 1);
           int yOffset = def.spriteTopLeft.second + (a * (constants::TILE_SIZE + 1));
 
           setupSprite(sprite, *texture, rectFromStart({xOffset, yOffset}));
@@ -88,30 +88,21 @@ bool AssetLoader::loadAssets() {
   return true;
 }
 
-sf::Sprite& AssetLoader::getSprite(constants::EntityType type,
-                                   constants::Direction dir,
-                                   int animationFrame) {
+sf::Sprite& AssetLoader::getSprite(constants::EntityType type, constants::Direction dir, int animationFrame) {
   int typeIdx = static_cast<int>(type);
 
-  // Safety check
-  if (typeIdx < 0 || typeIdx >= sprites_.size() || sprites_[typeIdx].empty()) {
+  if (typeIdx >= sprites_.size() || sprites_[typeIdx].empty()) {
     static sf::Sprite empty;
     return empty;
   }
 
-  const auto* def = ui::findSpriteDefinition(type);
+  const SpriteDefinition* def = ui::findSpriteDefinition(type);
   if (!def) {
     return sprites_[typeIdx][0];
   }
 
   int dirIdx = 0;
   if (def->isDirectional) {
-    // Map Direction enum to index (0-3)
-    // Assuming enum order: Left, Right, Up, Down
-    // But sprite sheet order is usually: Right, Up, Left, Down (or similar)
-    // You specified: (RIGHT, anim0), (RIGHT, anim1)...
-    // We need to map constants::Direction to 0, 1, 2, 3 based on sheet layout.
-    // Let's assume standard Baba Is You sheet order: Right, Up, Left, Down
     switch (dir) {
       case constants::Direction::Right: dirIdx = 0; break;
       case constants::Direction::Up:    dirIdx = 1; break;
@@ -122,10 +113,10 @@ sf::Sprite& AssetLoader::getSprite(constants::EntityType type,
 
   int animIdx = 0;
   if (def->isAnimated) {
-    animIdx = animationFrame % 4; // Ensure within bounds (0-3)
+    animIdx = animationFrame % constants::NUMBER_OF_ANIMATIONS_PER_CYCLE;
   }
 
-  int numAnimations = def->isAnimated ? 4 : 1;
+  int numAnimations = def->isAnimated ? constants::NUMBER_OF_ANIMATIONS_PER_CYCLE : 1;
   int index = dirIdx * numAnimations + animIdx;
 
   if (index >= 0 && index < sprites_[typeIdx].size()) {
@@ -140,8 +131,7 @@ sf::IntRect AssetLoader::rectFromStart(const std::pair<int, int> &start) const {
                      constants::TILE_SIZE);
 }
 
-void AssetLoader::setupSprite(sf::Sprite &sprite, sf::Texture &texture,
-                              const sf::IntRect &rect) const {
+void AssetLoader::setupSprite(sf::Sprite &sprite, sf::Texture &texture, const sf::IntRect &rect) const {
   const float middle_Of_cell = constants::TILE_SIZE / 2.f;
   sprite.setTexture(texture);
   sprite.setTextureRect(rect);
