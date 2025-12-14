@@ -61,9 +61,11 @@ class GameView {
    * @brief Draws repeated background texture.
    * @param backgroundTexture Texture to tile.
    * @param boardSize Board dimensions (for scaling).
+   * @param scale Dynamic scale factor.
+   * @param offset Offset to center the board.
    */
   void renderBackground(sf::Texture& backgroundTexture,
-                        const std::pair<int, int>& boardSize);
+                        const std::pair<int, int>& boardSize, float scale, const sf::Vector2f& offset);
 
  private:
   sf::RenderWindow& window_;      ///< Non-owning reference to render target
@@ -72,8 +74,10 @@ class GameView {
   /**
    * @brief Draws a single entity sprite.
    * @param entityInfo Entity type and position.
+   * @param scale Dynamic scale factor.
+   * @param offset Offset to center the board.
    */
-  void drawEntity(const model::EntityRenderInfo& entityInfo);
+  void drawEntity(const model::EntityRenderInfo& entityInfo, float scale, const sf::Vector2f& offset);
 };
 
 }  // namespace ui

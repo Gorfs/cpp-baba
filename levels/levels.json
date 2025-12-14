@@ -1,97 +1,255 @@
 {
   "levels": [
     {
-      "name": "Level 1 - The Basics",
-      "width": 20,
-      "height": 15,
+      "name": "Level 0 - Is you Baba ?",
+      "width": 11,
+      "height": 9,
       "entities": [
-        {"type": "BABA", "x": 2, "y": 7},
-        {"type": "FLAG", "x": 17, "y": 7},
-        {"type": "WALL", "x": 10, "y": 5},
-        {"type": "WALL", "x": 10, "y": 6},
-        {"type": "WALL", "x": 10, "y": 7},
-        {"type": "WALL", "x": 10, "y": 8},
-        {"type": "WALL", "x": 10, "y": 9},
-        {"type": "TEXT_BABA", "x": 2, "y": 2},
-        {"type": "TEXT_IS", "x": 3, "y": 2},
-        {"type": "TEXT_YOU", "x": 4, "y": 2},
-        {"type": "TEXT_FLAG", "x": 15, "y": 2},
-        {"type": "TEXT_IS", "x": 16, "y": 2},
-        {"type": "TEXT_WIN", "x": 17, "y": 2},
+        {"type": "BABA", "x": 2, "y": 5},
+        {"type": "FLAG", "x": 10, "y": 5},
 
-        {"type": "TEXT_WALL", "x": 8, "y": 13},
-        {"type": "TEXT_IS", "x": 9, "y": 13},
-        {"type": "TEXT_PULL", "x": 10, "y": 13},
-
-        {"type": "TEXT_KEY", "x": 8, "y": 11},
-        {"type": "TEXT_IS", "x": 9, "y": 11},
-        {"type": "TEXT_PUSH", "x": 10, "y": 11},
-
-        {"type": "TEXT_WALL", "x": 8, "y": 12},
-        {"type": "TEXT_IS", "x": 9, "y": 12},
-        {"type": "TEXT_LOCK", "x": 10, "y": 12},
-
-        {"type": "TEXT_KEY", "x": 8, "y": 10},
-        {"type": "TEXT_IS", "x": 9, "y": 10},
-        {"type": "TEXT_OPEN", "x": 10, "y": 10},
-
-        {"type": "KEY", "x": 10, "y": 4},
-        {"type": "GATE", "x": 10, "y": 15}
-      ]
-    },
-    {
-      "name": "Level 2 - Push to Win",
-      "width": 20,
-      "height": 15,
-      "entities": [
-        {"type": "BABA", "x": 2, "y": 7},
-        {"type": "FLAG", "x": 17, "y": 7},
-        {"type": "ROCK", "x": 14, "y": 7},
-        {"type": "WALL", "x": 10, "y": 5, "properties": ["STOP"]},
-        {"type": "WALL", "x": 10, "y": 6, "properties": ["STOP"]},
-        {"type": "WALL", "x": 10, "y": 7, "properties": ["STOP"]},
-        {"type": "WALL", "x": 10, "y": 8, "properties": ["STOP"]},
-        {"type": "WALL", "x": 10, "y": 9, "properties": ["STOP"]},
-        {"type": "TEXT_BABA", "x": 2, "y": 2},
-        {"type": "TEXT_IS", "x": 3, "y": 2},
-        {"type": "TEXT_YOU", "x": 4, "y": 2},
-        {"type": "TEXT_FLAG", "x": 15, "y": 2},
-        {"type": "TEXT_IS", "x": 16, "y": 2},
-        {"type": "TEXT_WIN", "x": 17, "y": 2},
-        {"type": "TEXT_ROCK", "x": 2, "y": 12},
-        {"type": "TEXT_IS", "x": 3, "y": 12},
-        {"type": "TEXT_PUSH", "x": 4, "y": 12},
-        {"type": "TEXT_WALL", "x": 8, "y": 12},
-        {"type": "TEXT_IS", "x": 9, "y": 12},
-        {"type": "TEXT_STOP", "x": 10, "y": 12}
-      ]
-    },
-    {
-      "name": "Level 3 - Water is Sink",
-      "width": 20,
-      "height": 15,
-      "entities": [
-        {"type": "BABA", "x": 2, "y": 7},
-        {"type": "FLAG", "x": 17, "y": 7},
-        {"type": "WATER", "x": 12, "y": 5},
-        {"type": "WATER", "x": 12, "y": 6},
-        {"type": "WATER", "x": 12, "y": 7},
-        {"type": "WATER", "x": 12, "y": 8},
-        {"type": "WATER", "x": 12, "y": 9},
+        {"type": "ROCK", "x": 5, "y": 3},
+        {"type": "ROCK", "x": 5, "y": 4},
         {"type": "ROCK", "x": 5, "y": 5},
-        {"type": "ROCK", "x": 5, "y": 9},
-        {"type": "TEXT_BABA", "x": 2, "y": 2},
-        {"type": "TEXT_IS", "x": 3, "y": 2},
-        {"type": "TEXT_YOU", "x": 4, "y": 2},
-        {"type": "TEXT_FLAG", "x": 15, "y": 2},
-        {"type": "TEXT_IS", "x": 16, "y": 2},
-        {"type": "TEXT_WIN", "x": 17, "y": 2},
-        {"type": "TEXT_WATER", "x": 2, "y": 12},
-        {"type": "TEXT_IS", "x": 3, "y": 12},
-        {"type": "TEXT_PUSH", "x": 4, "y": 12},
-        {"type": "TEXT_WATER", "x": 8, "y": 12},
-        {"type": "TEXT_IS", "x": 9, "y": 12},
-        {"type": "TEXT_SINK", "x": 10, "y": 12}
+
+        {"type": "WALL", "x": 0, "y": 2},
+        {"type": "WALL", "x": 1, "y": 2},
+        {"type": "WALL", "x": 2, "y": 2},
+        {"type": "WALL", "x": 3, "y": 2},
+        {"type": "WALL", "x": 4, "y": 2},
+        {"type": "WALL", "x": 5, "y": 2},
+        {"type": "WALL", "x": 6, "y": 2},
+        {"type": "WALL", "x": 7, "y": 2},
+        {"type": "WALL", "x": 8, "y": 2},
+        {"type": "WALL", "x": 9, "y": 2},
+        {"type": "WALL", "x": 10, "y": 2},
+        {"type": "WALL", "x": 0, "y": 6},
+        {"type": "WALL", "x": 1, "y": 6},
+        {"type": "WALL", "x": 2, "y": 6},
+        {"type": "WALL", "x": 3, "y": 6},
+        {"type": "WALL", "x": 4, "y": 6},
+        {"type": "WALL", "x": 6, "y": 6},
+        {"type": "WALL", "x": 5, "y": 6},
+        {"type": "WALL", "x": 7, "y": 6},
+        {"type": "WALL", "x": 8, "y": 6},
+        {"type": "WALL", "x": 9, "y": 6},
+        {"type": "WALL", "x": 10, "y": 6},
+
+        {"type": "TEXT_BABA", "x": 0, "y": 0},
+        {"type": "TEXT_IS", "x": 1, "y": 0},
+        {"type": "TEXT_YOU", "x": 2, "y": 0},
+
+        {"type": "TEXT_FLAG", "x": 8, "y": 0},
+        {"type": "TEXT_IS", "x": 9, "y": 0},
+        {"type": "TEXT_WIN", "x": 10, "y": 0},
+
+        {"type": "TEXT_WALL", "x": 8, "y": 8},
+        {"type": "TEXT_IS", "x": 9, "y": 8},
+        {"type": "TEXT_STOP", "x": 10, "y": 8},
+
+        {"type": "TEXT_ROCK", "x": 0, "y": 8},
+        {"type": "TEXT_IS", "x": 1, "y": 8},
+        {"type": "TEXT_PUSH", "x": 2, "y": 8}
+
+      ]
+    },
+    {
+      "name": "Level 1 - Where do i go ?",
+      "width": 24,
+      "height": 18,
+      "entities": [
+        {"type": "BABA", "x": 14, "y": 14},
+        {"type": "FLAG", "x": 11, "y": 8},
+        {"type": "TEXT_FLAG", "x": 7, "y": 8},
+        {"type": "TEXT_IS", "x": 11, "y": 4},
+        {"type": "TEXT_WIN", "x": 14, "y": 6},
+        {"type": "TEXT_WALL", "x": 11, "y": 13},
+        {"type": "TEXT_IS", "x": 11, "y": 14},
+        {"type": "TEXT_STOP", "x": 11, "y": 15},
+        {"type": "TEXT_BABA", "x": 6, "y": 13},
+        {"type": "TEXT_IS", "x": 6, "y": 14},
+        {"type": "TEXT_YOU", "x": 6, "y": 15},
+
+
+        {"type": "WALL", "x": 6, "y": 10},
+        {"type": "WALL", "x": 7, "y": 10},
+        {"type": "WALL", "x": 8, "y": 10},
+        {"type": "WALL", "x": 9, "y": 10},
+        {"type": "WALL", "x": 10, "y": 10},
+        {"type": "WALL", "x": 11, "y": 10},
+        {"type": "WALL", "x": 12, "y": 10},
+        {"type": "WALL", "x": 13, "y": 10},
+        {"type": "WALL", "x": 14, "y": 10},
+        {"type": "WALL", "x": 15, "y": 10},
+        {"type": "WALL", "x": 16, "y": 10},
+
+        {"type": "WALL", "x": 16, "y": 9},
+        {"type": "WALL", "x": 16, "y": 8},
+        {"type": "WALL", "x": 16, "y": 7},
+        {"type": "WALL", "x": 16, "y": 6},
+        {"type": "WALL", "x": 16, "y": 5},
+        {"type": "WALL", "x": 16, "y": 4},
+        {"type": "WALL", "x": 16, "y": 3},
+        {"type": "WALL", "x": 16, "y": 2},
+
+        {"type": "WALL", "x": 16, "y": 11},
+        {"type": "WALL", "x": 16, "y": 12},
+        {"type": "WALL", "x": 16, "y": 13},
+        {"type": "WALL", "x": 16, "y": 14},
+        {"type": "WALL", "x": 16, "y": 15},
+        {"type": "WALL", "x": 16, "y": 16},
+
+
+        {"type": "WALL", "x": 9, "y": 2},
+        {"type": "WALL", "x": 9, "y": 3},
+        {"type": "WALL", "x": 9, "y": 4},
+        {"type": "WALL", "x": 9, "y": 5},
+        {"type": "WALL", "x": 9, "y": 6},
+
+        {"type": "WALL", "x": 9, "y": 11},
+        {"type": "WALL", "x": 9, "y": 12},
+        {"type": "WALL", "x": 9, "y": 13},
+        {"type": "WALL", "x": 9, "y": 14},
+        {"type": "WALL", "x": 9, "y": 15},
+        {"type": "WALL", "x": 9, "y": 16},
+
+        {"type": "WALL", "x": 5, "y": 6},
+        {"type": "WALL", "x": 6, "y": 6},
+        {"type": "WALL", "x": 7, "y": 6},
+        {"type": "WALL", "x": 8, "y": 6},
+        {"type": "WALL", "x": 9, "y": 6},
+
+        {"type": "WALL", "x": 5, "y": 6},
+        {"type": "WALL", "x": 5, "y": 7},
+        {"type": "WALL", "x": 5, "y": 8},
+        {"type": "WALL", "x": 5, "y": 9},
+        {"type": "WALL", "x": 5, "y": 10},
+
+        {"type": "WALL", "x": 9, "y": 6},
+        {"type": "WALL", "x": 9, "y": 7},
+        {"type": "WALL", "x": 9, "y": 8},
+        {"type": "WALL", "x": 9, "y": 9},
+        {"type": "WALL", "x": 9, "y": 10},
+
+
+        {"type": "WALL", "x": 9, "y": 1},
+        {"type": "WALL", "x": 10, "y": 1},
+        {"type": "WALL", "x": 11, "y": 1},
+        {"type": "WALL", "x": 12, "y": 1},
+        {"type": "WALL", "x": 13, "y": 1},
+        {"type": "WALL", "x": 14, "y": 1},
+        {"type": "WALL", "x": 15, "y": 1},
+
+        {"type": "WALL", "x": 16, "y": 1},
+
+
+        {"type": "WALL", "x": 9, "y": 16},
+        {"type": "WALL", "x": 10, "y": 16},
+        {"type": "WALL", "x": 11, "y": 16},
+        {"type": "WALL", "x": 12, "y": 16},
+        {"type": "WALL", "x": 13, "y": 16},
+        {"type": "WALL", "x": 14, "y": 16},
+        {"type": "WALL", "x": 15, "y": 16}
+
+      ]
+    },
+    {
+      "name": "Level 3 - Now What Is This ?",
+      "width": 24,
+      "height": 18,
+      "entities": [
+        {"type": "WALL", "x": 14, "y": 14},
+        {"type": "TEXT_BABA", "x": 7, "y": 8},
+        {"type": "TEXT_IS", "x": 11, "y": 4},
+        {"type": "TEXT_WIN", "x": 14, "y": 6},
+        {"type": "TEXT_FLAG", "x": 11, "y": 13},
+        {"type": "TEXT_IS", "x": 11, "y": 14},
+        {"type": "TEXT_STOP", "x": 11, "y": 15},
+        {"type": "TEXT_WALL", "x": 6, "y": 13},
+        {"type": "TEXT_IS", "x": 6, "y": 14},
+        {"type": "TEXT_YOU", "x": 6, "y": 15},
+
+
+        {"type": "FLAG", "x": 6, "y": 10},
+        {"type": "FLAG", "x": 7, "y": 10},
+        {"type": "FLAG", "x": 8, "y": 10},
+        {"type": "FLAG", "x": 9, "y": 10},
+        {"type": "FLAG", "x": 10, "y": 10},
+        {"type": "FLAG", "x": 11, "y": 10},
+        {"type": "FLAG", "x": 12, "y": 10},
+        {"type": "FLAG", "x": 13, "y": 10},
+        {"type": "FLAG", "x": 14, "y": 10},
+        {"type": "FLAG", "x": 15, "y": 10},
+        {"type": "FLAG", "x": 16, "y": 10},
+
+        {"type": "FLAG", "x": 16, "y": 9},
+        {"type": "FLAG", "x": 16, "y": 8},
+        {"type": "FLAG", "x": 16, "y": 7},
+        {"type": "FLAG", "x": 16, "y": 6},
+        {"type": "FLAG", "x": 16, "y": 5},
+        {"type": "FLAG", "x": 16, "y": 4},
+        {"type": "FLAG", "x": 16, "y": 3},
+        {"type": "FLAG", "x": 16, "y": 2},
+
+        {"type": "FLAG", "x": 16, "y": 11},
+        {"type": "FLAG", "x": 16, "y": 12},
+        {"type": "FLAG", "x": 16, "y": 13},
+        {"type": "FLAG", "x": 16, "y": 14},
+        {"type": "FLAG", "x": 16, "y": 15},
+        {"type": "FLAG", "x": 16, "y": 16},
+
+
+        {"type": "FLAG", "x": 9, "y": 2},
+        {"type": "FLAG", "x": 9, "y": 3},
+        {"type": "FLAG", "x": 9, "y": 4},
+        {"type": "FLAG", "x": 9, "y": 5},
+        {"type": "FLAG", "x": 9, "y": 6},
+
+        {"type": "FLAG", "x": 9, "y": 11},
+        {"type": "FLAG", "x": 9, "y": 12},
+        {"type": "FLAG", "x": 9, "y": 13},
+        {"type": "FLAG", "x": 9, "y": 14},
+        {"type": "FLAG", "x": 9, "y": 15},
+        {"type": "FLAG", "x": 9, "y": 16},
+
+        {"type": "FLAG", "x": 5, "y": 6},
+        {"type": "FLAG", "x": 6, "y": 6},
+        {"type": "FLAG", "x": 7, "y": 6},
+        {"type": "FLAG", "x": 8, "y": 6},
+        {"type": "FLAG", "x": 9, "y": 6},
+
+        {"type": "FLAG", "x": 5, "y": 6},
+        {"type": "FLAG", "x": 5, "y": 7},
+        {"type": "FLAG", "x": 5, "y": 8},
+        {"type": "FLAG", "x": 5, "y": 9},
+        {"type": "FLAG", "x": 5, "y": 10},
+
+        {"type": "FLAG", "x": 9, "y": 6},
+        {"type": "FLAG", "x": 9, "y": 7},
+        {"type": "FLAG", "x": 9, "y": 8},
+        {"type": "FLAG", "x": 9, "y": 9},
+        {"type": "FLAG", "x": 9, "y": 10},
+
+
+        {"type": "FLAG", "x": 9, "y": 1},
+        {"type": "FLAG", "x": 10, "y": 1},
+        {"type": "FLAG", "x": 11, "y": 1},
+        {"type": "FLAG", "x": 12, "y": 1},
+        {"type": "FLAG", "x": 13, "y": 1},
+        {"type": "FLAG", "x": 14, "y": 1},
+        {"type": "FLAG", "x": 15, "y": 1},
+
+        {"type": "FLAG", "x": 16, "y": 1},
+
+
+        {"type": "FLAG", "x": 9, "y": 16},
+        {"type": "FLAG", "x": 10, "y": 16},
+        {"type": "FLAG", "x": 11, "y": 16},
+        {"type": "FLAG", "x": 12, "y": 16},
+        {"type": "FLAG", "x": 13, "y": 16},
+        {"type": "FLAG", "x": 14, "y": 16},
+        {"type": "FLAG", "x": 15, "y": 16}
+
       ]
     },
     {

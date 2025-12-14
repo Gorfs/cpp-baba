@@ -9,16 +9,18 @@ GameView::GameView(sf::RenderWindow& window, ui::AssetLoader* assets)
 }
 
 void GameView::renderBackground(sf::Texture& backgroundTexture,
-                                const std::pair<int, int>& boardSize) {
+                                const std::pair<int, int>& boardSize, float scale, const sf::Vector2f& offset) {
   sf::RectangleShape background(sf::Vector2f(
-      boardSize.first * constants::TILE_SIZE * constants::SCALE,
-      boardSize.second * constants::TILE_SIZE * constants::SCALE));
+      boardSize.first * constants::TILE_SIZE * scale,
+      boardSize.second * constants::TILE_SIZE * scale));
+
+  background.setPosition(offset);
 
   backgroundTexture.setRepeated(true);
   background.setTexture(&backgroundTexture);
-  float scaleFactor = constants::SCALE;
-  background.setTextureRect(sf::IntRect(0, 0, window_.getSize().x * scaleFactor,
-                                        window_.getSize().y * scaleFactor));
+  background.setTextureRect(sf::IntRect(0, 0,
+      boardSize.first * constants::TILE_SIZE,
+      boardSize.second * constants::TILE_SIZE));
   window_.draw(background);
 }
 
@@ -30,9 +32,28 @@ bool compareZIndex(const model::EntityRenderInfo& a, const model::EntityRenderIn
 }
 
 void GameView::render(const model::GameRenderData& renderData) {
+  // Calculate dynamic scale and offset
+  float windowWidth = static_cast<float>(window_.getSize().x);
+  float windowHeight = static_cast<float>(window_.getSize().y);
+
+  float boardPixelWidth = renderData.boardWidth * constants::TILE_SIZE;
+  float boardPixelHeight = renderData.boardHeight * constants::TILE_SIZE;
+
+  if (boardPixelWidth == 0 || boardPixelHeight == 0) return;
+
+  float scaleX = windowWidth / boardPixelWidth;
+  float scaleY = windowHeight / boardPixelHeight;
+
+  float scale = std::min(scaleX, scaleY);
+
+  // Center the board
+  float offsetX = (windowWidth - (boardPixelWidth * scale)) / 2.0f;
+  float offsetY = (windowHeight - (boardPixelHeight * scale)) / 2.0f;
+  sf::Vector2f offset(offsetX, offsetY);
+
   // Render background
   this->renderBackground(assets_->getBackgroundSand(),
-                        {renderData.boardWidth, renderData.boardHeight});
+                        {renderData.boardWidth, renderData.boardHeight}, scale, offset);
 
   // Sort entities by zIndex
   std::vector<model::EntityRenderInfo> sortableEntities = renderData.entities;
@@ -40,16 +61,14 @@ void GameView::render(const model::GameRenderData& renderData) {
 
   // Draw entities
   for (const model::EntityRenderInfo& entityInfo : sortableEntities) {
-    drawEntity(entityInfo);
+    drawEntity(entityInfo, scale, offset);
   }
 }
 
-void GameView::drawEntity(const model::EntityRenderInfo& entityInfo) {
+void GameView::drawEntity(const model::EntityRenderInfo& entityInfo, float scale, const sf::Vector2f& offset) {
   const model::Position& pos = entityInfo.position;
-  float pixel_x =
-      static_cast<float>(pos.x() * constants::TILE_SIZE * constants::SCALE);
-  float pixel_y =
-      static_cast<float>(pos.y() * constants::TILE_SIZE * constants::SCALE);
+  float pixel_x = offset.x + static_cast<float>(pos.x() * constants::TILE_SIZE * scale);
+  float pixel_y = offset.y + static_cast<float>(pos.y() * constants::TILE_SIZE * scale);
 
   if (assets_) {
     // Use a static counter to cycle animations
@@ -63,12 +82,13 @@ void GameView::drawEntity(const model::EntityRenderInfo& entityInfo) {
     }
 
     sf::Sprite sprite = assets_->getSprite(entityInfo.type, entityInfo.facingDirection, frameCounter);
-    sprite.setPosition(pixel_x + constants::TILE_SIZE / 2.f,
-                       pixel_y + constants::TILE_SIZE / 2.f);
+    sprite.setScale(scale, scale);
+    sprite.setPosition(pixel_x + (constants::TILE_SIZE * scale) / 2.f,
+                       pixel_y + (constants::TILE_SIZE * scale) / 2.f);
     window_.draw(sprite);
   } else {
     // Fallback: draw simple shape if no assets
-    sf::CircleShape shape(15.f);
+    sf::CircleShape shape(15.f * (scale / constants::SCALE)); // Adjust fallback shape size
     shape.setFillColor(sf::Color::White);
     shape.setPosition(pixel_x, pixel_y);
     window_.draw(shape);
