@@ -253,90 +253,143 @@
       ]
     },
     {
-      "name": "Level 4 - Lava is Defeat",
-      "width": 20,
-      "height": 15,
-      "entities": [
-        {"type": "BABA", "x": 2, "y": 7},
-        {"type": "FLAG", "x": 17, "y": 7},
-        {"type": "LAVA", "x": 5, "y": 0},
-        {"type": "LAVA", "x": 5, "y": 1},
-        {"type": "LAVA", "x": 5, "y": 2},
-        {"type": "LAVA", "x": 5, "y": 3},
-        {"type": "LAVA", "x": 5, "y": 4},
-        {"type": "LAVA", "x": 5, "y": 5},
-        {"type": "LAVA", "x": 5, "y": 9},
-        {"type": "LAVA", "x": 5, "y": 10},
-        {"type": "LAVA", "x": 5, "y": 11},
-        {"type": "LAVA", "x": 5, "y": 12},
-        {"type": "LAVA", "x": 5, "y": 13},
-        {"type": "LAVA", "x": 5, "y": 14},
-        {"type": "WALL", "x": 11, "y": 5},
-        {"type": "WALL", "x": 11, "y": 6},
-        {"type": "WALL", "x": 11, "y": 7},
-        {"type": "WALL", "x": 11, "y": 8},
-        {"type": "WALL", "x": 11, "y": 9},
-        {"type": "TEXT_BABA", "x": 2, "y": 2},
-        {"type": "TEXT_IS", "x": 3, "y": 2},
-        {"type": "TEXT_YOU", "x": 4, "y": 2},
-        {"type": "TEXT_FLAG", "x": 15, "y": 2},
-        {"type": "TEXT_IS", "x": 16, "y": 2},
-        {"type": "TEXT_WIN", "x": 17, "y": 2},
-        {"type": "TEXT_LAVA", "x": 2, "y": 12},
-        {"type": "TEXT_IS", "x": 3, "y": 12},
-        {"type": "TEXT_DEFEAT", "x": 4, "y": 12},
-        {"type": "TEXT_WALL", "x": 8, "y": 12},
-        {"type": "TEXT_IS", "x": 9, "y": 12},
-        {"type": "TEXT_STOP", "x": 10, "y": 12}
-      ]
-    },
-    {
-      "name": "Level 5 - The Final Challenge",
-      "width": 20,
-      "height": 15,
-      "entities": [
-        {"type": "BABA", "x": 1, "y": 7},
-        {"type": "FLAG", "x": 18, "y": 7},
-        {"type": "WALL", "x": 5, "y": 3},
-        {"type": "WALL", "x": 5, "y": 4},
-        {"type": "WALL", "x": 5, "y": 5},
-        {"type": "WALL", "x": 5, "y": 6},
-        {"type": "WALL", "x": 5, "y": 7},
-        {"type": "WALL", "x": 5, "y": 8},
-        {"type": "WALL", "x": 5, "y": 9},
-        {"type": "WALL", "x": 5, "y": 10},
-        {"type": "WALL", "x": 5, "y": 11},
-        {"type": "ROCK", "x": 10, "y": 7},
-        {"type": "WATER", "x": 14, "y": 5},
-        {"type": "WATER", "x": 14, "y": 6},
-        {"type": "WATER", "x": 14, "y": 7},
-        {"type": "WATER", "x": 14, "y": 8},
-        {"type": "WATER", "x": 14, "y": 9},
-        {"type": "LAVA", "x": 1, "y": 1},
-        {"type": "LAVA", "x": 2, "y": 1},
-        {"type": "LAVA", "x": 3, "y": 1},
-        {"type": "LAVA", "x": 16, "y": 13},
-        {"type": "LAVA", "x": 17, "y": 13},
-        {"type": "LAVA", "x": 18, "y": 13},
-        {"type": "TEXT_BABA", "x": 1, "y": 13},
-        {"type": "TEXT_IS", "x": 2, "y": 13},
-        {"type": "TEXT_YOU", "x": 3, "y": 13},
-        {"type": "TEXT_FLAG", "x": 7, "y": 1},
-        {"type": "TEXT_IS", "x": 8, "y": 1},
-        {"type": "TEXT_WIN", "x": 9, "y": 1},
-        {"type": "TEXT_WALL", "x": 10, "y": 1},
-        {"type": "TEXT_IS", "x": 11, "y": 1},
-        {"type": "TEXT_STOP", "x": 12, "y": 1},
-        {"type": "TEXT_ROCK", "x": 7, "y": 13},
-        {"type": "TEXT_IS", "x": 8, "y": 13},
-        {"type": "TEXT_PUSH", "x": 9, "y": 13},
-        {"type": "TEXT_WATER", "x": 12, "y": 13},
-        {"type": "TEXT_IS", "x": 13, "y": 13},
-        {"type": "TEXT_SINK", "x": 14, "y": 13},
-        {"type": "TEXT_LAVA", "x": 15, "y": 1},
-        {"type": "TEXT_IS", "x": 16, "y": 1},
-        {"type": "TEXT_DEFEAT", "x": 17, "y": 1}
-      ]
+  "name": "Level 4 - Still Out Of Reach",
+  "width": 22,
+  "height": 16,
+  "entities": [
+    {"type": "BABA", "x": 9, "y": 3},
+    {"type": "FLAG", "x": 5, "y": 13},
+
+
+
+    {"type": "TEXT_BABA", "x": 0, "y": 0},
+    {"type": "TEXT_IS", "x": 0, "y": 1},
+    {"type": "TEXT_YOU", "x": 0, "y": 2},
+
+    {"type": "TEXT_FLAG", "x": 13, "y": 12},
+    {"type": "TEXT_IS", "x": 14, "y": 12},
+    {"type": "TEXT_WIN", "x": 15, "y": 12},
+
+    {"type": "TEXT_WALL", "x": 1, "y": 0},
+    {"type": "TEXT_IS", "x": 1, "y": 1},
+    {"type": "TEXT_STOP", "x": 1, "y": 2},
+
+    {"type": "TEXT_ROCK", "x": 13, "y": 9},
+    {"type": "TEXT_IS", "x": 14, "y": 9},
+    {"type": "TEXT_PUSH", "x": 15, "y": 9},
+
+    {"type": "WATER", "x": 8, "y": 7},
+    {"type": "WATER", "x": 9, "y": 7},
+    {"type": "WATER", "x": 10, "y": 7},
+
+
+    {"type": "WATER", "x": 5, "y": 11},
+    {"type": "WATER", "x": 6, "y": 11},
+    {"type": "WATER", "x": 7, "y": 11},
+
+    {"type": "WATER", "x": 5, "y": 12},
+    {"type": "WATER", "x": 6, "y": 12},
+    {"type": "WATER", "x": 7, "y": 12},
+
+    {"type": "WATER", "x": 6, "y": 13},
+    {"type": "WATER", "x": 7, "y": 13},
+
+    {"type": "TEXT_WATER", "x": 6, "y": 4},
+    {"type": "TEXT_IS", "x": 6, "y": 5},
+    {"type": "TEXT_SINK", "x": 6, "y": 6},
+
+    {"type": "ROCK", "x": 12, "y": 3},
+    {"type": "ROCK", "x": 12, "y": 5},
+
+    {"type": "WALL", "x": 2, "y": 0},
+    {"type": "WALL", "x": 2, "y": 1},
+    {"type": "WALL", "x": 2, "y": 2},
+    {"type": "WALL", "x": 2, "y": 3},
+
+    {"type": "WALL", "x": 0, "y": 3},
+    {"type": "WALL", "x": 1, "y": 3},
+
+    {"type": "WALL", "x": 4, "y": 14},
+    {"type": "WALL", "x": 5, "y": 14},
+    {"type": "WALL", "x": 6, "y": 14},
+    {"type": "WALL", "x": 7, "y": 14},
+    {"type": "WALL", "x": 8, "y": 14},
+    {"type": "WALL", "x": 9, "y": 14},
+    {"type": "WALL", "x": 10, "y": 14},
+    {"type": "WALL", "x": 11, "y": 14},
+    {"type": "WALL", "x": 12, "y": 14},
+    {"type": "WALL", "x": 13, "y": 14},
+    {"type": "WALL", "x": 14, "y": 14},
+    {"type": "WALL", "x": 15, "y": 14},
+    {"type": "WALL", "x": 16, "y": 14},
+    {"type": "WALL", "x": 17, "y": 14},
+
+
+    {"type": "WALL", "x": 4, "y": 7},
+    {"type": "WALL", "x": 4, "y": 8},
+    {"type": "WALL", "x": 4, "y": 9},
+    {"type": "WALL", "x": 4, "y": 10},
+    {"type": "WALL", "x": 4, "y": 11},
+    {"type": "WALL", "x": 4, "y": 12},
+    {"type": "WALL", "x": 4, "y": 13},
+    {"type": "WALL", "x": 4, "y": 14},
+
+    {"type": "WALL", "x": 17, "y": 7},
+    {"type": "WALL", "x": 17, "y": 8},
+    {"type": "WALL", "x": 17, "y": 9},
+    {"type": "WALL", "x": 17, "y": 10},
+    {"type": "WALL", "x": 17, "y": 11},
+    {"type": "WALL", "x": 17, "y": 12},
+    {"type": "WALL", "x": 17, "y": 13},
+    {"type": "WALL", "x": 17, "y": 14},
+
+    {"type": "WALL", "x": 7, "y": 1},
+    {"type": "WALL", "x": 8, "y": 1},
+    {"type": "WALL", "x": 9, "y": 1},
+    {"type": "WALL", "x": 10, "y": 1},
+    {"type": "WALL", "x": 11, "y": 1},
+    {"type": "WALL", "x": 12, "y": 1},
+    {"type": "WALL", "x": 13, "y": 1},
+    {"type": "WALL", "x": 14, "y": 1},
+
+    {"type": "WALL", "x": 7, "y": 1},
+    {"type": "WALL", "x":7, "y":2},
+    {"type": "WALL", "x":7, "y":3},
+    {"type": "WALL", "x":7, "y":4},
+    {"type": "WALL", "x":7, "y":5},
+    {"type": "WALL", "x":7, "y":6},
+    {"type": "WALL", "x":7, "y":7},
+
+    {"type": "WALL", "x": 14, "y": 1},
+    {"type": "WALL", "x":14, "y":2},
+    {"type": "WALL", "x":14, "y":3},
+    {"type": "WALL", "x":14, "y":4},
+    {"type": "WALL", "x":14, "y":5},
+    {"type": "WALL", "x":14, "y":6},
+    {"type": "WALL", "x":14, "y":7},
+
+    {"type": "WALL", "x": 5, "y":7},
+    {"type": "WALL", "x": 6, "y": 7},
+
+    {"type": "WALL", "x": 11, "y":7},
+    {"type": "WALL", "x": 12, "y": 7},
+    {"type": "WALL", "x": 13, "y":7},
+    {"type": "WALL", "x": 15, "y":7},
+    {"type": "WALL", "x": 16, "y": 7},
+
+
+
+    {"type": "WALL", "x": 11, "y": 8},
+    {"type": "WALL", "x":11, "y":9},
+    {"type": "WALL", "x":11, "y":10},
+
+
+    {"type": "WALL", "x":11, "y":12},
+    {"type": "WALL", "x":11, "y":13},
+    {"type": "WALL", "x":11, "y":14},
+
+    {"type": "WALL", "x": 9, "y": 11}
+  ]
     }
   ]
 }
