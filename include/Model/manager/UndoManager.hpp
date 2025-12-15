@@ -75,6 +75,11 @@ class UndoManager {
  public:
   UndoManager(size_t maxHistory = 100) : maxHistory_(maxHistory) {}
 
+  // Rule of Three: Explicitly allow default copy (all members are copyable)
+  UndoManager(const UndoManager&) = default;
+  UndoManager& operator=(const UndoManager&) = default;
+  ~UndoManager() = default;
+
   /**
    * @brief Saves the current state of the game.
    * @param em The entity manager to capture.

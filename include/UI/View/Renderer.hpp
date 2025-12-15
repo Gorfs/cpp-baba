@@ -45,6 +45,10 @@ class Renderer {
    */
   Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, sf::Font& pauseFont);
 
+  // Rule of Three: Disable copying (contains multiple reference members)
+  Renderer(const Renderer&) = delete;
+  Renderer& operator=(const Renderer&) = delete;
+
   /**
    * @brief Renders menu screen.
    * Clears, draws MenuView, displays.

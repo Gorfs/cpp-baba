@@ -38,6 +38,10 @@ class VictoryView {
    */
   VictoryView(sf::RenderWindow& window, sf::Font& font);
 
+  // Rule of Three: Disable copying (contains sf::Text with internal pointers to font)
+  VictoryView(const VictoryView&) = delete;
+  VictoryView& operator=(const VictoryView&) = delete;
+
   /**
    * @brief Initializes text objects after font is loaded.
    * Must be called before draw().

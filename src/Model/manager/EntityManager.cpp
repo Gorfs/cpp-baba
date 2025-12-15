@@ -16,10 +16,17 @@ EntityManager::~EntityManager() {
 }
 
 EntityManager::EntityManager(const EntityManager& other) : board_(other.board_) {
-  for (Entity* entity : other.entities_) {
-    if (entity) {
-      entities_.push_back(new Entity(*entity));
+  entities_.reserve(other.entities_.size());
+  try {
+    for (Entity* entity : other.entities_) {
+      if (entity) {
+        entities_.push_back(new Entity(*entity));
+      }
     }
+  } catch (...) {
+    // Exception safety: clean up any entities allocated before exception
+    clear();
+    throw;
   }
 }
 
