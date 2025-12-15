@@ -39,6 +39,10 @@ class MenuView {
    */
   MenuView(sf::RenderWindow& window, sf::Font& font);
 
+  // Rule of Three: Disable copying (contains sf::Text with internal pointers to font)
+  MenuView(const MenuView&) = delete;
+  MenuView& operator=(const MenuView&) = delete;
+
   /**
    * @brief Initializes text objects (title and items).
    * @note Call after font is loaded.

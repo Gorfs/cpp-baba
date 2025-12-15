@@ -46,6 +46,10 @@ class GameView {
    */
   GameView(sf::RenderWindow& window, ui::AssetLoader* assets = nullptr);
 
+  // Rule of Three: Disable copying (contains references and non-owning pointers)
+  GameView(const GameView&) = delete;
+  GameView& operator=(const GameView&) = delete;
+
   /**
    * @brief Renders complete game scene.
    * @param renderData DTO containing entities and board info.

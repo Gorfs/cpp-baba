@@ -36,6 +36,14 @@ class GameManager {
    */
   GameManager();
 
+  // Rule of Three: Disable copying (owns complex state)
+  GameManager(const GameManager&) = delete;
+  GameManager& operator=(const GameManager&) = delete;
+
+  // Allow move semantics (optional, for future use)
+  GameManager(GameManager&&) = default;
+  GameManager& operator=(GameManager&&) = default;
+
   /**
    * @brief Processes a player move in the specified direction.
    * @param dir Direction to move (Left/Right/Up/Down).

@@ -63,6 +63,10 @@ class GameController {
   explicit GameController(model::GameManager& gameManager)
       : gameManager_(gameManager) {}
 
+  // Rule of Three: Disable copying (contains reference member)
+  GameController(const GameController&) = delete;
+  GameController& operator=(const GameController&) = delete;
+
   /**
    * @brief Processes a player input command.
    * @param input The input action to handle (movement, pause, restart, etc.).
