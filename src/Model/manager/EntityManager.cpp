@@ -2,6 +2,8 @@
 #include "Model/rules/RuleEngine.hpp"
 #include "Model/manager/EntityManager.hpp"
 #include "Model/systems/PushSystem.hpp"
+#include "Model/systems/RuleDetector.hpp"
+#include "Model/systems/InteractionResolver.hpp"
 #include "Utils/Helpers.hpp"
 #include "Utils/Logger.hpp"
 #include <iostream>
@@ -149,13 +151,19 @@ void EntityManager::update() {
   for (Entity* e : entities_) {
     if (e) e->update();
   }
-  resolveInteractions();
+
+  // Delegate interaction resolution to InteractionResolver
+  InteractionResolver resolver;
+  resolver.resolveInteractions(*this);
   removeDeadEntities();
 }
 
 void EntityManager::updateEntityProperties() {
   resetAllEntityProperties();
-  scanAndApplyRules();
+
+  // Delegate rule detection to RuleDetector
+  RuleDetector detector;
+  detector.scanAndApplyRules(*this);
 
   players_.clear();
   for (Entity* e : entities_) {
@@ -176,119 +184,6 @@ void EntityManager::resetAllEntityProperties() {
       if (e->hasProperty(constants::PropertyType::YOU)) {
         e->addProperty(constants::PropertyType::STOP);
       }
-    }
-  }
-}
-
-void EntityManager::scanAndApplyRules() {
-  for (Entity* entity : entities_) {
-    if (entity && entity->getType() == constants::EntityType::TEXT_IS) {
-      processIsBlock(entity);
-    }
-  }
-}
-
-void EntityManager::processIsBlock(Entity* isBlock) {
-  Position pos = isBlock->getBoardPosition();
-
-  // Horizontal Rule: Left (Subject) IS Right (Property)
-  constants::EntityType subjH = getSubjectAt(Position(pos.x() - 1, pos.y()));
-  constants::PropertyType propH = getPropertyAt(Position(pos.x() + 1, pos.y()));
-  tryApplyRule(subjH, propH);
-
-  // Vertical Rule: Top (Subject) IS Bottom (Property)
-  constants::EntityType subjV = getSubjectAt(Position(pos.x(), pos.y() - 1));
-  constants::PropertyType propV = getPropertyAt(Position(pos.x(), pos.y() + 1));
-  tryApplyRule(subjV, propV);
-
-  // Horizontal Rule: Left (Subject) IS Right (Property)
-  constants::EntityType subjH1 = getSubjectAt(Position(pos.x() - 1, pos.y()));
-  constants::EntityType subjH2 = getSubjectAt(Position(pos.x() + 1, pos.y()));
-  tryApplyRule(subjH1, subjH2);
-
-  // Vertical Rule: Top (Subject) IS Bottom (Property)
-  constants::EntityType subjV1 = getSubjectAt(Position(pos.x(), pos.y() - 1));
-  constants::EntityType subjV2 = getSubjectAt(Position(pos.x(), pos.y() + 1));
-  tryApplyRule(subjV1, subjV2);
-
-}
-
-void EntityManager::tryApplyRule(constants::EntityType subject, constants::PropertyType property) {
-  if (subject == constants::EntityType::ENTITY_NONE ||
-      property == constants::PropertyType::PROPERTY_NONE) {
-    return;
-  }
-
-  for (Entity* e : entities_) {
-    if (e && e->getType() == subject) {
-      e->addProperty(property);
-    }
-  }
-}
-void EntityManager::tryApplyRule(constants::EntityType changedType, constants::EntityType appliedType) {
-  if (changedType == constants::EntityType::ENTITY_NONE ||
-      appliedType == constants::EntityType::ENTITY_NONE) {
-    return;
-  }
-  for (Entity* e : entities_) {
-    if (e && e->getType() == changedType) {
-      e->setEntityType(appliedType);
-    }
-  }
-}
-
-constants::EntityType EntityManager::getSubjectAt(const Position& pos) const {
-  for (Entity* e : getEntitiesAt(pos)) {
-    if (!e) continue;
-    constants::EntityType type = e->getRepresentedEntityType();
-    if (type != constants::EntityType::ENTITY_NONE) return type;
-  }
-  return constants::EntityType::ENTITY_NONE;
-}
-
-constants::PropertyType EntityManager::getPropertyAt(const Position& pos) const {
-  for (Entity* e : getEntitiesAt(pos)) {
-    if (!e) continue;
-    constants::PropertyType type = e->getRepresentedPropertyType();
-    if (type != constants::PropertyType::PROPERTY_NONE) return type;
-  }
-  return constants::PropertyType::PROPERTY_NONE;
-}
-
-void EntityManager::resolveInteractions() {
-  rules::RuleEngine &engine = rules::getGlobalRuleEngine();
-
-  for (Entity* e1 : entities_) {
-    if (!e1) continue;
-
-    std::vector<Entity*> occupants = getEntitiesAt(e1->getBoardPosition());
-    for (Entity* e2 : occupants) {
-      if (!e2 || e1 == e2) continue;
-      checkInteractionBetween(e1, e2, engine);
-    }
-  }
-  removeDeadEntities();
-}
-
-void EntityManager::checkInteractionBetween(Entity* e1, Entity* e2, rules::RuleEngine &engine) {
-  const std::vector<constants::PropertyType> &props1 = e1->getProperties();
-  const std::vector<constants::PropertyType> &props2 = e2->getProperties();
-
-  rules::InteractionContext ctx;
-  ctx.posA = e1->getBoardPosition();
-  ctx.posB = e2->getBoardPosition();
-
-  for (std::size_t i = 0; i < props1.size(); ++i) {
-    for (std::size_t j = 0; j < props2.size(); ++j) {
-      rules::InteractionResult res = engine.resolve(props1[i], props2[j], ctx);
-
-      if (res == rules::INTERACTION_KILL_FIRST || res == rules::INTERACTION_KILL_BOTH) {
-        markForDestruction(e1);
-      }
-      if (res == rules::INTERACTION_KILL_SECOND || res == rules::INTERACTION_KILL_BOTH) {
-        markForDestruction(e2);
-      }
-      // Win status is now managed by GameState via GameManager::updateWinCondition()
     }
   }
 }
