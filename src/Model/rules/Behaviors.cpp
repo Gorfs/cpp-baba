@@ -5,17 +5,17 @@ namespace rules {
 
 class StopBehavior : public PropertyBehavior {
 public:
-  virtual bool canEnter(const InteractionContext& /*ctx*/) const {
+  bool canEnter(const InteractionContext& /*ctx*/) const override {
     return false;
   }
 };
 
 class LockBehavior : public PropertyBehavior {
 public:
-  virtual InteractionResult onInteract(constants::PropertyType /*self*/,
+  InteractionResult onInteract(constants::PropertyType /*self*/,
                                        constants::PropertyType other,
                                        const InteractionContext& /*ctx*/,
-                                       bool& handled) const {
+                                       bool& handled) const override {
     if (other == constants::OPEN) {
       handled = true;
       return INTERACTION_KILL_BOTH;
@@ -24,7 +24,7 @@ public:
     return INTERACTION_NOTHING;
   }
 
-  virtual bool canEnter(const InteractionContext& ctx) const {
+  bool canEnter(const InteractionContext& ctx) const override {
     for (model::Entity* e : ctx.entityManager->getEntitiesAt(ctx.posA)) {
       if (e && e->hasProperty(constants::PropertyType::OPEN)) {
         return true;
@@ -36,10 +36,10 @@ public:
 
 class OpenBehavior : public PropertyBehavior {
 public:
-  virtual InteractionResult onInteract(constants::PropertyType /*self*/,
+  InteractionResult onInteract(constants::PropertyType /*self*/,
                                        constants::PropertyType other,
                                        const InteractionContext& /*ctx*/,
-                                       bool& handled) const {
+                                       bool& handled) const override {
     if (other == constants::LOCK) {
       handled = true;
       // Treat as kill both instead of a separate consume_pair result
@@ -52,10 +52,10 @@ public:
 
 class DefeatBehavior : public PropertyBehavior {
 public:
-  virtual InteractionResult onInteract(constants::PropertyType /*self*/,
+  InteractionResult onInteract(constants::PropertyType /*self*/,
                                        constants::PropertyType other,
                                        const InteractionContext& /*ctx*/,
-                                       bool& handled) const {
+                                       bool& handled) const override {
     if (other == constants::YOU) {
       handled = true;
       return INTERACTION_KILL_SECOND;
@@ -67,10 +67,10 @@ public:
 
 class SinkBehavior : public PropertyBehavior {
 public:
-  virtual InteractionResult onInteract(constants::PropertyType /*self*/,
+  InteractionResult onInteract(constants::PropertyType /*self*/,
                                        constants::PropertyType /*other*/,
                                        const InteractionContext& /*ctx*/,
-                                       bool& handled) const {
+                                       bool& handled) const override {
     handled = true;
     return INTERACTION_KILL_BOTH;
   }
@@ -78,10 +78,10 @@ public:
 
 class HotBehavior : public PropertyBehavior {
 public:
-  virtual InteractionResult onInteract(constants::PropertyType self,
+  InteractionResult onInteract(constants::PropertyType self,
                                        constants::PropertyType other,
                                        const InteractionContext& /*ctx*/,
-                                       bool& handled) const {
+                                       bool& handled) const override {
     if (self == constants::HOT && other == constants::MELT) {
       handled = true;
       return INTERACTION_KILL_SECOND;

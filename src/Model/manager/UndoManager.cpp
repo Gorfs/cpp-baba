@@ -9,6 +9,8 @@ void UndoManager::saveState(const EntityManager& em, const Board& board) {
 
   // Capturer toutes les entités
   const std::vector<Entity*>& allEntities = em.getAllEntities();
+  snapshot.entities.reserve(allEntities.size());  // Évite les réallocations
+
   for (Entity* e : allEntities) {
     if (!e) continue;
 
@@ -37,14 +39,21 @@ bool UndoManager::undo(EntityManager& em, Board& board) {
   // Restaurer le board
   board.setDimensions(snapshot.boardWidth, snapshot.boardHeight);
 
-  // Recréer toutes les entités
+  // Recréer toutes les entités avec exception safety
   em.clear();
-  for (const GameSnapshot::EntityData& data : snapshot.entities) {
-    Entity* e = new Entity(data.position.x(), data.position.y(), data.type);
-    for (constants::PropertyType prop : data.properties) {
-      e->addProperty(prop);
+
+  try {
+    for (const GameSnapshot::EntityData& data : snapshot.entities) {
+      Entity* e = new Entity(data.position.x(), data.position.y(), data.type);
+      for (constants::PropertyType prop : data.properties) {
+        e->addProperty(prop);
+      }
+      em.addEntity(e);
     }
-    em.addEntity(e);
+  } catch (...) {
+    // En cas d'exception, nettoyer et rethrow
+    em.clear();
+    throw;
   }
 
   em.update();
