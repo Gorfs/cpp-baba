@@ -390,6 +390,257 @@
 
     {"type": "WALL", "x": 9, "y": 11}
   ]
+    },
+
+    {
+      "name": "Level 5 - Volcano",
+      "width": 32,
+      "height": 18,
+      "entities": [
+
+        {"type": "BABA", "x": 14, "y": 1},
+        {"type": "ROCK", "x": 12, "y": 5},
+        {"type": "FLAG", "x": 25, "y": 12},
+
+        {"type": "TEXT_WALL", "x": 0, "y": 0},
+        {"type": "TEXT_IS", "x": 1, "y": 0},
+        {"type": "TEXT_STOP", "x": 2, "y": 0},
+
+        {"type": "TEXT_BABA", "x": 8, "y": 12},
+        {"type": "TEXT_IS", "x": 9, "y": 12},
+        {"type": "TEXT_MELT", "x": 10, "y": 12},
+
+        {"type": "TEXT_FLAG", "x": 24, "y": 14},
+        {"type": "TEXT_IS", "x": 25, "y": 14},
+        {"type": "TEXT_WIN", "x": 26, "y": 14},
+
+        {"type": "TEXT_BABA", "x": 8, "y": 3},
+        {"type": "TEXT_IS", "x": 9, "y": 3},
+        {"type": "TEXT_YOU", "x": 10, "y": 3},
+
+        {"type": "TEXT_ROCK", "x": 7, "y": 7},
+        {"type": "TEXT_IS", "x": 7, "y": 8},
+        {"type": "TEXT_PUSH", "x": 7, "y": 9},
+
+        {"type": "TEXT_LAVA", "x": 8, "y": 14},
+        {"type": "TEXT_IS", "x": 9, "y": 14},
+        {"type": "TEXT_HOT", "x": 10, "y": 14},
+
+        {"type": "TEXT_LAVA", "x": 12, "y": 9},
+
+        {"type": "WALL", "x": 6, "y": 0},
+        {"type": "WALL", "x": 6, "y": 1},
+        {"type": "WALL", "x": 6, "y": 2},
+        {"type": "WALL", "x": 6, "y": 3},
+        {"type": "WALL", "x": 6, "y": 4},
+        {"type": "WALL", "x": 6, "y": 5},
+        {"type": "WALL", "x": 6, "y": 6},
+        {"type": "WALL", "x": 6, "y": 7},
+
+
+        {"type": "WALL", "x": 7, "y": 6},
+        {"type": "WALL", "x": 8, "y": 6},
+        {"type": "WALL", "x": 9, "y": 6},
+        {"type": "WALL", "x": 10, "y": 6},
+        {"type": "WALL", "x": 11, "y": 6},
+        {"type": "WALL", "x": 12, "y": 6},
+
+        {"type": "WALL", "x": 16, "y": 0},
+        {"type": "WALL", "x": 16, "y": 1},
+        {"type": "WALL", "x": 16, "y": 2},
+        {"type": "WALL", "x": 16, "y": 3},
+
+        {"type": "WALL", "x": 12, "y": 3},
+        {"type": "WALL", "x": 13, "y": 3},
+        {"type": "WALL", "x": 14, "y": 3},
+        {"type": "WALL", "x": 15, "y": 3},
+        {"type": "WALL", "x": 16, "y": 3},
+        {"type": "WALL", "x": 12, "y": 0},
+
+        {"type": "WALL", "x": 12, "y": 2},
+        {"type": "WALL", "x": 12, "y": 4},
+        {"type": "WALL", "x": 12, "y": 6},
+
+        {"type": "WALL", "x": 8, "y": 7},
+        {"type": "WALL", "x": 6, "y": 7},
+
+        {"type": "WALL", "x": 7, "y": 4},
+        {"type": "WALL", "x": 11, "y": 4},
+
+        {"type": "WALL", "x": 7, "y": 12},
+        {"type": "WALL", "x": 7, "y": 13},
+        {"type": "WALL", "x": 7, "y": 14},
+        {"type": "WALL", "x": 7, "y": 15},
+
+        {"type": "WALL", "x": 11, "y": 12},
+        {"type": "WALL", "x": 11, "y": 13},
+        {"type": "WALL", "x": 11, "y": 15},
+        {"type": "WALL", "x": 11, "y": 15},
+
+        {"type": "WALL", "x": 8, "y": 13},
+        {"type": "WALL", "x": 9, "y": 13},
+        {"type": "WALL", "x": 10, "y": 13},
+
+        {"type": "WALL", "x": 8, "y": 15},
+        {"type": "WALL", "x": 9, "y": 15},
+        {"type": "WALL", "x": 10, "y": 15},
+
+        {"type": "WALL", "x": 8, "y": 7},
+        {"type": "WALL", "x": 11, "y": 14},
+
+
+        {"type": "LAVA", "x": 19, "y": 0},
+        {"type": "LAVA", "x": 20, "y": 0},
+        {"type": "LAVA", "x": 21, "y": 0},
+        {"type": "LAVA", "x": 22, "y": 0},
+        {"type": "LAVA", "x": 23, "y": 0},
+        {"type": "LAVA", "x": 24, "y": 0},
+        {"type": "LAVA", "x": 25, "y": 0},
+        {"type": "LAVA", "x": 26, "y": 0},
+
+        {"type": "LAVA", "x": 19, "y": 1},
+        {"type": "LAVA", "x": 20, "y": 1},
+        {"type": "LAVA", "x": 21, "y": 1},
+        {"type": "LAVA", "x": 22, "y": 1},
+        {"type": "LAVA", "x": 23, "y": 1},
+        {"type": "LAVA", "x": 24, "y": 1},
+        {"type": "LAVA", "x": 25, "y": 1},
+        {"type": "LAVA", "x": 26, "y": 1},
+
+        {"type": "LAVA", "x": 18, "y": 2},
+        {"type": "LAVA", "x": 19, "y": 2},
+        {"type": "LAVA", "x": 20, "y": 2},
+        {"type": "LAVA", "x": 21, "y": 2},
+        {"type": "LAVA", "x": 22, "y": 2},
+        {"type": "LAVA", "x": 23, "y": 2},
+        {"type": "LAVA", "x": 24, "y": 2},
+
+        {"type": "LAVA", "x": 18, "y": 3},
+        {"type": "LAVA", "x": 19, "y": 3},
+        {"type": "LAVA", "x": 20, "y": 3},
+        {"type": "LAVA", "x": 21, "y": 3},
+        {"type": "LAVA", "x": 22, "y": 3},
+        {"type": "LAVA", "x": 23, "y": 3},
+        {"type": "LAVA", "x": 24, "y": 3},
+
+        {"type": "LAVA", "x": 17, "y": 4},
+        {"type": "LAVA", "x": 18, "y": 4},
+        {"type": "LAVA", "x": 19, "y": 4},
+        {"type": "LAVA", "x": 20, "y": 4},
+        {"type": "LAVA", "x": 21, "y": 4},
+        {"type": "LAVA", "x": 22, "y": 4},
+
+        {"type": "LAVA", "x": 17, "y": 5},
+        {"type": "LAVA", "x": 18, "y": 5},
+        {"type": "LAVA", "x": 19, "y": 5},
+        {"type": "LAVA", "x": 20, "y": 5},
+        {"type": "LAVA", "x": 21, "y": 5},
+        {"type": "LAVA", "x": 22, "y": 5},
+
+        {"type": "LAVA", "x": 16, "y": 6},
+        {"type": "LAVA", "x": 17, "y": 6},
+        {"type": "LAVA", "x": 18, "y": 6},
+        {"type": "LAVA", "x": 19, "y": 6},
+        {"type": "LAVA", "x": 20, "y": 6},
+        {"type": "LAVA", "x": 21, "y": 6},
+        {"type": "LAVA", "x": 22, "y": 6},
+
+        {"type": "LAVA", "x": 16, "y": 7},
+        {"type": "LAVA", "x": 17, "y": 7},
+        {"type": "LAVA", "x": 18, "y": 7},
+        {"type": "LAVA", "x": 19, "y": 7},
+        {"type": "LAVA", "x": 20, "y": 7},
+        {"type": "LAVA", "x": 21, "y": 7},
+        {"type": "LAVA", "x": 22, "y": 7},
+
+
+        {"type": "LAVA", "x": 15, "y": 8},
+        {"type": "LAVA", "x": 16, "y": 8},
+        {"type": "LAVA", "x": 17, "y": 8},
+        {"type": "LAVA", "x": 18, "y": 8},
+        {"type": "LAVA", "x": 19, "y": 8},
+        {"type": "LAVA", "x": 20, "y": 8},
+        {"type": "LAVA", "x": 21, "y": 8},
+
+        {"type": "LAVA", "x": 15, "y": 9},
+        {"type": "LAVA", "x": 16, "y": 9},
+        {"type": "LAVA", "x": 17, "y": 9},
+        {"type": "LAVA", "x": 18, "y": 9},
+        {"type": "LAVA", "x": 19, "y": 9},
+        {"type": "LAVA", "x": 20, "y": 9},
+        {"type": "LAVA", "x": 21, "y": 9},
+
+        {"type": "LAVA", "x": 14, "y": 10},
+        {"type": "LAVA", "x": 15, "y": 10},
+        {"type": "LAVA", "x": 16, "y": 10},
+        {"type": "LAVA", "x": 17, "y": 10},
+        {"type": "LAVA", "x": 18, "y": 10},
+        {"type": "LAVA", "x": 19, "y": 10},
+        {"type": "LAVA", "x": 20, "y": 10},
+
+        {"type": "LAVA", "x": 14, "y": 11},
+        {"type": "LAVA", "x": 15, "y": 11},
+        {"type": "LAVA", "x": 16, "y": 11},
+        {"type": "LAVA", "x": 17, "y": 11},
+        {"type": "LAVA", "x": 18, "y": 11},
+        {"type": "LAVA", "x": 19, "y": 11},
+        {"type": "LAVA", "x": 20, "y": 11},
+
+        {"type": "LAVA", "x": 13, "y": 12},
+        {"type": "LAVA", "x": 14, "y": 12},
+        {"type": "LAVA", "x": 15, "y": 12},
+        {"type": "LAVA", "x": 16, "y": 12},
+        {"type": "LAVA", "x": 17, "y": 12},
+        {"type": "LAVA", "x": 18, "y": 12},
+        {"type": "LAVA", "x": 19, "y": 12},
+
+        {"type": "LAVA", "x": 13, "y": 13},
+        {"type": "LAVA", "x": 14, "y": 13},
+        {"type": "LAVA", "x": 15, "y": 13},
+        {"type": "LAVA", "x": 16, "y": 13},
+        {"type": "LAVA", "x": 17, "y": 13},
+        {"type": "LAVA", "x": 18, "y": 13},
+        {"type": "LAVA", "x": 19, "y": 13},
+
+
+        {"type": "LAVA", "x": 12, "y": 14},
+        {"type": "LAVA", "x": 13, "y": 14},
+        {"type": "LAVA", "x": 14, "y": 14},
+        {"type": "LAVA", "x": 15, "y": 14},
+        {"type": "LAVA", "x": 16, "y": 14},
+        {"type": "LAVA", "x": 17, "y": 14},
+        {"type": "LAVA", "x": 18, "y": 14},
+
+        {"type": "LAVA", "x": 12, "y": 15},
+        {"type": "LAVA", "x": 13, "y": 15},
+        {"type": "LAVA", "x": 14, "y": 15},
+        {"type": "LAVA", "x": 15, "y": 15},
+        {"type": "LAVA", "x": 16, "y": 15},
+        {"type": "LAVA", "x": 17, "y": 15},
+        {"type": "LAVA", "x": 18, "y": 15},
+
+        {"type": "LAVA", "x": 11, "y": 16},
+        {"type": "LAVA", "x": 12, "y": 16},
+        {"type": "LAVA", "x": 13, "y": 16},
+        {"type": "LAVA", "x": 14, "y": 16},
+        {"type": "LAVA", "x": 15, "y": 16},
+        {"type": "LAVA", "x": 16, "y": 16},
+        {"type": "LAVA", "x": 17, "y": 16},
+
+        {"type": "LAVA", "x": 11, "y": 17},
+        {"type": "LAVA", "x": 12, "y": 17},
+        {"type": "LAVA", "x": 13, "y": 17},
+        {"type": "LAVA", "x": 14, "y": 17},
+        {"type": "LAVA", "x": 15, "y": 17},
+        {"type": "LAVA", "x": 16, "y": 17},
+        {"type": "LAVA", "x": 17, "y": 17}
+
+
+
+      ]
     }
+
+
+
   ]
 }
