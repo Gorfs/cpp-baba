@@ -12,6 +12,7 @@
 #include "UI/View/VictoryView.hpp"
 #include "UI/View/Renderer.hpp"
 #include "UI/Input/InputMapper.hpp"
+#include "UI/AudioManager.hpp"
 
 namespace ui {
 
@@ -112,6 +113,7 @@ private:
   ui::MenuView menuView_;                ///< Menu rendering (View)
   ui::VictoryView victoryView_;          ///< Victory screen rendering (View)
   ui::Renderer renderer_;                ///< Render coordinator
+  ui::AudioManager audioManager_;        ///< Audio manager (music and sound effects)
 
   /**
    * @brief Processes SFML events (input, window close).

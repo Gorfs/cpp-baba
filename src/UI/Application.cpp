@@ -18,7 +18,8 @@ Application::Application()
       gameView_(window_, &assets_),
       menuView_(window_, pauseFont_),
       victoryView_(window_, pauseFont_),
-      renderer_(window_, gameView_, menuView_, victoryView_, pauseFont_) {
+      renderer_(window_, gameView_, menuView_, victoryView_, pauseFont_),
+      audioManager_("assets/audio") {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -28,6 +29,12 @@ Application::Application()
   if (!pauseFont_.loadFromFile("assets/arial.ttf")) {
     utils::log(utils::LogLevel::ERROR, "Failed to load font.");
   }
+
+  // Load audio assets
+  if (!audioManager_.loadAssets()) {
+    utils::log(utils::LogLevel::WARN, "Some audio assets failed to load.");
+  }
+  audioManager_.playMusic();
 
   // Initialize menu after font is loaded
   menuView_.init();
@@ -48,6 +55,7 @@ void Application::handleMenuEvent(const sf::Event& event) {
   menuView_.handleEvent(event);
   if (event.type == sf::Event::KeyPressed &&
       event.key.code == sf::Keyboard::Enter) {
+    audioManager_.playSoundEffect(SoundEffect::MENU_SELECT);
     switch (menuView_.getSelectedItemIndex()) {
       case 0:  // Play
         try {
@@ -71,6 +79,7 @@ void Application::handleVictoryEvent(const sf::Event& event) {
   victoryView_.handleEvent(event);
   if (event.type == sf::Event::KeyPressed &&
       event.key.code == sf::Keyboard::Enter) {
+    audioManager_.playSoundEffect(SoundEffect::MENU_SELECT);
     switch (victoryView_.getSelectedItemIndex()) {
       case 0:  // Return to Menu
         victoryView_.resetSelection();
