@@ -6,9 +6,11 @@
 #include "Model/store/Position.hpp"
 #include "Model/store/Board.hpp"
 #include "Utils/Constants.hpp"
-#include "Model/rules/RuleEngine.hpp"
 
 namespace model {
+
+class RuleDetector;
+class InteractionResolver;
 
 /**
  * @class EntityManager
@@ -18,8 +20,10 @@ namespace model {
  * - Entity lifecycle management (creation, destruction)
  * - Spatial queries (getEntitiesAt, collectEntitiesWithComponentAt)
  * - Movement resolution (moveEntity, moveEntities)
- * - Rule evaluation and property updates
- * - Interaction resolution (sink, defeat, hot/melt, etc.)
+ *
+ * ## Refactored Responsibilities:
+ * - Rule detection delegated to RuleDetector
+ * - Interaction resolution delegated to InteractionResolver
  *
  * ## Ownership Model:
  * - **Owns raw Entity pointers** via std::vector<Entity*>.
@@ -38,14 +42,11 @@ namespace model {
  * ## Complex Operations:
  * - **update()**: Multi-phase update pipeline:
  *   1. Reset all entity properties to defaults
- *   2. Scan board for rule patterns (e.g., "BABA IS YOU")
+ *   2. Scan board for rule patterns (via RuleDetector)
  *   3. Apply discovered rules to matching entities
- *   4. Resolve interactions (kill entities as needed)
+ *   4. Resolve interactions (via InteractionResolver)
  *   5. Remove dead entities
- * - **moveEntity()**: Validates movement, consults RuleEngine behaviors,
- *   handles push/pull chains, returns false if blocked.
- * - **resolveInteractions()**: Processes pairwise entity interactions at
- *   each tile (SINK+anything, HOT+MELT, etc.) and schedules destruction.
+ * - **moveEntity()**: Validates movement, handles push/pull chains, returns false if blocked.
  *
  * ## Performance Notes:
  * - Spatial queries iterate all entities (O(n) per query).
@@ -205,9 +206,15 @@ public:
     /**
      * @brief Marks an entity for destruction at end of update cycle.
      * @param e Entity to destroy (will be deleted during removeDeadEntities).
-     * @note Used internally by interaction resolution.
+     * @note Used by InteractionResolver.
      */
     void markForDestruction(Entity* e);
+
+    /**
+     * @brief Deletes all entities in entitiesToDestroy_ list.
+     * @note Called internally by update() and by InteractionResolver.
+     */
+    void removeDeadEntities();
 
 private:
     Board& board_;                            ///< Non-owning reference to game board
@@ -216,79 +223,10 @@ private:
     std::vector<Entity*> entitiesToDestroy_;  ///< Entities marked for deletion
 
     /**
-     * @brief Processes pairwise entity interactions at each tile.
-     *
-     * Checks combinations like:
-     * - Entity with SINK + any other entity → both destroyed
-     * - Entity with HOT + entity with MELT → MELT destroyed
-     * - Entity with DEFEAT + entity with YOU → YOU destroyed
-     *
-     * Marks entities for destruction; actual deletion in removeDeadEntities().
-     */
-    void resolveInteractions();
-
-    /**
-     * @brief Checks interaction between two specific entities.
-     * @param e1 First entity.
-     * @param e2 Second entity.
-     * @param engine RuleEngine to consult for interaction rules.
-     */
-    void checkInteractionBetween(Entity* e1, Entity* e2, rules::RuleEngine &engine);
-
-    /**
-     * @brief Deletes all entities in entitiesToDestroy_ list.
-     */
-    void removeDeadEntities();
-
-    // ========== Rule Processing ==========
-    /**
      * @brief Clears all dynamic properties from entities.
      * @note Preserves entity types, only resets properties like YOU, WIN, PUSH.
      */
     void resetAllEntityProperties();
-
-    /**
-     * @brief Scans board for rule patterns and applies them.
-     *
-     * Looks for TEXT_IS entities and tries to form rules:
-     * - "TEXT_BABA TEXT_IS TEXT_YOU" → all BABA entities get YOU property
-     * - "TEXT_ROCK TEXT_IS TEXT_WALL" → all ROCK entities become WALL
-     */
-    void scanAndApplyRules();
-
-    /**
-     * @brief Processes a single TEXT_IS block to extract and apply rules.
-     * @param isBlock The TEXT_IS entity.
-     */
-    void processIsBlock(Entity* isBlock);
-
-    /**
-     * @brief Applies a property rule (e.g., BABA IS YOU).
-     * @param subject Entity type to affect.
-     * @param property Property to add.
-     */
-    void tryApplyRule(constants::EntityType subject, constants::PropertyType property);
-
-    /**
-     * @brief Applies a transformation rule (e.g., ROCK IS WALL).
-     * @param changedType Entity type to transform.
-     * @param appliedType Target entity type.
-     */
-    void tryApplyRule(constants::EntityType changedType, constants::EntityType appliedType);
-
-    /**
-     * @brief Extracts entity type from TEXT entity at position.
-     * @param pos Position to check.
-     * @return Entity type represented by text, or ENTITY_NONE.
-     */
-    constants::EntityType getSubjectAt(const Position& pos) const;
-
-    /**
-     * @brief Extracts property type from TEXT entity at position.
-     * @param pos Position to check.
-     * @return Property type represented by text, or PROPERTY_NONE.
-     */
-    constants::PropertyType getPropertyAt(const Position& pos) const;
 };
 
 } // namespace model
