@@ -3,8 +3,8 @@
 
 namespace ui {
 
-SettingsView::SettingsView(sf::RenderWindow& window, sf::Font& font, model::GameManager& gameManager)
-    : window_(window), font_(font), gameManager_(gameManager), selectedItemIndex_(0) {}
+SettingsView::SettingsView(sf::RenderWindow& window, sf::Font& font)
+    : window_(window), font_(font), selectedItemIndex_(0) {}
 
 void SettingsView::init() {
   title_.setFont(font_);
@@ -26,12 +26,12 @@ void SettingsView::init() {
     items_[i].setFillColor(sf::Color::White);
   }
 
-  updateMenuText();
+  updateMenuText(true); // Default to true
 }
 
-void SettingsView::updateMenuText() {
+void SettingsView::updateMenuText(bool isBackgroundEnabled) {
   std::string bgText = "Background: ";
-  bgText += gameManager_.isBackgroundEnabled() ? "ON" : "OFF";
+  bgText += isBackgroundEnabled ? "ON" : "OFF";
   items_[0].setString(bgText);
   items_[1].setString("Back");
 
@@ -79,7 +79,6 @@ int SettingsView::getSelectedItemIndex() const {
 
 void SettingsView::resetSelection() {
     selectedItemIndex_ = 0;
-    updateMenuText();
 }
 
 }  // namespace ui

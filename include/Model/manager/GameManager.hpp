@@ -102,15 +102,6 @@ class GameManager {
   /** @brief Updates win condition based on current state. */
   void updateWinCondition();
 
-  /** @brief Returns whether background is enabled. */
-  bool isBackgroundEnabled() const { return isBackgroundEnabled_; }
-
-  /** @brief Sets background enabled state. */
-  void setBackgroundEnabled(bool enabled) {
-    isBackgroundEnabled_ = enabled;
-    notifyObservers();
-  }
-
   // ===== Gestion des niveaux =====
 
   /**
@@ -148,7 +139,6 @@ class GameManager {
   LevelManager levelManager_;      ///< Chargement des niveaux
   MoveHandler moveHandler_;
   std::vector<IGameObserver*> observers_;
-  bool isBackgroundEnabled_;
 };
 
 }  // namespace model

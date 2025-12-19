@@ -147,6 +147,7 @@ private:
   ui::VictoryView victoryView_;          ///< Victory screen rendering (View)
   ui::SettingsView settingsView_;        ///< Settings screen rendering (View)
   ui::Renderer renderer_;                ///< Render coordinator
+  bool isBackgroundEnabled_;             ///< UI Setting: Background visibility
 };
 
 } // namespace ui

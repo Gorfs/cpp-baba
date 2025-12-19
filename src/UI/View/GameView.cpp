@@ -54,7 +54,7 @@ void GameView::render(const model::GameRenderData &renderData) {
   sf::Vector2f offset(offsetX, offsetY);
 
   // Render background
-  if (renderData.isBackgroundEnabled) {
+  if (showBackground_) {
     this->renderBackground(assets_->getBackgroundSand(),
                            {renderData.boardWidth, renderData.boardHeight},
                            scale, offset);

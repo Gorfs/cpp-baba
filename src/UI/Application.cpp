@@ -18,8 +18,9 @@ Application::Application()
       gameView_(window_, &assets_),
       menuView_(window_, pauseFont_),
       victoryView_(window_, pauseFont_),
-      settingsView_(window_, pauseFont_, gameManager_),
-      renderer_(window_, gameView_, menuView_, victoryView_, settingsView_, pauseFont_) {
+      settingsView_(window_, pauseFont_),
+      renderer_(window_, gameView_, menuView_, victoryView_, settingsView_, pauseFont_),
+      isBackgroundEnabled_(true) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -60,6 +61,7 @@ void Application::handleMenuEvent(const sf::Event& event) {
         }
         break;
       case 1:  // Options
+        settingsView_.updateMenuText(isBackgroundEnabled_);
         gameManager_.setState(constants::GameState::Settings);
         break;
       case 2:  // Quit
@@ -90,9 +92,9 @@ void Application::handleSettingsEvent(const sf::Event& event) {
   if (event.type == sf::Event::KeyPressed &&
       event.key.code == sf::Keyboard::Enter) {
     if (settingsView_.getSelectedItemIndex() == 0) { // Background toggle
-      bool current = gameManager_.isBackgroundEnabled();
-      gameManager_.setBackgroundEnabled(!current);
-      settingsView_.updateMenuText();
+      isBackgroundEnabled_ = !isBackgroundEnabled_;
+      settingsView_.updateMenuText(isBackgroundEnabled_);
+      gameView_.setShowBackground(isBackgroundEnabled_);
     } else if (settingsView_.getSelectedItemIndex() == 1) { // Back
       settingsView_.resetSelection();
       gameManager_.setState(constants::GameState::Menu);

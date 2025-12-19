@@ -9,7 +9,7 @@ namespace ui {
 
 class SettingsView {
  public:
-  SettingsView(sf::RenderWindow& window, sf::Font& font, model::GameManager& gameManager);
+  SettingsView(sf::RenderWindow& window, sf::Font& font);
 
   SettingsView(const SettingsView&) = delete;
   SettingsView& operator=(const SettingsView&) = delete;
@@ -20,12 +20,11 @@ class SettingsView {
 
   int getSelectedItemIndex() const;
   void resetSelection();
-  void updateMenuText();
+  void updateMenuText(bool isBackgroundEnabled);
 
  private:
   sf::RenderWindow& window_;
   sf::Font& font_;
-  model::GameManager& gameManager_;
   sf::Text title_;
   std::vector<sf::Text> items_;
   int selectedItemIndex_;

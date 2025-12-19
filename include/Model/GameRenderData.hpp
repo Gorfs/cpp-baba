@@ -29,7 +29,6 @@ struct GameRenderData {
   std::vector<EntityRenderInfo> entities;
   int boardWidth;
   int boardHeight;
-  bool isBackgroundEnabled;
 };
 
 }  // namespace model

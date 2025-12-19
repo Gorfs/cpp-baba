@@ -71,9 +71,16 @@ class GameView {
   void renderBackground(sf::Texture& backgroundTexture,
                         const std::pair<int, int>& boardSize, float scale, const sf::Vector2f& offset);
 
+  /**
+   * @brief Sets whether to show the background.
+   * @param show True to show background, false to hide.
+   */
+  void setShowBackground(bool show) { showBackground_ = show; }
+
  private:
   sf::RenderWindow& window_;      ///< Non-owning reference to render target
   ui::AssetLoader* assets_{nullptr};  ///< Non-owning pointer to sprite provider
+  bool showBackground_{true};     ///< Flag to control background visibility
 
   /**
    * @brief Draws a single entity sprite.
