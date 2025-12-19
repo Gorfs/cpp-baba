@@ -18,7 +18,8 @@ Application::Application()
       gameView_(window_, &assets_),
       menuView_(window_, pauseFont_),
       victoryView_(window_, pauseFont_),
-      renderer_(window_, gameView_, menuView_, victoryView_, pauseFont_) {
+      settingsView_(window_, pauseFont_, gameManager_),
+      renderer_(window_, gameView_, menuView_, victoryView_, settingsView_, pauseFont_) {
   window_.setVerticalSyncEnabled(false);
 
   if (!assets_.loadAssets()) {
@@ -32,6 +33,7 @@ Application::Application()
   // Initialize menu after font is loaded
   menuView_.init();
   victoryView_.init();
+  settingsView_.init();
 
   // Register as observer (Observer pattern)
   gameManager_.addObserver(this);
@@ -58,7 +60,7 @@ void Application::handleMenuEvent(const sf::Event& event) {
         }
         break;
       case 1:  // Options
-        // TODO: options in the future
+        gameManager_.setState(constants::GameState::Settings);
         break;
       case 2:  // Quit
         gameManager_.setState(constants::GameState::Quit);
@@ -83,6 +85,21 @@ void Application::handleVictoryEvent(const sf::Event& event) {
   }
 }
 
+void Application::handleSettingsEvent(const sf::Event& event) {
+  settingsView_.handleEvent(event);
+  if (event.type == sf::Event::KeyPressed &&
+      event.key.code == sf::Keyboard::Enter) {
+    if (settingsView_.getSelectedItemIndex() == 0) { // Background toggle
+      bool current = gameManager_.isBackgroundEnabled();
+      gameManager_.setBackgroundEnabled(!current);
+      settingsView_.updateMenuText();
+    } else if (settingsView_.getSelectedItemIndex() == 1) { // Back
+      settingsView_.resetSelection();
+      gameManager_.setState(constants::GameState::Menu);
+    }
+  }
+}
+
 void Application::handleEvents() {
   sf::Event event;
   while (window_.pollEvent(event)) {
@@ -94,6 +111,8 @@ void Application::handleEvents() {
       handleMenuEvent(event);
     } else if (gameManager_.getState() == constants::GameState::Victory) {
       handleVictoryEvent(event);
+    } else if (gameManager_.getState() == constants::GameState::Settings) {
+      handleSettingsEvent(event);
     } else if (event.type == sf::Event::KeyPressed ||
                event.type == sf::Event::KeyReleased) {
       controller::Input input = InputMapper::fromSFMLEvent(event);
@@ -117,6 +136,8 @@ void Application::render() {
     renderer_.renderMenu();
   } else if (gameManager_.getState() == constants::GameState::Victory) {
     renderer_.renderVictory();
+  } else if (gameManager_.getState() == constants::GameState::Settings) {
+    renderer_.renderSettings();
   } else if (gameManager_.isPaused()) {
     renderer_.renderPausedGame(gameManager_.getRenderData());
   } else {

@@ -6,6 +6,7 @@
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
 #include "UI/View/VictoryView.hpp"
+#include "UI/View/SettingsView.hpp"
 
 namespace ui {
 
@@ -41,9 +42,10 @@ class Renderer {
    * @param gameView View for gameplay rendering.
    * @param menuView View for menu rendering.
    * @param victoryView View for victory screen rendering.
+   * @param settingsView View for settings screen rendering.
    * @param pauseFont Font for pause overlay text.
    */
-  Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, sf::Font& pauseFont);
+  Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, SettingsView& settingsView, sf::Font& pauseFont);
 
   // Rule of Three: Disable copying (contains multiple reference members)
   Renderer(const Renderer&) = delete;
@@ -75,11 +77,18 @@ class Renderer {
    */
   void renderVictory();
 
+  /**
+   * @brief Renders settings screen.
+   * Clears, draws SettingsView, displays.
+   */
+  void renderSettings();
+
  private:
   sf::RenderWindow& window_;  ///< Render target
   GameView& gameView_;        ///< Gameplay view
   MenuView& menuView_;        ///< Menu view
   VictoryView& victoryView_;  ///< Victory screen view
+  SettingsView& settingsView_; ///< Settings screen view
   sf::Font& pauseFont_;       ///< Font for pause overlay
 
   /**

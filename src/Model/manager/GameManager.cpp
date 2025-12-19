@@ -11,7 +11,8 @@ GameManager::GameManager()
       gameState_(),
       undoManager_(100),
       levelManager_("levels/levels.json"),
-      moveHandler_() {
+      moveHandler_(),
+      isBackgroundEnabled_(true) {
   loadLevelAtIndex(0);
 }
 
@@ -127,6 +128,7 @@ GameRenderData GameManager::getRenderData() const {
   GameRenderData data;
   data.boardWidth = board_.getWidth();
   data.boardHeight = board_.getHeight();
+  data.isBackgroundEnabled = isBackgroundEnabled_;
 
   const std::vector<Entity*>& entities = entityManager_.getAllEntities();
   data.entities.reserve(entities.size());

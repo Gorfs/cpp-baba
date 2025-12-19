@@ -10,6 +10,7 @@
 #include "UI/View/GameView.hpp"
 #include "UI/View/MenuView.hpp"
 #include "UI/View/VictoryView.hpp"
+#include "UI/View/SettingsView.hpp"
 #include "UI/View/Renderer.hpp"
 #include "UI/Input/InputMapper.hpp"
 
@@ -103,16 +104,6 @@ public:
   void onGameStateChanged() override;
 
 private:
-  sf::RenderWindow window_;              ///< SFML window
-  model::GameManager gameManager_;       ///< Game logic (Model)
-  controller::GameController controller_; ///< Input processor (Controller)
-  ui::AssetLoader assets_;               ///< Texture/sprite loader
-  sf::Font pauseFont_;                   ///< Font for pause overlay (must precede views)
-  ui::GameView gameView_;                ///< Gameplay rendering (View)
-  ui::MenuView menuView_;                ///< Menu rendering (View)
-  ui::VictoryView victoryView_;          ///< Victory screen rendering (View)
-  ui::Renderer renderer_;                ///< Render coordinator
-
   /**
    * @brief Processes SFML events (input, window close).
    */
@@ -131,14 +122,31 @@ private:
   void handleVictoryEvent(const sf::Event &event);
 
   /**
-   * @brief Updates game logic (win condition check, level progression).
+   * @brief Handles settings screen events (navigation, selection).
+   * @param event SFML event to process.
+   */
+  void handleSettingsEvent(const sf::Event &event);
+
+  /**
+   * @brief Updates game logic (win condition, level transition).
    */
   void update();
 
   /**
-   * @brief Delegates rendering to Renderer based on game state.
+   * @brief Renders the current state of the application.
    */
   void render();
+
+  sf::RenderWindow window_;              ///< SFML window
+  model::GameManager gameManager_;       ///< Game logic (Model)
+  controller::GameController controller_; ///< Input processor (Controller)
+  ui::AssetLoader assets_;               ///< Texture/sprite loader
+  sf::Font pauseFont_;                   ///< Font for pause overlay (must precede views)
+  ui::GameView gameView_;                ///< Gameplay rendering (View)
+  ui::MenuView menuView_;                ///< Menu rendering (View)
+  ui::VictoryView victoryView_;          ///< Victory screen rendering (View)
+  ui::SettingsView settingsView_;        ///< Settings screen rendering (View)
+  ui::Renderer renderer_;                ///< Render coordinator
 };
 
 } // namespace ui
