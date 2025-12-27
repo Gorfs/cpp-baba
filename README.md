@@ -174,7 +174,8 @@ Les niveaux sont définis en JSON :
   - Licence : MIT
   - Utilisé pour : parsing des fichiers de niveaux
 
-## 🎓 Contexte académique
+- **Ressources graphiques**
+  - Sprites et assets : [The Spriters Resource — Baba Is You](https://www.spriters-resource.com/pc_computer/babaisyou/)
 
 Ce projet a été réalisé dans le cadre du cours de **Programmation Orientée Objet Avancée (POA)** en Master 1 Informatique.
 
