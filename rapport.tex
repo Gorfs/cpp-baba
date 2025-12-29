@@ -89,6 +89,15 @@ Baba Is You est un jeu de puzzle innovant où les règles du jeu sont représent
 
 Le développement de ce projet a connu plusieurs itérations majeures. Initialement, nous avions opté pour une architecture pas très adaptée et beaucoup moins modulaire et donc on a changé d'architecture pour arriver à la version finale.
 
+\subsubsection{Évolution du système de propriétés}
+
+Au début, nous avons tenté d'implémenter les propriétés des entités (comme STOP, SINK, HOT, etc.) via des \textbf{composants décorateurs} : chaque entité pouvait être décorée dynamiquement par des objets représentant des comportements. Cette approche s'est révélée complexe à gérer et difficile à maintenir
+et surtout au point du vu POO ou n'y était pas du tout, ce qui est un comble pour un projet de POA.
+
+Nous avons ensuite simplifié en utilisant un système de \textbf{tags} : chaque entité possédait simplement une liste de propriétés sous forme d'identifiants. Cela facilitait la gestion mais limitait l'expressivité et la modularité des comportements.
+
+Enfin, nous avons adopté le \textbf{pattern Strategy} pour encapsuler chaque comportement dans une classe dédiée (\texttt{PropertyBehavior}), permettant d'associer dynamiquement la logique de chaque propriété et de respecter les principes SOLID. Cette dernière approche est celle retenue dans l'architecture finale.
+
 \subsubsection{Refactorisation vers MVC}
 Par contre, dès le début notre architecture était en \textbf{Model-View-Controller (MVC)} stricte:
 \begin{itemize}

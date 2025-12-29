@@ -194,4 +194,4 @@ Ce projet a été réalisé dans le cadre du cours de **Programmation Orientée 
 
 ---
 
-*Projet réalisé en 2024-2025*
+*Projet réalisé en 2025-2026*
