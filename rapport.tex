@@ -1,26 +1,59 @@
-\documentclass[a4paper,12pt]{article}
+\documentclass[12pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{hyperref}
-\usepackage{enumitem}
 \usepackage{listings}
 \usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
 
 \geometry{margin=2.5cm}
 
-\title{\textbf{Rapport de Projet}\\\large Jeu Baba Is You}
-\author{Matheo L.}
-\date{\today}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    urlcolor=cyan,
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    literate={é}{{\'{e}}}1 {è}{{\`{e}}}1 {ê}{{\^{e}}}1 {à}{{\`{a}}}1 {ô}{{\^{o}}}1
 }
+\lstset{style=mystyle}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{POA - M1 Informatique}
+\lhead{Projet Baba Is You}
+\rfoot{Page \thepage}
+
+\title{
+    \vspace{-2cm}
+    \textbf{Projet Baba Is You}\\
+    \large Programmation Orientée Objet Avancée\\
+    \vspace{0.5cm}
+    \normalsize Master 1 Informatique - Université
+}
+\author{Mathéo L.}
+\date{\today}
 
 \begin{document}
 
@@ -28,154 +61,441 @@
 \tableofcontents
 \newpage
 
+%==============================================================================
 \section{Introduction}
-Ce rapport présente le développement du jeu \textit{You is Baba}, en détaillant les fonctionnalités réalisées, les choix architecturaux, les problèmes rencontrés et l'état des extensions envisagées.
+%==============================================================================
 
-Nous utilisons le langage C++ avec la bibliothèque SFML pour l'interface graphique. Nous avons également utilisé des bibliothèques externes pour la gestion des niveaux en JSON, le formatage du code ainsi que les tests.
+Ce rapport présente le développement d'une implémentation en C++ du jeu puzzle \textbf{Baba Is You}, créé par Arvi Teikari. Ce projet a été réalisé dans le cadre du cours de Programmation Orientée Objet Avancée (POA).
 
-\section{Fonctionnalités traitées}
-\begin{itemize}
-  \item Moteur de jeu avec gestion des règles dynamiques
-  \item Interface graphique basique pour l'affichage du plateau
-  \item Système de déplacement et d'interaction des entités
-  \item Chargement de niveaux à partir de fichiers
-  \item Gestion des états du jeu (menu, pause, jeu actif)
-  \item Autres fonctionnalités mineures
-\end{itemize}
+\subsection{Présentation du jeu original}
 
-\section{Aspects significatifs}
-\begin{itemize}
-  \item \textbf{Architecture modulaire} facilitant l'ajout de nouvelles règles, grâce au pattern \textit{Strategy}
-  \item \textbf{Implémentation du pattern Observer} pour la mise à jour de l'interface graphique
-  \item \textbf{Système d'événements} pour la gestion des interactions, permettant une séparation claire entre logique de jeu et affichage
-\end{itemize}
+Baba Is You est un jeu de puzzle innovant où les règles du jeu sont représentées par des blocs de texte manipulables. Le joueur peut modifier les règles en poussant ces blocs, créant ainsi de nouvelles interactions. Par exemple, la règle "BABA IS YOU" signifie que le joueur contrôle Baba; en modifiant cette règle pour "WALL IS YOU", le joueur contrôle alors les murs.
 
-\section{Problèmes rencontrés}
-Nous avons rencontré de nombreux problèmes durant le développement, qu'ils soient mineurs ou majeurs. En voici quelques-uns:
+\subsection{Objectifs du projet}
 
 \begin{itemize}
-  \item \textbf{Architecture initiale}: Nous avons longuement hésité sur l'architecture du projet, et plus précisément sur la manière de gérer les entités et les règles du jeu. Après plusieurs itérations, nous avons opté pour une approche basée sur des composants, ce qui a permis une plus grande flexibilité.
-  \item \textbf{Synchronisation}: La coordination entre le modèle et la vue a nécessité l'implémentation du pattern Observer.
-  \item \textbf{Gestion mémoire}: L'utilisation de pointeurs intelligents en C++ a demandé une attention particulière.
+    \item Implémenter les mécaniques de base du jeu (mouvement, push, règles dynamiques)
+    \item Appliquer les principes de conception orientée objet (SOLID)
+    \item Utiliser des design patterns appropriés
+    \item Développer une architecture modulaire et extensible
+    \item Créer une interface graphique avec SFML
 \end{itemize}
 
-\section{Extensions non implémentées}
+%==============================================================================
+\section{Évolution du projet}
+%==============================================================================
+
+\subsection{Changements d'architecture}
+
+Le développement de ce projet a connu plusieurs itérations majeures. Initialement, nous avions opté pour une architecture pas très adaptée et beaucoup moins modulaire et donc on a changé d'architecture pour arriver à la version finale.
+
+\subsubsection{Évolution du système de propriétés}
+
+Au début, nous avons tenté d'implémenter les propriétés des entités (comme STOP, SINK, HOT, etc.) via des \textbf{composants décorateurs} : chaque entité pouvait être décorée dynamiquement par des objets représentant des comportements. Cette approche s'est révélée complexe à gérer et difficile à maintenir
+et surtout au point du vu POO ou n'y était pas du tout, ce qui est un comble pour un projet de POA.
+
+Nous avons ensuite simplifié en utilisant un système de \textbf{tags} : chaque entité possédait simplement une liste de propriétés sous forme d'identifiants. Cela facilitait la gestion mais limitait l'expressivité et la modularité des comportements.
+
+Enfin, nous avons adopté le \textbf{pattern Strategy} pour encapsuler chaque comportement dans une classe dédiée (\texttt{PropertyBehavior}), permettant d'associer dynamiquement la logique de chaque propriété et de respecter les principes SOLID. Cette dernière approche est celle retenue dans l'architecture finale.
+
+\subsubsection{Refactorisation vers MVC}
+Par contre, dès le début notre architecture était en \textbf{Model-View-Controller (MVC)} stricte:
 \begin{itemize}
-  \item Création et édition de niveaux via l'interface
-  \item Système de sauvegarde avancé
-  \item Effets sonores et musique de fond
-  \item Améliorations graphiques et animations
+    \item \textbf{Model}: Logique métier pure (entités, règles, plateau)
+    \item \textbf{View}: Rendu graphique avec SFML
+    \item \textbf{Controller}: Gestion des entrées utilisateur
 \end{itemize}
 
-\section{Architecture \textendash{} Diagramme UML}
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.9\textwidth]{uml-diagram.png}
-  \caption{Diagramme UML simplifié de l'architecture du jeu}\label{fig:uml}
-\end{figure}
+\subsubsection{Extraction des responsabilités}
+Finalement, nous avons extrait plusieurs systèmes pour respecter le principe de responsabilité unique (SRP):
+\begin{itemize}
+    \item \texttt{RuleDetector}: Détection des patterns de règles
+    \item \texttt{InteractionResolver}: Résolution des interactions entre entités
+    \item \texttt{PushSystem} / \texttt{PullSystem}: Mécaniques de mouvement
+    \item \texttt{MoveHandler}: Orchestration des mouvements
+\end{itemize}
 
-Le diagramme ci-dessus (Figure~\ref{fig:uml}) présente les principales classes et leurs relations. Il permet de comprendre la structure générale du projet.
+%==============================================================================
+\section{Architecture}
+%==============================================================================
 
-\section{Flux de données}
-Le flux de données dans l'application suit le schéma MVC (Modèle-Vue-Contrôleur).
+\subsection{Vue d'ensemble}
 
-\subsection{Schéma général}
-\begin{center}
-\begin{tikzpicture}[
-  node distance=1.5cm,
-  box/.style={rectangle, draw, minimum width=3cm, minimum height=1cm, align=center},
-  arrow/.style={-Stealth, thick}
-]
-  \node[box] (input) {Input};
-  \node[box, below of=input] (mapper) {InputMapper};
-  \node[box, below of=mapper] (controller) {Controller};
-  \node[box, below of=controller] (model) {Model\\(change état)};
-  \node[box, right of=model, xshift=3cm] (notify) {notifyObservers()};
-  \node[box, below of=notify] (app) {Application::\\onGameStateChanged()};
-  \node[box, below of=app] (dto) {getRenderData()\\(DTO)};
-  \node[box, below of=dto] (renderer) {Renderer};
-  \node[box, below of=renderer] (view) {GameView};
-  \node[box, below of=view] (sfml) {SFML};
+L'architecture finale suit le pattern MVC avec une séparation claire des responsabilités:
 
-  \draw[arrow] (input) -- (mapper);
-  \draw[arrow] (mapper) -- (controller);
-  \draw[arrow] (controller) -- (model);
-  \draw[arrow] (model) -- (notify);
-  \draw[arrow] (notify) -- (app);
-  \draw[arrow] (app) -- (dto);
-  \draw[arrow] (dto) -- (renderer);
-  \draw[arrow] (renderer) -- (view);
-  \draw[arrow] (view) -- (sfml);
-\end{tikzpicture}
-\end{center}
-
-\subsection{Flux détaillé d'une interaction utilisateur}
+\begin{small}
 \begin{verbatim}
-Utilisateur appuie sur fleche haut
-         |
-    InputMapper
-         | (SFML Event -> Input::Up)
-         v
-   GameController
-         | (Input -> Direction::Up)
-         v
-    GameManager
-         | playerMove(Up)
-         | - moveEntities() ou tryPull()
-         | - update()
-         | - notifyObservers() <----------+
-         |                                 |
-         v                                 |
-    Application                            |
-         | onGameStateChanged()            |
-         | (notification recue)            |
-         v                                 |
-    render()                               |
-         | getRenderData() ----------------+
-         | (recupere le DTO)
-         v
-    Renderer.renderGame(DTO)
-         |
-         v
-    GameView.render(DTO)
-         | (affiche avec SFML)
-         v
-    Ecran mis a jour
+cpp-baba/
+|-- include/
+|   |-- Controller/
+|   |   +-- GameController.hpp
+|   |-- Model/
+|   |   |-- manager/
+|   |   |   |-- EntityManager.hpp
+|   |   |   |-- GameManager.hpp
+|   |   |   |-- LevelManager.hpp
+|   |   |   +-- UndoManager.hpp
+|   |   |-- rules/
+|   |   |   |-- PropertyBehavior.hpp
+|   |   |   +-- RuleEngine.hpp
+|   |   |-- store/
+|   |   |   |-- Board.hpp
+|   |   |   |-- Entity.hpp
+|   |   |   |-- EntityRegistry.hpp
+|   |   |   +-- Position.hpp
+|   |   |-- systems/
+|   |   |   |-- InteractionResolver.hpp
+|   |   |   |-- MoveHandler.hpp
+|   |   |   |-- PullSystem.hpp
+|   |   |   |-- PushSystem.hpp
+|   |   |   +-- RuleDetector.hpp
+|   |   |-- GameRenderData.hpp
+|   |   |-- GameState.hpp
+|   |   +-- IGameObserver.hpp
+|   |-- UI/
+|   |   |-- Assets/
+|   |   |-- Input/
+|   |   +-- View/
+|   +-- Utils/
++-- src/
+    +-- [implementations correspondantes]
 \end{verbatim}
+\end{small}
+
+\subsection{Diagramme de classes simplifié}
+
+Les classes principales et leurs relations:
+
+\begin{itemize}
+    \item \texttt{GameManager} $\rightarrow$ coordonne \texttt{EntityManager}, \texttt{LevelManager}, \texttt{UndoManager}
+    \item \texttt{EntityManager} $\rightarrow$ gère collection de \texttt{Entity*}
+    \item \texttt{Entity} $\rightarrow$ contient \texttt{Position}, type, propriétés
+    \item \texttt{RuleEngine} $\rightarrow$ registre de \texttt{PropertyBehavior*}
+    \item \texttt{GameController} $\rightarrow$ utilise \texttt{GameManager}, gère \texttt{View}
+\end{itemize}
+
+%==============================================================================
+\section{Design Patterns utilisés}
+%==============================================================================
 
 \subsection{Pattern Observer}
+
+\textbf{Contexte}: Notification de la vue lors de changements d'état du jeu.
+
+\textbf{Implémentation}:
+\begin{lstlisting}[language=C++]
+// Interface observateur
+class IGameObserver {
+public:
+    virtual ~IGameObserver() = default;
+    virtual void onGameStateChanged() = 0;
+};
+
+// Sujet observable (GameManager)
+class GameManager {
+    std::vector<IGameObserver*> observers_;
+public:
+    void addObserver(IGameObserver* observer);
+    void removeObserver(IGameObserver* observer);
+private:
+    void notifyObservers();
+};
+\end{lstlisting}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Découplage entre le modèle et la vue
+    \item Facilite l'ajout de nouveaux observateurs (logging, réseau, etc.)
+\end{itemize}
+
+\subsection{Pattern Strategy}
+
+\textbf{Contexte}: Comportements variables selon le type de propriété (STOP, SINK, HOT, etc.).
+
+\textbf{Implémentation}:
+\begin{lstlisting}[language=C++]
+// Strategie abstraite
+class PropertyBehavior {
+public:
+    virtual bool canEnter(const InteractionContext& ctx) const;
+    virtual InteractionResult onInteract(
+        PropertyType self, PropertyType other,
+        const InteractionContext& ctx, bool& handled) const;
+};
+
+// Strategies concretes
+class StopBehavior : public PropertyBehavior {
+    bool canEnter(const InteractionContext&) const override {
+        return false; // Bloque toujours
+    }
+};
+
+class SinkBehavior : public PropertyBehavior {
+    InteractionResult onInteract(...) const override {
+        handled = true;
+        return INTERACTION_KILL_BOTH;
+    }
+};
+\end{lstlisting}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Ajout facile de nouvelles propriétés
+    \item Logique de chaque propriété encapsulée
+    \item Testabilité individuelle de chaque comportement
+\end{itemize}
+
+\subsection{Pattern Memento}
+
+\textbf{Contexte}: Fonctionnalité d'annulation (undo) des mouvements.
+
+\textbf{Implémentation}:
+\begin{lstlisting}[language=C++]
+struct GameSnapshot {
+    struct EntityData {
+        EntityType type;
+        Position position;
+        std::vector<PropertyType> properties;
+    };
+    std::vector<EntityData> entities;
+    int boardWidth, boardHeight;
+};
+
+class UndoManager {
+    std::vector<GameSnapshot> history_;
+    size_t maxHistory_;
+public:
+    void saveState(const EntityManager& em, const Board& board);
+    bool undo(EntityManager& em, Board& board);
+};
+\end{lstlisting}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Sauvegarde complète de l'état sans exposer les détails internes
+    \item Historique limité pour contrôler la mémoire
+    \item Sérialisation facile, sans pointeurs parce que les entités sont copiées
+\end{itemize}
+
+\subsection{Pattern Registry}
+
+\textbf{Contexte}: Correspondance entre identifiants JSON et types d'entités.
+
+\textbf{Implémentation}:
+\begin{lstlisting}[language=C++]
+struct ModelEntityDefinition {
+    EntityType type;
+    const char* jsonId;
+};
+
+const std::vector<ModelEntityDefinition>&
+    getModelEntityDefinitions();
+const ModelEntityDefinition*
+    findModelDefinitionByName(const std::string& name);
+\end{lstlisting}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Centralisation des mappings type/nom
+    \item Facilite le chargement des niveaux depuis JSON
+    \item Extensible sans modifier le code de chargement
+\end{itemize}
+
+\subsection{Pattern DTO (Data Transfer Object)}
+
+\textbf{Contexte}: Transfert de données du modèle vers la vue sans exposer les entités.
+
+\textbf{Implémentation}:
+\begin{lstlisting}[language=C++]
+struct EntityRenderInfo {
+    EntityType type;
+    Direction facingDirection;
+    Position position;
+};
+
+struct GameRenderData {
+    std::vector<EntityRenderInfo> entities;
+    int boardWidth;
+    int boardHeight;
+};
+\end{lstlisting}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item La vue ne dépend pas de la classe Entity
+    \item Données minimales pour le rendu uniquement
+    \item Immutabilité des données transmises
+\end{itemize}
+
+Nous l'avons mis en place car pendant un long moment la classe Application dépendait directement du modèle, ce qui n'était pas très propre, voir très incorrect.
+
+\subsection{Pattern MVC (Model-View-Controller)}
+
+\textbf{Contexte}: Architecture globale de l'application.
+
+\begin{itemize}
+    \item \textbf{Model}: \texttt{GameManager}, \texttt{EntityManager}, \texttt{Entity}, \texttt{Board}
+    \item \textbf{View}: \texttt{GameView}, \texttt{MenuView}, \texttt{VictoryView}, \texttt{Renderer}
+    \item \textbf{Controller}: \texttt{GameController}, \texttt{InputMapper}
+\end{itemize}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Séparation claire des responsabilités
+    \item Testabilité du modèle sans interface graphique
+    \item Possibilité de changer de bibliothèque graphique
+\end{itemize}
+
+%==============================================================================
+\section{Fonctionnalités implémentées}
+%==============================================================================
+
+\subsection{Mécaniques de jeu}
+
+\begin{itemize}
+    \item \textbf{Mouvement}: Déplacement des entités contrôlées (propriété YOU)
+    \item \textbf{Push}: Poussée d'entités avec la propriété PUSH
+    \item \textbf{Pull}: Traction d'entités (mode Ctrl activé)
+    \item \textbf{Règles dynamiques}: Détection de patterns "SUJET IS PROPRIÉTÉ"
+    \item \textbf{Transformations}: Règles de type "ROCK IS WALL"
+    \item \textbf{Interactions}:
+    \begin{itemize}
+        \item SINK: Détruit les deux entités
+        \item HOT + MELT: Détruit l'entité MELT
+        \item DEFEAT + YOU: Défaite du joueur
+        \item YOU + WIN: Victoire
+        \item STOP: Bloque le mouvement
+    \end{itemize}
+    \item \textbf{Undo}: Annulation des mouvements (historique configurable)
+\end{itemize}
+
+\subsection{Interface utilisateur}
+
+\begin{itemize}
+    \item Menu principal
+    \item Vue de jeu avec sprites animés
+    \item Écran de victoire
+    \item Gestion pause
+    \item Chargement de niveaux depuis JSON
+\end{itemize}
+
+%==============================================================================
+\section{Fonctionnalités non implémentées}
+%==============================================================================
+
+\begin{itemize}
+    \item Sauvegarde/chargement de parties
+    \item Niveaux personnalisés via éditeur intégré
+    \item Effets sonores et musique
+    \item Règle du AND
+\end{itemize}
+
+%==============================================================================
+\section{Principes SOLID appliqués}
+%==============================================================================
+
+\subsection{Single Responsibility Principle (SRP)}
+
+Chaque classe a une responsabilité unique:
+\begin{itemize}
+    \item \texttt{RuleDetector}: Détection des règles uniquement
+    \item \texttt{InteractionResolver}: Résolution des interactions uniquement
+    \item \texttt{PushSystem}: Logique de push uniquement
+    \item \texttt{MoveHandler}: Orchestration des mouvements
+\end{itemize}
+
+\subsection{Open/Closed Principle (OCP)}
+
+Le système est ouvert à l'extension via:
+\begin{itemize}
+    \item Nouvelles \texttt{PropertyBehavior} sans modifier \texttt{RuleEngine}
+    \item Nouveaux types d'entités via \texttt{EntityRegistry}
+    \item Nouveaux niveaux via fichiers JSON
+\end{itemize}
+
+\subsection{Liskov Substitution Principle (LSP)}
+
+Les comportements de propriétés sont interchangeables:
+\begin{itemize}
+    \item Toute \texttt{PropertyBehavior} peut être utilisée par \texttt{RuleEngine}
+    \item Contrat uniforme via méthodes virtuelles
+\end{itemize}
+
+\subsection{Interface Segregation Principle (ISP)}
+
+Interfaces minimales et ciblées:
+\begin{itemize}
+    \item \texttt{IGameObserver}: Une seule méthode \texttt{onGameStateChanged()}
+    \item \texttt{PropertyBehavior}: Deux méthodes optionnelles
+\end{itemize}
+
+\subsection{Dependency Inversion Principle (DIP)}
+
+Dépendances vers les abstractions:
+\begin{itemize}
+    \item \texttt{GameManager} dépend de l'interface \texttt{IGameObserver}
+    \item \texttt{RuleEngine} dépend de l'abstraction \texttt{PropertyBehavior}
+\end{itemize}
+
+%==============================================================================
+\section{Bibliothèques externes}
+%==============================================================================
+
+\begin{itemize}
+    \item \textbf{SFML 2.5+}: Rendu graphique, gestion des événements, audio
+    \item \textbf{nlohmann/json}: Parsing des fichiers de niveaux JSON
+    \item \textbf{Catch2}: Framework de tests unitaires
+\end{itemize}
+
+On a effectivement mis en place des tests unitaires pour presque tout le modèle. Il s'avère que les tests sont très utiles mais ils ne sont pas forcément complets et la couverture n'est pas totale.
+
+%==============================================================================
+\section{Compilation et exécution}
+%==============================================================================
+
+\subsection{Prérequis}
+
+\begin{itemize}
+    \item Compilateur C++11
+    \item SFML 2 ou supérieur
+\end{itemize}
+
+\subsection{Compilation}
+
 \begin{verbatim}
-Model (GameManager)           Application (Observer)
-     |                               |
-     |  1. playerMove(dir)          |
-     +------------------------------>|
-     |  2. notifyObservers()        |
-     +------------------------------>|
-     |  3. onGameStateChanged()     |
-     |                               |
-     |                          (re-render)
+make        # Compilation standard
+make clean  # Nettoyage
 \end{verbatim}
 
-\subsection{Data Transfer Object (DTO)}
+\subsection{Exécution}
+
 \begin{verbatim}
-GameManager                    GameView
-     |                              |
-     |  getRenderData()             |
-     +----------------------------->|
-     |  GameRenderData {            |
-     |    entities: [{               |
-     |      type: BABA,              |
-     |      position: (2,7)          |
-     |    }],                        |
-     |    boardWidth: 20,            |
-     |    boardHeight: 15            |
-     |  }                            |
-     +----------------------------->|
+make run    # Lancer le jeu
 \end{verbatim}
 
+%==============================================================================
 \section{Conclusion}
-Le projet couvre les fonctionnalités essentielles du jeu \textit{Baba Is You}. L'architecture mise en place, basée sur les patterns \textit{Strategy} et \textit{Observer}, permet une évolution future facilitée. Malgré quelques limitations et extensions non réalisées, le système est robuste et maintenable.
+%==============================================================================
 
-Les choix architecturaux effectués ont permis une séparation claire des responsabilités et une grande flexibilité pour l'ajout de nouvelles fonctionnalités.
+Ce projet nous a permis d'appliquer concrètement les principes de conception orientée objet et les design patterns étudiés en cours. L'évolution de l'architecture, passant d'une conception moyenne à une architecture MVC modulaire, illustre l'importance de la refactorisation continue.
+
+Les principaux enseignements de ce projet sont:
+\begin{itemize}
+    \item L'importance de la séparation des responsabilités (SRP)
+    \item L'utilité des design patterns pour résoudre des problèmes récurrents
+    \item La nécessité d'une bonne gestion de la mémoire en C++
+    \item Les avantages d'une architecture découplée pour la testabilité
+\end{itemize}
+
+%==============================================================================
+\section{Références}
+%==============================================================================
+
+\begin{itemize}
+    \item Jeu original: \url{https://hempuli.com/baba/}
+    \item SFML: \url{https://www.sfml-dev.org/}
+    \item nlohmann/json: \url{https://github.com/nlohmann/json}
+    \item Catch2: \url{https://github.com/catchorg/Catch2}
+\end{itemize}
 
 \end{document}
