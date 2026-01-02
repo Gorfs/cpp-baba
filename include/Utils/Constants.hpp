@@ -67,7 +67,8 @@ enum class GameState : std::uint8_t { Menu,
                                       Playing,
                                       Paused,
                                       Victory,
-                                      Quit };
+                                      Quit,
+                                      Settings };
 
 enum class Direction : std::uint8_t { Left,
                                       Right,

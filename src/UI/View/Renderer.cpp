@@ -3,8 +3,8 @@
 
 namespace ui {
 
-Renderer::Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, sf::Font& pauseFont)
-    : window_(window), gameView_(gameView), menuView_(menuView), victoryView_(victoryView), pauseFont_(pauseFont) {}
+Renderer::Renderer(sf::RenderWindow& window, GameView& gameView, MenuView& menuView, VictoryView& victoryView, SettingsView& settingsView, sf::Font& pauseFont)
+    : window_(window), gameView_(gameView), menuView_(menuView), victoryView_(victoryView), settingsView_(settingsView), pauseFont_(pauseFont) {}
 
 void Renderer::renderMenu() {
   window_.clear();
@@ -28,6 +28,12 @@ void Renderer::renderPausedGame(const model::GameRenderData& renderData) {
 void Renderer::renderVictory() {
   window_.clear();
   victoryView_.draw();
+  window_.display();
+}
+
+void Renderer::renderSettings() {
+  window_.clear();
+  settingsView_.draw();
   window_.display();
 }
 

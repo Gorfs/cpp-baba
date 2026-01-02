@@ -99,7 +99,15 @@ class GameManager {
   /** @brief Returns Ctrl modifier state. */
   bool getCtrlModifier() const { return gameState_.isCtrlPressed(); }
 
-  /** @brief Loads a specific level by index. */
+  /** @brief Updates win condition based on current state. */
+  void updateWinCondition();
+
+  // ===== Gestion des niveaux =====
+
+  /**
+   * @brief Loads level at specific index.
+   * @param idx Index of the level to load.
+   */
   void loadLevelAtIndex(std::size_t idx);
 
   /** @brief Loads the next level in sequence. */
@@ -121,22 +129,16 @@ class GameManager {
   GameRenderData getRenderData() const;
 
  private:
+  void notifyObservers();
+
   // === Composants du jeu ===
   Board board_;                    ///< Grille de jeu
   EntityManager entityManager_;    ///< Gestion des entités
   GameState gameState_;            ///< État centralisé du jeu
   UndoManager undoManager_;        ///< Historique pour undo
   LevelManager levelManager_;      ///< Chargement des niveaux
-  MoveHandler moveHandler_;        ///< Logique de mouvement
-
-  // === Observers ===
+  MoveHandler moveHandler_;
   std::vector<IGameObserver*> observers_;
-
-  /** @brief Updates win condition based on entity positions. */
-  void updateWinCondition();
-
-  /** @brief Notifies all registered observers. */
-  void notifyObservers();
 };
 
 }  // namespace model
