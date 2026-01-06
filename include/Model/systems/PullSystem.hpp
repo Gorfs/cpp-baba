@@ -1,5 +1,5 @@
-#ifndef MODEL_PUSHSYSTEM_HPP
-#define MODEL_PUSHSYSTEM_HPP
+#ifndef MODEL_PULLSYSTEM_HPP
+#define MODEL_PULLSYSTEM_HPP
 
 #include "Model/store/Entity.hpp"
 #include "Model/store/Position.hpp"
@@ -36,4 +36,4 @@ bool tryPull(EntityManager& entityManager, Entity* puller, constants::Direction 
 
 }  // namespace model
 
-#endif  // MODEL_PUSHSYSTEM_HPP
+#endif  // MODEL_PULLSYSTEM_HPP

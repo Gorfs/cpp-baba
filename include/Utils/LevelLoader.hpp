@@ -78,6 +78,6 @@ class LevelLoader {
   static void loadFromJson(const std::string& jsonString, model::Board& board, model::EntityManager& entityManager);
 };
 
-}  // namespace Utils
+}  // namespace utils
 
 #endif  // LEVEL_LEVELLOADER_HPP

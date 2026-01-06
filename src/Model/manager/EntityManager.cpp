@@ -25,6 +25,9 @@ EntityManager::EntityManager(const EntityManager& other) : board_(other.board_) 
         entities_.push_back(new Entity(*entity));
       }
     }
+
+    updateEntityProperties();
+
   } catch (...) {
     // Exception safety: clean up any entities allocated before exception
     clear();

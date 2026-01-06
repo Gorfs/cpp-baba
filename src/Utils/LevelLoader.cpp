@@ -68,4 +68,4 @@ void LevelLoader::loadFromJson(const std::string& jsonString, model::Board& boar
   entityManager.update();
 }
 
-}  // namespace Utils
+}  // namespace utils

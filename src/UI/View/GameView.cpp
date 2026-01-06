@@ -29,6 +29,9 @@ bool compareZIndex(const model::EntityRenderInfo &a,
                    const model::EntityRenderInfo &b) {
   const SpriteDefinition *defA = ui::findSpriteDefinition(a.type);
   const SpriteDefinition *defB = ui::findSpriteDefinition(b.type);
+
+  if (defA == nullptr && defB == nullptr) return false;
+
   return defA->zIndex < defB->zIndex;
 }
 
