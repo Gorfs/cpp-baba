@@ -54,6 +54,74 @@
       ]
     },
     {
+      "name": "Level 2 - TO PULL OR NOT TO PULL",
+      "width": 11,
+      "height": 9,
+      "entities": [
+        {"type": "BABA", "x": 2, "y": 5},
+        {"type": "FLAG", "x": 10, "y": 5},
+
+        {"type": "TEXT_BABA", "x": 0, "y": 0},
+        {"type": "TEXT_IS", "x": 1, "y": 0},
+        {"type": "TEXT_YOU", "x": 2, "y": 0},
+
+        {"type": "TEXT_FLAG", "x": 8, "y": 0},
+        {"type": "TEXT_IS", "x": 9, "y": 0},
+        {"type": "TEXT_WIN", "x": 10, "y": 0},
+
+        {"type": "TEXT_WALL", "x": 8, "y": 8},
+        {"type": "TEXT_IS", "x": 9, "y": 8},
+        {"type": "TEXT_STOP", "x": 10, "y": 8},
+
+        {"type": "TEXT_ROCK", "x": 0, "y": 8},
+        {"type": "TEXT_IS", "x": 1, "y": 8},
+        {"type": "TEXT_PULL", "x": 2, "y": 8},
+
+        {"type": "TEXT_ROCK", "x": 5, "y": 1},
+        {"type": "TEXT_IS", "x": 6, "y": 1},
+        {"type": "TEXT_STOP", "x": 7, "y": 1},
+
+        {"type": "ROCK", "x": 5, "y": 3},
+        {"type": "ROCK", "x": 6, "y": 3},
+
+        {"type": "WALL", "x": 5, "y": 4},
+        {"type": "WALL", "x": 5, "y": 5},
+
+        {"type": "WALL", "x": 0, "y": 2},
+        {"type": "WALL", "x": 1, "y": 2},
+        {"type": "WALL", "x": 2, "y": 2},
+        {"type": "WALL", "x": 3, "y": 2},
+        {"type": "WALL", "x": 4, "y": 2},
+        {"type": "WALL", "x": 5, "y": 2},
+        {"type": "WALL", "x": 6, "y": 2},
+        {"type": "WALL", "x": 7, "y": 2},
+        {"type": "WALL", "x": 8, "y": 2},
+        {"type": "WALL", "x": 9, "y": 2},
+        {"type": "WALL", "x": 10, "y": 2},
+
+        {"type": "WALL", "x": 0, "y": 6},
+        {"type": "WALL", "x": 1, "y": 6},
+        {"type": "WALL", "x": 2, "y": 6},
+        {"type": "WALL", "x": 3, "y": 6},
+        {"type": "WALL", "x": 4, "y": 6},
+        {"type": "WALL", "x": 6, "y": 6},
+        {"type": "WALL", "x": 5, "y": 6},
+        {"type": "WALL", "x": 7, "y": 6},
+        {"type": "WALL", "x": 8, "y": 6},
+        {"type": "WALL", "x": 9, "y": 6},
+        {"type": "WALL", "x": 10, "y": 6}
+
+
+
+
+      ]
+
+
+
+
+
+    },
+    {
       "name": "Level 1 - Where do i go ?",
       "width": 24,
       "height": 18,
