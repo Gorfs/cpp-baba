@@ -150,14 +150,13 @@ void Application::render() {
 int Application::run() {
   while (window_.isOpen() && !gameManager_.shouldQuit()) {
     handleEvents();
-    update();
     render();
   }
   return 0;
 }
 
-// Observer pattern: called when game state changes
 void Application::onGameStateChanged() {
+    update();
 }
 
 }  // namespace ui
