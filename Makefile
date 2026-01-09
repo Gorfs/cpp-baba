@@ -83,7 +83,9 @@ TEST_OBJECTS = bin/Model/store/Board.o \
                bin/Model/manager/EntityManager.o \
                bin/Model/rules/RuleEngine.o \
                bin/Model/rules/Behaviors.o \
-               bin/Model/PushSystem.o \
+               bin/Model/systems/PushSystem.o \
+               bin/Model/systems/InteractionResolver.o \
+               bin/Model/systems/RuleDetector.o \
                bin/Utils/Helper.o \
                bin/Utils/Logger.o
 
